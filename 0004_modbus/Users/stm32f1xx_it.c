@@ -250,7 +250,7 @@ void TIM2_IRQHandler(void)
 {
   if (TIM2->SR & TIM_SR_UIF)
   {
-    TIM2->SR = ~TIM_SR_UIF;
+    TIM2->SR = (uint16_t)~TIM_SR_UIF;
 
     s_tim_20ms++; //
     s_tim_100ms++;
@@ -290,53 +290,9 @@ void TIM2_IRQHandler(void)
 }
 void TIM3_IRQHandler(void)
 {
-  // if (TIM3->SR & (1 << 0)) // 定时器中断 100us一次
-  // {
-  //   TIM3->SR &= ~(1 << 0); // 清除中断标志位
-  // HAL_TIM_IRQHandler(&htim3);// 处理定时器中断
   if (TIM3->SR & TIM_SR_UIF) // 用宏，别用 (1<<0)
   {
-    TIM3->SR = ~TIM_SR_UIF; // 清标志，写法更标准
-
-    // if (adc_done_flag < 9)
-    // {
-    //   adc_done_flag++;
-    // }
-    // else
-    // {
-    //   adc_done_flag = 3;
-    // }
-    // s_tim0_10ms++;
-    // s_tim0_100ms++;
-    // if (s_tim0_10ms >= 100)
-    // {
-    //   g_b_task_jtim = 1;
-    //   s_tim0_10ms = 0;
-    //   if (g_b_485_send_tick) // 485发送超时
-    //   {
-    //     g_485_send_tim++;
-    //     if (g_485_send_tim >= 50)
-    //     {
-    //       g_485_send_tim = 0;
-    //       g_b_485_send_Error = 1;
-    //     }
-    //   }
-    //   else //
-    //   {
-    //     g_485_send_tim = 0;
-    //   }
-    // }
-    // if (s_tim0_100ms >= 1000)
-    // {
-    //   s_tim0_2s++;
-    //   s_tim0_100ms = 0;
-    //   g_b_100ms_jtim = 1;
-    //   if (s_tim0_2s >= 20)
-    //   {
-    //     s_tim0_2s = 0;
-    //     g_b_2s_jtim = 1;
-    //   }
-    // }
+    TIM3->SR = (uint16_t)~TIM_SR_UIF; // 清标志，写法更标准
   }
 }
 
@@ -349,13 +305,9 @@ extern ULONG usTimerT35_50us;
  */
 void TIM4_IRQHandler(void)
 {
-  //  if (htim->Instance == TIM4)
-  // if (TIM4->SR & (1 << 0)) // 定时器中断  50/100us一次
-  // {
-  //   TIM4->SR &= ~(1 << 0); // 清除中断标志位
   if (TIM4->SR & TIM_SR_UIF) // 用宏，别用 (1<<0)
   {
-    TIM4->SR = ~TIM_SR_UIF; // 清标志，写法更标准
+    TIM4->SR = (uint16_t)~TIM_SR_UIF; // 清标志，写法更标准
 
     if (eCurrentTimerState == usTimerT15_50us)
     {
@@ -374,6 +326,8 @@ void TIM4_IRQHandler(void)
       __HAL_TIM_CLEAR_FLAG(&htim4, TIM_FLAG_UPDATE);
       // HAL_TIM_Base_Start_IT(&htim4);
       // vMBPortTimersEnable();
+      // 5. 重新启动
+      __HAL_TIM_ENABLE(&htim4);
     }
     else if (eCurrentTimerState == usTimerT35_50us)
     {
@@ -394,31 +348,21 @@ void TIM4_IRQHandler(void)
  */
 void USART2_IRQHandler(void)
 {
-  // // 接收中断
-  // if (__HAL_UART_GET_FLAG(&huart2, UART_FLAG_RXNE) != RESET)
-  // {
-  //   if (__HAL_UART_GET_IT_SOURCE(&huart2, UART_IT_RXNE) != RESET)
-  //   {
-  //     __HAL_UART_CLEAR_FLAG(&huart2, UART_FLAG_RXNE);
-  //     prvvUARTRxISR();
-  //   }
-  // }
-  // // 发送中断
-  // if (__HAL_UART_GET_FLAG(&huart2, UART_FLAG_TXE) != RESET)
-  // {
-  //   if (__HAL_UART_GET_IT_SOURCE(&huart2, UART_IT_TXE) != RESET)
-  //   {
-  //     __HAL_UART_CLEAR_FLAG(&huart2, UART_FLAG_TXE);
-  //     prvvUARTTxReadyISR();
-  //   }
-  // }
-
   /* USER CODE BEGIN USART2_IRQn 0 */
-
+  /* ---------- 1. 溢出错误：必须优先处理，否则串口卡死 ---------- */
+  if (__HAL_UART_GET_FLAG(&huart2, UART_FLAG_ORE) != RESET)
+  {
+    __HAL_UART_CLEAR_OREFLAG(&huart2); // 读 SR 再读 DR，清 ORE
+    Modbus_ResetRx();                  // 复位接收状态机，丢弃当前帧
+    return;                            // 本次中断到此为止，等下一帧
+  }
   /* USER CODE END USART2_IRQn 0 */
   // HAL_UART_IRQHandler(&huart2);
   /* USER CODE BEGIN USART2_IRQn 1 */
-  if (__HAL_UART_GET_IT_SOURCE(&huart2, UART_IT_RXNE) != RESET)
+  // if (__HAL_UART_GET_IT_SOURCE(&huart2, UART_IT_RXNE) != RESET)
+  /* ---------- 2. 接收中断 ---------- */
+  if (__HAL_UART_GET_IT_SOURCE(&huart2, UART_IT_RXNE) != RESET &&
+      __HAL_UART_GET_FLAG(&huart2, UART_FLAG_RXNE) != RESET)
   {
     // uint8_t ch = (uint8_t)(huart2.Instance->DR);
     if (g_b_485_send_tick) // 发送数据标准，发送数据时，不接收数据。
@@ -439,7 +383,9 @@ void USART2_IRQHandler(void)
     }
   }
   ///* 发送阶段 */
-  if (__HAL_UART_GET_IT_SOURCE(&huart2, UART_IT_TXE) != RESET)
+  // if (__HAL_UART_GET_IT_SOURCE(&huart2, UART_IT_TXE) != RESET)
+   if (__HAL_UART_GET_IT_SOURCE(&huart2, UART_IT_TXE) != RESET &&
+      __HAL_UART_GET_FLAG(&huart2, UART_FLAG_TXE) != RESET)
   {
     prvvUARTTxReadyISR(); // 发送中断服务函数，用于Modbus发送数据
   }
@@ -461,7 +407,7 @@ void USART2_IRQHandler(void)
 
   /*清 NVIC pending 位，防止中断退出后立刻又进来。但正常情况硬件会自动处理，这行是保险。*/
   // HAL_NVIC_ClearPendingIRQ(USART2_IRQn);//不屏蔽，可能丢字节：清除了合法的新 pending 请求
-  HAL_UART_IRQHandler(&huart2);
+  // HAL_UART_IRQHandler(&huart2);
   /* USER CODE END USART2_IRQn 1 */
 }
 

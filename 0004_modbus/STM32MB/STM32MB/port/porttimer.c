@@ -51,47 +51,24 @@ BOOL xMBPortTimersInit(USHORT usTim1Timerout50us) // 初始化定时器1
 	// 打开更新中断
 	__HAL_TIM_ENABLE_IT(&htim4, TIM_IT_UPDATE);
 
+	/* UG 产生的更新事件会置 UIF，这里清掉，避免脏标志 */
+	__HAL_TIM_CLEAR_IT(&htim4, TIM_IT_UPDATE);
+
 	return TRUE;
 }
-// BOOL xMBPortT15Init(USHORT usT15Tick)
-// {
-// 	// 先关闭定时器，修改PSC
-// 	__HAL_TIM_DISABLE(&htim2);
 
-// 	__HAL_TIM_SET_PRESCALER(&htim2, 3599);
-
-// 	// 更新预分频影子寄存器，让PSC立刻生效
-// 	htim2.Instance->EGR |= TIM_EGR_UG;
-// 	//    __HAL_TIM_UPDATE_PRESCALER(&htim2);
-// 	// 设置ARR
-// 	__HAL_TIM_SET_AUTORELOAD(&htim2, usT15Tick - 1);
-// 	// 打开更新中断
-// 	__HAL_TIM_ENABLE_IT(&htim2, TIM_IT_UPDATE);
-// 	return TRUE;
-// }
 /*
  * 启用定时器
  * @param usTim1Timerout50us 定时器1的超时时间，单位50us
  */
 inline void
- vMBPortTimersEnable() // 启用定时器1
+vMBPortTimersEnable() // 启用定时器1
 {
-	/* 启用定时器1 */
-	// TIM4->CNT = 0;		 // 初始化定时器1计时寄数器
-	// TIM4->CR1 |= 1 << 0; // 启用定时器1计数器
-	// TIM4->CR1 |= 1 << 1; // 启用定时器1更新中断使能位
-
-	// /* Enable the timer with the timeout passed to xMBPortTimersInit( ) */
-	// __HAL_TIM_CLEAR_IT(&htim2, TIM_IT_UPDATE);
-	// __HAL_TIM_ENABLE_IT(&htim2, TIM_IT_UPDATE);
-	// __HAL_TIM_SET_COUNTER(&htim2, 0);
-	// __HAL_TIM_ENABLE(&htim2);
-
 	/* Enable the timer with the timeout passed to xMBPortTimersInit( ) */
-	__HAL_TIM_CLEAR_IT(&htim4, TIM_IT_UPDATE);//清除定时器4更新中断挂起标志 —— 清除中断标志位，防止残留中断触发
-	__HAL_TIM_ENABLE_IT(&htim4, TIM_IT_UPDATE);//使能定时器4更新中断 —— 开启溢出/更新中断使能
-	__HAL_TIM_SET_COUNTER(&htim4, 0);//将定时器4计数器值清零 —— 重置计数值为0
-	__HAL_TIM_ENABLE(&htim4);//使能定时器4 —— 启动定时器运行
+	__HAL_TIM_CLEAR_IT(&htim4, TIM_IT_UPDATE);	// 清除定时器4更新中断挂起标志 —— 清除中断标志位，防止残留中断触发
+	__HAL_TIM_ENABLE_IT(&htim4, TIM_IT_UPDATE); // 使能定时器4更新中断 —— 开启溢出/更新中断使能
+	__HAL_TIM_SET_COUNTER(&htim4, 0);			// 将定时器4计数器值清零 —— 重置计数值为0
+	__HAL_TIM_ENABLE(&htim4);					// 使能定时器4 —— 启动定时器运行
 
 	// HAL_TIM_Base_Start_IT(&htim2);
 	HAL_TIM_Base_Start_IT(&htim4);
@@ -112,10 +89,10 @@ vMBPortTimersDisable() // 禁用定时器1
 	// __HAL_TIM_DISABLE_IT(&htim2, TIM_IT_UPDATE);
 	// __HAL_TIM_CLEAR_IT(&htim2, TIM_IT_UPDATE);
 	/* Disable any pending timers. */
-	__HAL_TIM_DISABLE(&htim4);//禁用定时器4 —— 停止定时器运行
-	__HAL_TIM_SET_COUNTER(&htim4, 0);//将定时器4计数器值清零 —— 重置计数值为0
-	__HAL_TIM_DISABLE_IT(&htim4, TIM_IT_UPDATE);//禁用定时器4更新中断 —— 关闭溢出/更新中断使能
-	__HAL_TIM_CLEAR_IT(&htim4, TIM_IT_UPDATE);//清除定时器4更新中断挂起标志 —— 清除中断标志位，防止残留中断触发
+	__HAL_TIM_DISABLE(&htim4);					 // 禁用定时器4 —— 停止定时器运行
+	__HAL_TIM_SET_COUNTER(&htim4, 0);			 // 将定时器4计数器值清零 —— 重置计数值为0
+	__HAL_TIM_DISABLE_IT(&htim4, TIM_IT_UPDATE); // 禁用定时器4更新中断 —— 关闭溢出/更新中断使能
+	__HAL_TIM_CLEAR_IT(&htim4, TIM_IT_UPDATE);	 // 清除定时器4更新中断挂起标志 —— 清除中断标志位，防止残留中断触发
 
 	// // 超时后、空闲时关闭定时器
 	// HAL_TIM_Base_Stop_IT(&htim2);

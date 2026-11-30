@@ -68,16 +68,21 @@ void vMBPortSerialEnable(BOOL xRxEnable, BOOL xTxEnable)
 	/* 2. 只管发送中断的开关和 485 发送方向的开启 */
 	if (xTxEnable)
 	{
-		/* 准备发送：打开 TXE 中断 */
-		__HAL_UART_ENABLE_IT(&huart2, UART_IT_TXE);
-
 		/* 485 切到发送态 */
 		RS485_DE_HIGH_ON;
 		g_b_485_send_tick = 1;
 		g_485_send_tim = 0;
+		// delay_us(6);/* 等待收发器切换稳定（放在拉高之后） */
+		/* 等 GPIO 写完成 + 收发器切换，约 0.5~1us @72MHz */
+		for (volatile uint32_t i = 0; i < 20; i++)
+		{
+			__NOP();
+		}
+		/* 发送启动时确保 TC 是关的，避免误进 */
+		__HAL_UART_DISABLE_IT(&huart2, UART_IT_TC);
 
-		/* 等待收发器切换稳定（放在拉高之后） */
-		delay_us(6);
+		/* 准备发送：打开 TXE 中断 */
+		__HAL_UART_ENABLE_IT(&huart2, UART_IT_TXE);
 	}
 	else
 	{
@@ -145,7 +150,18 @@ void vMBPortSerialEnable(BOOL xRxEnable, BOOL xTxEnable)
 	}
 #endif
 }
-// 发送一个字节到串口2
+#if 1 ///* 改为直接写 DR 寄存器  发送一个字节到串口2  方案二*/
+BOOL xMBPortSerialPutByte(CHAR ucByte)
+{
+	huart2.Instance->DR = (uint8_t)ucByte;
+	return TRUE;
+}
+BOOL xMBPortSerialGetByte(CHAR *pucByte) ///* 改为直接读 DR 寄存器 从串口2接收一个字节  方案二*/
+{
+	*pucByte = (CHAR)(huart2.Instance->DR & 0xFF);
+	return TRUE;
+}
+#else ///* 发送一个字节到串口2 方案一*/
 BOOL xMBPortSerialPutByte(CHAR ucByte)
 {
 	/* Put a byte in the UARTs transmit buffer. This function is called
@@ -157,8 +173,7 @@ BOOL xMBPortSerialPutByte(CHAR ucByte)
 	else
 		return TRUE;
 }
-// 从串口2接收一个字节
-BOOL xMBPortSerialGetByte(CHAR *pucByte)
+BOOL xMBPortSerialGetByte(CHAR *pucByte) ///* 从串口2接收一个字节*/
 {
 	/* Return the byte in the UARTs receive buffer. This function is called
 	 * by the protocol stack after pxMBFrameCBByteReceived( ) has been called.
@@ -169,6 +184,7 @@ BOOL xMBPortSerialGetByte(CHAR *pucByte)
 	else
 		return TRUE;
 }
+#endif
 /*
  * 发送中断服务函数
  * @param ucByte 发送的字节
