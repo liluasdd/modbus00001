@@ -7,6 +7,12 @@
         "gpio.h": "c",
         "usertype.h": "c",
         "bkp_storage.h": "c",
-        "app_flash.h": "c"
+        "app_flash.h": "c",
+        "porttcp.h": "c",
+        "mb.h": "c",
+        "mbtcp.h": "c",
+        "port.h": "c",
+        "user_mb_app.h": "c",
+        "sys.h": "c"
     }
 }

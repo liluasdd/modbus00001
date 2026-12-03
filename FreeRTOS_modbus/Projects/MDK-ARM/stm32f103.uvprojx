@@ -339,7 +339,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32F103xB</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include;..\..\Drivers\STM32F1xx_HAL_Driver\Inc;..\..\Drivers\CMSIS\Include;..\..\Drivers;..\..\Users;..\..\Drivers\SYSTEM\delay;..\..\Drivers\SYSTEM\sys;..\..\Drivers\SYSTEM\uart1;..\..\Drivers\BSP\led;..\..\STM32MB\STM32MB\modbus\rtu;..\..\STM32MB\STM32MB\port;..\..\STM32MB\STM32MB\modbus\include;..\..\software\inc;..\..\software\mb_user;..\..\software\app_tft_lcd;..\..\Free_ROTS_2024\port;..\..\Free_ROTS_2024\inc</IncludePath>
+              <IncludePath>..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include;..\..\Drivers\STM32F1xx_HAL_Driver\Inc;..\..\Drivers\CMSIS\Include;..\..\software\app;..\..\software\app\app_main;..\..\software\app\app_modubs;..\..\software\app\app_storage;..\..\software\app\app_ui;..\..\software\bsp;..\..\software\bsp\bsp_tft_lcd;..\..\software\bsp\bsp_w5500;..\..\software\bsp\system;..\..\software\midwares\FreeModbus;..\..\software\midwares\FreeModbus\modbus;..\..\software\midwares\FreeModbus\modbus\functions;..\..\software\midwares\FreeModbus\modbus\include;..\..\software\midwares\FreeModbus\modbus\rtu;..\..\software\midwares\FreeModbus\modbus\tcp;..\..\software\midwares\FreeModbus\port;..\..\software\midwares\FreeROTS_2024\inc;..\..\software\midwares\FreeROTS_2024\port;..\..\Users</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -421,367 +421,302 @@
             <File>
               <FileName>FreeRTOSConfig.h</FileName>
               <FileType>5</FileType>
-              <FilePath>..\..\Free_ROTS_2024\inc\FreeRTOSConfig.h</FilePath>
+              <FilePath>..\..\software\midwares\FreeROTS_2024\inc\FreeRTOSConfig.h</FilePath>
             </File>
           </Files>
         </Group>
         <Group>
-          <GroupName>Modbus/RTU</GroupName>
+          <GroupName>APP</GroupName>
           <Files>
             <File>
-              <FileName>mbcrc.c</FileName>
+              <FileName>APP_FLASH.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\STM32MB\STM32MB\modbus\rtu\mbcrc.c</FilePath>
-            </File>
-            <File>
-              <FileName>mbcrc.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\STM32MB\STM32MB\modbus\rtu\mbcrc.h</FilePath>
-            </File>
-            <File>
-              <FileName>mb.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\STM32MB\STM32MB\modbus\mb.c</FilePath>
-            </File>
-            <File>
-              <FileName>mbrtu.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\STM32MB\STM32MB\modbus\rtu\mbrtu.c</FilePath>
-            </File>
-            <File>
-              <FileName>mbrtu.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\STM32MB\STM32MB\modbus\rtu\mbrtu.h</FilePath>
-            </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>Modbus/port</GroupName>
-          <Files>
-            <File>
-              <FileName>port.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\STM32MB\STM32MB\port\port.h</FilePath>
-            </File>
-            <File>
-              <FileName>portevent.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\STM32MB\STM32MB\port\portevent.c</FilePath>
-            </File>
-            <File>
-              <FileName>portserial.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\STM32MB\STM32MB\port\portserial.c</FilePath>
-            </File>
-            <File>
-              <FileName>porttimer.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\STM32MB\STM32MB\port\porttimer.c</FilePath>
-            </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>usart/app</GroupName>
-          <Files>
-            <File>
-              <FileName>user_mb_app.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\mb_user\user_mb_app.c</FilePath>
-            </File>
-            <File>
-              <FileName>user_mb_app.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\software\mb_user\user_mb_app.h</FilePath>
-            </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>Modbus</GroupName>
-          <Files>
-            <File>
-              <FileName>mbfunccoils.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\STM32MB\STM32MB\modbus\functions\mbfunccoils.c</FilePath>
-            </File>
-            <File>
-              <FileName>mbfuncdiag.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\STM32MB\STM32MB\modbus\functions\mbfuncdiag.c</FilePath>
-            </File>
-            <File>
-              <FileName>mbfuncdisc.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\STM32MB\STM32MB\modbus\functions\mbfuncdisc.c</FilePath>
-            </File>
-            <File>
-              <FileName>mbfuncholding.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\STM32MB\STM32MB\modbus\functions\mbfuncholding.c</FilePath>
-            </File>
-            <File>
-              <FileName>mbfuncinput.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\STM32MB\STM32MB\modbus\functions\mbfuncinput.c</FilePath>
-            </File>
-            <File>
-              <FileName>mbfuncother.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\STM32MB\STM32MB\modbus\functions\mbfuncother.c</FilePath>
-            </File>
-            <File>
-              <FileName>mbutils.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\STM32MB\STM32MB\modbus\functions\mbutils.c</FilePath>
-            </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>software</GroupName>
-          <Files>
-            <File>
-              <FileName>adc.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\src\adc.c</FilePath>
-            </File>
-            <File>
-              <FileName>adc.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\software\inc\adc.h</FilePath>
-            </File>
-            <File>
-              <FileName>gpio.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\src\gpio.c</FilePath>
-            </File>
-            <File>
-              <FileName>key.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\src\key.c</FilePath>
-            </File>
-            <File>
-              <FileName>tim.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\src\tim.c</FilePath>
-            </File>
-            <File>
-              <FileName>uart.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\src\uart.c</FilePath>
-            </File>
-            <File>
-              <FileName>usart.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\src\usart.c</FilePath>
-            </File>
-            <File>
-              <FileName>usart.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\software\inc\usart.h</FilePath>
-            </File>
-            <File>
-              <FileName>gpio.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\software\inc\gpio.h</FilePath>
-            </File>
-            <File>
-              <FileName>key.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\software\inc\key.h</FilePath>
-            </File>
-            <File>
-              <FileName>tim.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\software\inc\tim.h</FilePath>
-            </File>
-            <File>
-              <FileName>APP_modbus.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\app_src\APP_modbus.c</FilePath>
-            </File>
-            <File>
-              <FileName>oled.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\src\oled.c</FilePath>
-            </File>
-            <File>
-              <FileName>led.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\src\led.c</FilePath>
-            </File>
-            <File>
-              <FileName>sys_monitor.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\src\sys_monitor.c</FilePath>
-            </File>
-            <File>
-              <FileName>bsp_watchdog.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\src\bsp_watchdog.c</FilePath>
-            </File>
-            <File>
-              <FileName>log_queue.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\src\log_queue.c</FilePath>
+              <FilePath>..\..\software\app\APP_FLASH.c</FilePath>
             </File>
             <File>
               <FileName>bkp_storage.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\software\src\bkp_storage.c</FilePath>
+              <FilePath>..\..\software\app\bkp_storage.c</FilePath>
             </File>
             <File>
-              <FileName>APP_FLASH.c</FileName>
+              <FileName>log_queue.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\software\src\APP_FLASH.c</FilePath>
+              <FilePath>..\..\software\app\log_queue.c</FilePath>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>app_lcd</GroupName>
-          <Files>
             <File>
-              <FileName>ctiic.c</FileName>
+              <FileName>sys_monitor.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\software\app_tft_lcd\ctiic.c</FilePath>
+              <FilePath>..\..\software\app\sys_monitor.c</FilePath>
             </File>
-            <File>
-              <FileName>ctiic.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\software\app_tft_lcd\ctiic.h</FilePath>
-            </File>
-            <File>
-              <FileName>ctp.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\app_tft_lcd\ctp.c</FilePath>
-            </File>
-            <File>
-              <FileName>ctp.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\software\app_tft_lcd\ctp.h</FilePath>
-            </File>
-            <File>
-              <FileName>font.H</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\software\app_tft_lcd\font.H</FilePath>
-            </File>
-            <File>
-              <FileName>lcd.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\app_tft_lcd\lcd.c</FilePath>
-            </File>
-            <File>
-              <FileName>lcd.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\software\app_tft_lcd\lcd.h</FilePath>
-            </File>
-            <File>
-              <FileName>test code.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\app_tft_lcd\test code.c</FilePath>
-            </File>
-            <File>
-              <FileName>test code.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\software\app_tft_lcd\test code.h</FilePath>
-            </File>
-            <File>
-              <FileName>touch.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\app_tft_lcd\touch.c</FilePath>
-            </File>
-            <File>
-              <FileName>touch.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\software\app_tft_lcd\touch.h</FilePath>
-            </File>
-            <File>
-              <FileName>font.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\app_tft_lcd\font.c</FilePath>
-            </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>FreeRTOS_test</GroupName>
-          <Files>
             <File>
               <FileName>freertos_test.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\software\app_FreeRTOS\freertos_test.c</FilePath>
+              <FilePath>..\..\software\app\app_main\freertos_test.c</FilePath>
+            </File>
+            <File>
+              <FileName>APP_modbus.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\app\app_modubs\APP_modbus.c</FilePath>
+            </File>
+            <File>
+              <FileName>user_mb_app.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\app\app_modubs\user_mb_app.c</FilePath>
             </File>
           </Files>
         </Group>
         <Group>
-          <GroupName>FreeRTOS_2024/port</GroupName>
+          <GroupName>BSP</GroupName>
           <Files>
             <File>
-              <FileName>heap_4.c</FileName>
+              <FileName>adc.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\Free_ROTS_2024\port\heap_4.c</FilePath>
+              <FilePath>..\..\software\bsp\adc.c</FilePath>
             </File>
             <File>
-              <FileName>port.c</FileName>
+              <FileName>bsp_watchdog.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\Free_ROTS_2024\port\port.c</FilePath>
+              <FilePath>..\..\software\bsp\bsp_watchdog.c</FilePath>
             </File>
             <File>
-              <FileName>portmacro.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\Free_ROTS_2024\port\portmacro.h</FilePath>
-            </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>FreeRTOS_2024/src</GroupName>
-          <Files>
-            <File>
-              <FileName>event_groups.c</FileName>
+              <FileName>gpio.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\Free_ROTS_2024\src\event_groups.c</FilePath>
+              <FilePath>..\..\software\bsp\gpio.c</FilePath>
             </File>
             <File>
-              <FileName>list.c</FileName>
+              <FileName>key.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\Free_ROTS_2024\src\list.c</FilePath>
+              <FilePath>..\..\software\bsp\key.c</FilePath>
             </File>
             <File>
-              <FileName>queue.c</FileName>
+              <FileName>led.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\Free_ROTS_2024\src\queue.c</FilePath>
+              <FilePath>..\..\software\bsp\led.c</FilePath>
             </File>
             <File>
-              <FileName>stream_buffer.c</FileName>
+              <FileName>oled.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\Free_ROTS_2024\src\stream_buffer.c</FilePath>
+              <FilePath>..\..\software\bsp\oled.c</FilePath>
             </File>
             <File>
-              <FileName>tasks.c</FileName>
+              <FileName>tim.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\Free_ROTS_2024\src\tasks.c</FilePath>
+              <FilePath>..\..\software\bsp\tim.c</FilePath>
             </File>
             <File>
-              <FileName>timers.c</FileName>
+              <FileName>uart.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\Free_ROTS_2024\src\timers.c</FilePath>
+              <FilePath>..\..\software\bsp\uart.c</FilePath>
             </File>
             <File>
-              <FileName>freertos_hooks.c</FileName>
+              <FileName>usart.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\Free_ROTS_2024\src\freertos_hooks.c</FilePath>
+              <FilePath>..\..\software\bsp\usart.c</FilePath>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>Drivers/SYSTEM</GroupName>
-          <Files>
             <File>
               <FileName>delay.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\Drivers\SYSTEM\delay\delay.c</FilePath>
+              <FilePath>..\..\software\bsp\system\delay.c</FilePath>
             </File>
             <File>
               <FileName>sys.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\Drivers\SYSTEM\sys\sys.c</FilePath>
+              <FilePath>..\..\software\bsp\system\sys.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_spi.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_w5500\bsp_spi.c</FilePath>
+            </File>
+            <File>
+              <FileName>socket.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_w5500\socket.c</FilePath>
+            </File>
+            <File>
+              <FileName>w5500.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_w5500\w5500.c</FilePath>
+            </File>
+            <File>
+              <FileName>ctiic.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_tft_lcd\ctiic.c</FilePath>
+            </File>
+            <File>
+              <FileName>ctp.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_tft_lcd\ctp.c</FilePath>
+            </File>
+            <File>
+              <FileName>font.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_tft_lcd\font.c</FilePath>
+            </File>
+            <File>
+              <FileName>lcd.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_tft_lcd\lcd.c</FilePath>
+            </File>
+            <File>
+              <FileName>touch.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_tft_lcd\touch.c</FilePath>
+            </File>
+            <File>
+              <FileName>w25qx.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\w25qx.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>FreeRTOS</GroupName>
+          <Files>
+            <File>
+              <FileName>heap_4.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeROTS_2024\port\heap_4.c</FilePath>
+            </File>
+            <File>
+              <FileName>port.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeROTS_2024\port\port.c</FilePath>
+            </File>
+            <File>
+              <FileName>portmacro.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\software\midwares\FreeROTS_2024\port\portmacro.h</FilePath>
+            </File>
+            <File>
+              <FileName>suoming.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\software\midwares\FreeROTS_2024\suoming.h</FilePath>
+            </File>
+            <File>
+              <FileName>croutine.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeROTS_2024\src\croutine.c</FilePath>
+            </File>
+            <File>
+              <FileName>event_groups.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeROTS_2024\src\event_groups.c</FilePath>
+            </File>
+            <File>
+              <FileName>freertos_hooks.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeROTS_2024\src\freertos_hooks.c</FilePath>
+            </File>
+            <File>
+              <FileName>list.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeROTS_2024\src\list.c</FilePath>
+            </File>
+            <File>
+              <FileName>queue.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeROTS_2024\src\queue.c</FilePath>
+            </File>
+            <File>
+              <FileName>stream_buffer.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeROTS_2024\src\stream_buffer.c</FilePath>
+            </File>
+            <File>
+              <FileName>tasks.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeROTS_2024\src\tasks.c</FilePath>
+            </File>
+            <File>
+              <FileName>timers.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeROTS_2024\src\timers.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>FreeRTOSmodbus</GroupName>
+          <Files>
+            <File>
+              <FileName>mb.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeModbus\modbus\mb.c</FilePath>
+            </File>
+            <File>
+              <FileName>mbfunccoils.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeModbus\modbus\functions\mbfunccoils.c</FilePath>
+            </File>
+            <File>
+              <FileName>mbfuncdiag.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeModbus\modbus\functions\mbfuncdiag.c</FilePath>
+            </File>
+            <File>
+              <FileName>mbfuncdisc.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeModbus\modbus\functions\mbfuncdisc.c</FilePath>
+            </File>
+            <File>
+              <FileName>mbfuncholding.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeModbus\modbus\functions\mbfuncholding.c</FilePath>
+            </File>
+            <File>
+              <FileName>mbfuncinput.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeModbus\modbus\functions\mbfuncinput.c</FilePath>
+            </File>
+            <File>
+              <FileName>mbfuncother.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeModbus\modbus\functions\mbfuncother.c</FilePath>
+            </File>
+            <File>
+              <FileName>mbutils.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeModbus\modbus\functions\mbutils.c</FilePath>
+            </File>
+            <File>
+              <FileName>mbcrc.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeModbus\modbus\rtu\mbcrc.c</FilePath>
+            </File>
+            <File>
+              <FileName>mbrtu.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeModbus\modbus\rtu\mbrtu.c</FilePath>
+            </File>
+            <File>
+              <FileName>mbtcp.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeModbus\modbus\tcp\mbtcp.c</FilePath>
+            </File>
+            <File>
+              <FileName>porttcp.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeModbus\modbus\tcp\porttcp.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>modbs_port</GroupName>
+          <Files>
+            <File>
+              <FileName>portevent.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeModbus\port\portevent.c</FilePath>
+            </File>
+            <File>
+              <FileName>portserial.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeModbus\port\portserial.c</FilePath>
+            </File>
+            <File>
+              <FileName>porttimer.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\midwares\FreeModbus\port\porttimer.c</FilePath>
             </File>
           </Files>
         </Group>

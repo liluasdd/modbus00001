@@ -1,2 +1,2 @@
-..\..\output\font.o: ..\..\software\app_tft_lcd\font.c
-..\..\output\font.o: ..\..\software\app_tft_lcd\font.h
+..\..\output\font.o: ..\..\software\bsp\bsp_tft_lcd\font.c
+..\..\output\font.o: ..\..\software\bsp\bsp_tft_lcd\font.h

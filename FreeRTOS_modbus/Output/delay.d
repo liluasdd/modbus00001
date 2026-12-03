@@ -1,6 +1,6 @@
-..\..\output\delay.o: ..\..\Drivers\SYSTEM\delay\delay.c
-..\..\output\delay.o: ..\..\Drivers\SYSTEM\delay\delay.h
-..\..\output\delay.o: ..\..\Drivers\SYSTEM\sys\sys.h
+..\..\output\delay.o: ..\..\software\bsp\system\delay.c
+..\..\output\delay.o: ..\..\software\bsp\system\delay.h
+..\..\output\delay.o: ..\..\software\bsp\system\sys.h
 ..\..\output\delay.o: ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f1xx.h
 ..\..\output\delay.o: ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f103xb.h
 ..\..\output\delay.o: ..\..\Drivers\CMSIS\Include\core_cm3.h
@@ -56,4 +56,4 @@
 ..\..\output\delay.o: ..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_pcd_ex.h
 ..\..\output\delay.o: ..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_hcd.h
 ..\..\output\delay.o: ..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_mmc.h
-..\..\output\delay.o: ..\..\Free_ROTS_2024\inc\FreeRTOSConfig.h
+..\..\output\delay.o: ..\..\software\midwares\FreeROTS_2024\inc\FreeRTOSConfig.h

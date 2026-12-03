@@ -1,5 +1,5 @@
-..\..\output\sys.o: ..\..\Drivers\SYSTEM\sys\sys.c
-..\..\output\sys.o: ..\..\Drivers\SYSTEM\sys\sys.h
+..\..\output\sys.o: ..\..\software\bsp\system\sys.c
+..\..\output\sys.o: ..\..\software\bsp\system\sys.h
 ..\..\output\sys.o: ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f1xx.h
 ..\..\output\sys.o: ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f103xb.h
 ..\..\output\sys.o: ..\..\Drivers\CMSIS\Include\core_cm3.h

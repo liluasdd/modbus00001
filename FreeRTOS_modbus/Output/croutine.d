@@ -1,0 +1,13 @@
+..\..\output\croutine.o: ..\..\software\midwares\FreeROTS_2024\src\croutine.c
+..\..\output\croutine.o: ..\..\software\midwares\FreeROTS_2024\inc\FreeRTOS.h
+..\..\output\croutine.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
+..\..\output\croutine.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
+..\..\output\croutine.o: ..\..\software\midwares\FreeROTS_2024\inc\FreeRTOSConfig.h
+..\..\output\croutine.o: ..\..\software\midwares\FreeROTS_2024\inc\projdefs.h
+..\..\output\croutine.o: ..\..\software\midwares\FreeROTS_2024\inc\portable.h
+..\..\output\croutine.o: ..\..\software\midwares\FreeROTS_2024\inc\deprecated_definitions.h
+..\..\output\croutine.o: ..\..\software\midwares\FreeROTS_2024\port\portmacro.h
+..\..\output\croutine.o: ..\..\software\midwares\FreeROTS_2024\inc\mpu_wrappers.h
+..\..\output\croutine.o: ..\..\software\midwares\FreeROTS_2024\inc\task.h
+..\..\output\croutine.o: ..\..\software\midwares\FreeROTS_2024\inc\list.h
+..\..\output\croutine.o: ..\..\software\midwares\FreeROTS_2024\inc\croutine.h

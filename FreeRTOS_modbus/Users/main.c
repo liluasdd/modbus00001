@@ -62,8 +62,10 @@ int main(void)
     MX_ADC1_Init(); // ADC初始化
 #endif
 
-    /* 定时器4初始化 */
+/* 定时器4初始化 */
+#if MB_RTU_ENABLED
     MX_TIM4_Init();
+#endif
     /* 定时器3初始化 - 100us定时 */
     MX_TIM2_Init();
     MX_TIM3_Init();
@@ -73,8 +75,14 @@ int main(void)
     /*  Modbus_RTU从站初始化
     MB_SAMPLE_TEST_SLAVE_ADDR 从站地址为0x01    MB_MASTER_USARTx 串口2   MB_MASTER_USART_BAUDRATE 波特率
     MB_PAR_NONE 校验选择    MB_PAR_NONE 无校验 MB_PAR_ODD奇校验 MB_PAR_EVEN偶校验 */
+#if MB_RTU_ENABLED
     eMBInit(MB_RTU, MB_SAMPLE_TEST_SLAVE_ADDR, MB_MASTER_USARTx, 115200, MB_PAR_NONE);
-    eMBEnable();                     /* 启用Modbus_RTU从站 */
+    eMBEnable(); /* 启用Modbus_RTU从站 */
+#endif
+#if MB_TCP_ENABLED
+    eMBTCPInit(502);/* 初始化Modbus_TCP从站 */
+    eMBEnable(); /* 启用Modbus_TCP从站 */
+#endif
     LCD_Init();                      // 初始化LCD
     tp_dev.touchtype |= USE_TP_TYPE; //// 电屏容触摸&电阻触摸
 
