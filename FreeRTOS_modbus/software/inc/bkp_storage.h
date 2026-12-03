@@ -44,10 +44,19 @@ typedef struct {
 } BkpParams_t;
 
 /* º¯ÊýÉùÃ÷ */
-void BKP_Unlock(void);
-void BKP_SaveParams(BkpParams_t *params);
-void BKP_LoadParams(BkpParams_t *params);
-void BKP_Unlock_init(void);
-void BKP_Unlock_Save(void);
+// extern void BKP_Unlock(void);
+// extern void BKP_SaveParams(BkpParams_t *params);
+// extern void BKP_LoadParams(BkpParams_t *params);
+// extern void BKP_Unlock_init(void);
+// extern void BKP_Unlock_Save(void);
+
+extern void CRC_Reg_Init(void);
+extern uint32_t BKP_Calculate_CRC(void);
+extern void BKP_Unlock_Save_CRC(void);
+extern uint8_t BKP_Unlock_Read_CRC(void);
+extern void BKP_Unlock_OK(void);
+extern void BKP_Unlock_moren(void);
+
+
 
 #endif /* __BKP_STORAGE_H */

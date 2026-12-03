@@ -101,3 +101,5 @@
 ..\..\output\freertos_test.o: ..\..\software\inc\freertos_test.h
 ..\..\output\freertos_test.o: ..\..\software\app_tft_lcd\touch.h
 ..\..\output\freertos_test.o: ..\..\software\app_tft_lcd\CTP.h
+..\..\output\freertos_test.o: ..\..\software\inc\APP_FLASH.h
+..\..\output\freertos_test.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h

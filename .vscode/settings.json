@@ -1,6 +1,12 @@
 {
     "files.associations": {
         "main.h": "c",
-        "stm32f1xx_hal.h": "c"
+        "stm32f1xx_hal.h": "c",
+        "log_queue.h": "c",
+        "touch.h": "c",
+        "gpio.h": "c",
+        "usertype.h": "c",
+        "bkp_storage.h": "c",
+        "app_flash.h": "c"
     }
 }

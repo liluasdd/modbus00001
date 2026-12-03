@@ -65,6 +65,9 @@ extern void freertos_test(void);
 static void SystemClock_Config(void);
 void Error_Handler(void);
 
+
+extern void stack_overflow_flag(void);// 栈溢出标志函数
+
 /* 测试功能参数 */
 #define MB_SAMPLE_TEST_SLAVE_ADDR 1 // 从机设???地址
 

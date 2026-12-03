@@ -24,8 +24,10 @@ extern UCHAR ucSCoilBuf[S_COIL_NCOILS / 8];
 extern USHORT usSRegInBuf[S_REG_INPUT_NREGS];
 /* 保持寄存器缓冲区（读写） */
 extern USHORT usSRegHoldBuf[S_REG_HOLDING_NREGS];
+
 int16_t adc_value = 0;
 
+CRC_HandleTypeDef hcrc; //
 int main(void)
 {
     HAL_Init();                     /* 初始化HAL */
@@ -38,7 +40,18 @@ int main(void)
     APPGPIO_INIT();
 
 #if BKP_Unlock_ONOFF
-    BKP_Unlock_init();
+    CRC_Reg_Init();
+    if (BKP_Unlock_Read_CRC())
+    {
+        BKP_Unlock_OK();
+        // 校验通过，不解锁备份域
+    }
+    else
+    {
+        BKP_Unlock_moren();
+        // 校验失败或首次运行，解锁备份域
+    }
+
 #endif
 
     uart_init(194000); // 初始化串口1
@@ -73,6 +86,7 @@ int main(void)
     bsp_iwdgconfig(); // 初始化看门狗
     feed_watchdog();  // 刷新看门狗
 
+    stack_overflow_flag();
 #if DEBUG_UART_ENABLE
     printf("hello world 小路\r\n"); //  打印 hello world
 #endif

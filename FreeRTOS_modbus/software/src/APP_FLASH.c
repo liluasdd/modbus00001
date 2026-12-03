@@ -1,18 +1,22 @@
 #include "main.h"
 #include "APP_FLASH.h"
-//#include "main_2.h"
+// #include "main_2.h"
 
 #include "stm32f1xx_hal.h" // 按你的芯片系列修改
-#include <stdbool.h>
-#include <stdint.h>
 
 /* ================= AT24C64 参数 ================= */
-#define AT24C64_BASE_ADDR 0x50u /* 7-bit: 1010 A2 A1 A0，A2/A1/A0 接地 */
-#define AT24C64_DEV_WRITE ((AT24C64_BASE_ADDR << 1) | 0u)
-#define AT24C64_DEV_READ ((AT24C64_BASE_ADDR << 1) | 1u)
-#define AT24C64_PAGE_SIZE 32u
-#define AT24C64_MEM_SIZE 8192u
-#define AT24C64_delay 3u
+#define AT24C64_BASE_ADDR 0x50u							  /* 7-bit: 1010 A2 A1 A0，A2/A1/A0 接地 */
+#define AT24C64_DEV_WRITE ((AT24C64_BASE_ADDR << 1) | 0u) // 写入地址
+#define AT24C64_DEV_READ ((AT24C64_BASE_ADDR << 1) | 1u)  // 读取地址
+#define AT24C64_PAGE_SIZE 32u							  // 每页32字节
+#define AT24C64_MEM_SIZE 8192u							  // 总内存大小
+#define AT24C64_delay 3								  // 延时时间，单位微秒
+
+/* 全局参数变量，平时业务代码只操作这个 RAM 变量 */
+SaveParams_t g_save_params;
+
+/* 定义EEPROM异步写入队列 */
+QueueHandle_t eepromQueue = NULL;
 
 // static inline void scl_high(void)
 // {
@@ -36,7 +40,6 @@
 // 	// 读取 SDA 状态
 //     return HAL_GPIO_ReadPin(I2C_SDA_PORT, I2C_SDA_PIN) == GPIO_PIN_SET ? 1u : 0u;
 // }
-
 /* 软件延时，按主频和示波器实测调整。默认约适合 100kHz 左右 */
 // static void i2c_delay(uint16_t delay) // static void i2c_delay(void)
 // {
@@ -48,6 +51,7 @@
 
 void soft_i2c_init(void)
 {
+	__HAL_RCC_GPIOA_CLK_ENABLE();
 	__HAL_RCC_GPIOB_CLK_ENABLE();
 
 	GPIO_InitTypeDef GPIO_InitStruct = {0};
@@ -192,7 +196,8 @@ bool AT24C64_WaitReady(void)
 		}
 
 		i2c_stop();
-		delay_us(AT24C64_delay * 5);
+		// delay_us(AT24C64_delay * 5);
+		delay_ms(1);
 	}
 
 	return false;
@@ -273,6 +278,7 @@ bool AT24C64_PageWrite(uint16_t addr, const uint8_t *data, uint16_t len)
 	return AT24C64_WaitReady();
 }
 
+// 写入单字节
 bool AT24C64_WriteByte(uint16_t addr, uint8_t data)
 {
 	return AT24C64_PageWrite(addr, &data, 1u);
@@ -359,9 +365,125 @@ bool AT24C64_ReadBuffer(uint16_t addr, uint8_t *data, uint16_t len)
 	return true;
 }
 
+// 读取单字节
 bool AT24C64_ReadByte(uint16_t addr, uint8_t *data)
 {
 	return AT24C64_ReadBuffer(addr, data, 1u);
+}
+
+static uint16_t current_addr = 0x0000; // 全局变量，记录当前写到哪了
+
+void AT24C64_Save_Alarm_Log(uint8_t *new_log)
+{
+	// 每次写之前，先检查剩余空间
+	if (current_addr + 10 > 8192)
+	{
+		current_addr = 0x0000; // 存满了，绕回到开头（覆盖最老的记录）
+	}
+
+	// 写入数据
+	AT24C64_WriteBuffer(current_addr, new_log, 10);
+
+	// 写完地址往后偏移
+	current_addr += 10;
+}
+
+SaveParams_t wp;
+// 对结构体里 crc 字段之前的内容算 CRC（硬件 CRC，标准 CRC-32）
+static uint32_t params_calc_crc(const SaveParams_t *p)
+{
+	CRC->CR |= CRC_CR_RESET; // 先复位
+	const uint8_t *buf = (const uint8_t *)p;
+	// 只算到 crc 字段之前（offsetof 取偏移）
+	size_t crc_len = offsetof(SaveParams_t, crc);
+	for (size_t i = 0; i < crc_len; i++)
+	{
+		CRC->DR = buf[i];
+	}
+	return CRC->DR;
+}
+
+bool AT24C64_SaveParams(const SaveParams_t *p)
+{
+	SaveParams_t tmp = *p;			 // 拷贝一份，避免改动调用者的原始数据
+	tmp.magic = EEPROM_MAGIC_CODE;	 // 填魔术字
+	tmp.crc = params_calc_crc(&tmp); // 用填好 magic 后的内容算 CRC
+
+	bool ok = AT24C64_WriteBuffer(EEPROM_START_ADDR, (const uint8_t *)&tmp, sizeof(SaveParams_t));
+	return ok;
+}
+
+bool AT24C64_LoadParams(SaveParams_t *p)
+{
+	uint8_t raw[sizeof(SaveParams_t)];
+
+	if (!AT24C64_ReadBuffer(EEPROM_START_ADDR, raw, sizeof(SaveParams_t)))
+	{
+		return false; // I2C 读失败
+	}
+
+	SaveParams_t tmp;
+	memcpy(&tmp, raw, sizeof(SaveParams_t));
+
+	// 1. 校验魔术字
+	if (tmp.magic != EEPROM_MAGIC_CODE)
+	{
+		return false; // 没存过 / 数据损坏
+	}
+	// 2. 校验 CRC
+	if (tmp.crc != params_calc_crc(&tmp))
+	{
+		return false; // 数据被改坏
+	}
+
+	*p = tmp; // 全部通过，输出有效参数
+	return true;
+}
+
+void EEPROM_Params_Test(void)
+{
+	debug_printf("===== AT24C64 参数读写验证 =====\r\n");
+
+	// 1. 先测试写入（填入你要设的值）
+	SaveParams_t wp = {0};
+	wp.temperature = 250; // 示例：25.0 度
+	wp.slave_addr = 5;
+	wp.baudrate = 9600;
+
+	if (AT24C64_SaveParams(&wp))
+	{
+		debug_printf("[写入成功] 温度=%d 地址=%d 波特率=%lu\r\n",
+					 wp.temperature, wp.slave_addr, wp.baudrate);
+	}
+	else
+	{
+		debug_printf("[写入失败] 检查 I2C 接线/上拉/供电\r\n");
+		return;
+	}
+
+	// 2. 读回来校验
+	SaveParams_t rp = {0};
+	if (AT24C64_LoadParams(&rp))
+	{
+		debug_printf("[读取+校验成功] 温度=%d 地址=%d 波特率=%lu\r\n",
+					 rp.temperature, rp.slave_addr, rp.baudrate);
+
+		// 3. 逐字段比对，确认读回来的就是写进去的
+		if (rp.temperature == wp.temperature &&
+			rp.slave_addr == wp.slave_addr &&
+			rp.baudrate == wp.baudrate)
+		{
+			debug_printf("[PASS] 读写数据完全一致，驱动验证通过\r\n");
+		}
+		else
+		{
+			debug_printf("[FAIL] 数据不一致，存在串扰或地址冲突\r\n");
+		}
+	}
+	else
+	{
+		debug_printf("[FAIL] 读取或校验失败（magic/CRC 不匹配）\r\n");
+	}
 }
 
 /* 使用案例和注意事项

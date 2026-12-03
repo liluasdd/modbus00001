@@ -47,13 +47,14 @@ typedef union /* 联合体，用于存储8位标志位 */
 } bit_flag;
 extern volatile bit_flag flag1, flag2, flag3, flag4, flag5, flag6, flag7, flag8, flag9;
 
-#define g_b_task_jtim flag1.bits.bit0
+#define g_b_task_jtim flag1.bits.bit0 
 #define g_b_100ms_jtim flag1.bits.bit1
-#define g_b_2s_jtim flag1.bits.bit2
-#define g_b_485_send_tick flag1.bits.bit3
-#define g_b_485_send_Error flag1.bits.bit4
-#define g_b_485_receive_Error flag1.bits.bit5
-#define g_b_Bat_Check flag1.bits.bit6
+#define g_b_500ms_jtim flag1.bits.bit2
+#define g_b_2s_jtim flag1.bits.bit3
+#define g_b_485_send_tick flag1.bits.bit4
+#define g_b_485_send_Error flag1.bits.bit5
+#define g_b_485_receive_Error flag1.bits.bit6
+#define g_b_Bat_Check flag1.bits.bit7
 
 #define g_b_power_onoff flag2.bits.bit0       /*电源开关*/
 #define g_b_lock_machine flag2.bits.bit1      /*锁机*/

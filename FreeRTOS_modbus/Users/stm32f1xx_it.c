@@ -53,7 +53,7 @@
  */
 // extern volatile USHORT usRcvBufferPos;
 // extern volatile UCHAR ucRTUBuf[256];
-// extern inline void vMBPortTimersEnable(); // ÆôÓÃ¶¨Ê±Æ÷1
+// extern inline void vMBPortTimersEnable(); // ï¿½ï¿½ï¿½Ã¶ï¿½Ê±ï¿½ï¿½1
 
 extern TIM_HandleTypeDef htim4;
 extern UART_HandleTypeDef huart2;
@@ -67,7 +67,7 @@ u8 s_tim_500ms = 1;
 u8 s_tim_2s = 0;
 volatile u8 g_485_send_tim = 0;
 
-extern ADC_HandleTypeDef adc_handle; // ADC¾ä±ú
+extern ADC_HandleTypeDef adc_handle; // ADCï¿½ï¿½ï¿?
 
 /* Private typedef -----------------------------------------------------------*/
 /* Private define ------------------------------------------------------------*/
@@ -177,13 +177,13 @@ void DebugMon_Handler(void)
 void SysTick_Handler(void)
 {
   HAL_IncTick();
-  if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED) // Ö»ÔÚµ÷¶ÈÆ÷ÆðÀ´ºó²ÅÅÜ
+  if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED) // Ö»ï¿½Úµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿?
   {
-    xPortSysTickHandler(); // FreeRTOS ÄÚºËµÄ xTickCount + ´¥·¢ PendSV
+    xPortSysTickHandler(); // FreeRTOS ï¿½ÚºËµï¿½ xTickCount + ï¿½ï¿½ï¿½ï¿½ PendSV
   }
 }
 
-// ÉùÃ÷ dma_handle ÊÇÔÚÆäËûÎÄ¼þ¶¨ÒåµÄÈ«¾Ö±äÁ¿
+// ï¿½ï¿½ï¿½ï¿½ dma_handle ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È?ï¿½Ö±ï¿½ï¿½ï¿½
 extern DMA_HandleTypeDef hdma_adc1;
 void DMA1_Channel1_IRQHandler(void)
 {
@@ -192,21 +192,21 @@ void DMA1_Channel1_IRQHandler(void)
 
 void TIM2_IRQHandler(void)
 {
-  if (TIM2->SR & TIM_SR_UIF) // 10msÖÐ¶Ï
+  if (TIM2->SR & TIM_SR_UIF) // 10ms
   {
-    TIM2->SR = (uint16_t)~TIM_SR_UIF; // Çå±êÖ¾
+    TIM2->SR = (uint16_t)~TIM_SR_UIF; // 
 
     s_tim_20ms++; // 10ms
     s_tim_100ms++;
     if (s_tim_20ms >= 2)
     {
       s_tim_20ms = 0;
-      R_Task = 0; // ÈÎÎñÑ­»·
+      R_Task = 0; // 20ms
       g_b_task_jtim = 1;
-      if (g_b_485_send_tick) // 485·¢ËÍ³¬Ê±
+      if (g_b_485_send_tick) // 
       {
         g_485_send_tim++;
-        if (g_485_send_tim >= 25) /* 485·¢ËÍ³¬Ê± 500ms*/
+        if (g_485_send_tim >= 25) /* 485 mit output 500ms*/
         {
           g_485_send_tim = 0;
           g_b_485_send_Error = 1;
@@ -220,15 +220,16 @@ void TIM2_IRQHandler(void)
     if (s_tim_100ms >= 10)
     {
       s_tim_100ms = 0;
+      s_tim_500ms++;
       s_tim_2s++;
-      if (s_tim_500ms < 10)
-      {
-        s_tim_500ms++;
-      }
 
       g_b_100ms_jtim = 1;
-
-      if (s_tim_2s >= 20)
+      if (s_tim_500ms >= 5)
+      {
+        s_tim_500ms = 0;
+        g_b_500ms_jtim = 1;
+      }
+      if (s_tim_2s >= 10)
       {
         s_tim_2s = 0;
         g_b_2s_jtim = 1;
@@ -239,9 +240,9 @@ void TIM2_IRQHandler(void)
 }
 void TIM3_IRQHandler(void)
 {
-  if (TIM3->SR & TIM_SR_UIF) // ÓÃºê£¬±ðÓÃ (1<<0)
+  if (TIM3->SR & TIM_SR_UIF) // ï¿½Ãºê£¬ï¿½ï¿½ï¿½ï¿½ (1<<0)
   {
-    TIM3->SR = (uint16_t)~TIM_SR_UIF; // Çå±êÖ¾
+    TIM3->SR = (uint16_t)~TIM_SR_UIF; // ï¿½ï¿½ï¿½Ö?
   }
 }
 
@@ -257,12 +258,12 @@ extern ULONG usTimerT35_50us;
 void TIM4_IRQHandler(void)
 {
 #if freertos_modbus == 0
-  if (TIM4->SR & TIM_SR_UIF) // ÓÃºê£¬±ðÓÃ (1<<0)
+  if (TIM4->SR & TIM_SR_UIF) // ï¿½Ãºê£¬ï¿½ï¿½ï¿½ï¿½ (1<<0)
   {
-    TIM4->SR = (uint16_t)~TIM_SR_UIF; // Çå±êÖ¾
+    TIM4->SR = (uint16_t)~TIM_SR_UIF; // ï¿½ï¿½ï¿½Ö?
 
-    // // __HAL_TIM_CLEAR_FLAG(&htim4, TIM_FLAG_UPDATE); // Çå³ý¸üÐÂ±êÖ¾Î»
-    // prvvTIMERExpiredISR(); // ¡û ¹Ø¼ü£ºT3.5 µ½ÆÚ£¬Í¨ÖªÐ­ÒéÕ»
+    // // __HAL_TIM_CLEAR_FLAG(&htim4, TIM_FLAG_UPDATE); // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â±ï¿½Ö¾Î?
+    // prvvTIMERExpiredISR(); // ï¿½ï¿½ ï¿½Ø¼ï¿½ï¿½ï¿½T3.5 ï¿½ï¿½ï¿½Ú£ï¿½Í¨ÖªÐ­ï¿½ï¿½Õ»
     if (eCurrentTimerState > 0)
     {
 
@@ -274,38 +275,38 @@ void TIM4_IRQHandler(void)
 
       if (eCurrentTimerState == usTimerT15_50us)
       {
-        /* ================= µÚÒ»½×¶Î£ºT1.5 ³¬Ê± ================= */
-        eCurrentTimerState = usTimerT35_50us; // ×´Ì¬»úÇÐ»»µ½ T3.5
+        /* ================= ï¿½ï¿½Ò»ï¿½×¶Î£ï¿½T1.5 ï¿½ï¿½Ê± ================= */
+        eCurrentTimerState = usTimerT35_50us; // ×´Ì¬ï¿½ï¿½ï¿½Ð»ï¿½ï¿½ï¿½ T3.5
 
-        // /* 1. Çå¿Õ½ÓÊÕ»º³åÇø£¬°Ñ Modbus ×´Ì¬»úÀ­»Ø IDLE */
+        // /* 1. ï¿½ï¿½Õ½ï¿½ï¿½Õ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿? Modbus ×´Ì¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ IDLE */
         vMBRTUReceiveBufferFlush();
 
-        /* 2. ±ä¹ì£ºÖØÐÂ×°ÔØÊ£ÓàÊ±¼ä (T3.5 - T1.5) */
+        /* 2. ï¿½ï¿½ì£ºï¿½ï¿½ï¿½ï¿½×°ï¿½ï¿½Ê£ï¿½ï¿½Ê±ï¿½ï¿? (T3.5 - T1.5) */
         // HAL_TIM_Base_Stop_IT(&htim4);
         __HAL_TIM_SET_COUNTER(&htim4, 0);
         __HAL_TIM_SET_AUTORELOAD(&htim4, (usTimerT35_50us - usTimerT15_50us) - 1);
         __HAL_TIM_CLEAR_FLAG(&htim4, TIM_FLAG_UPDATE);
-        // 5. ÖØÐÂÆô¶¯
+        // 5. ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         __HAL_TIM_ENABLE(&htim4);
       }
       else // if (eCurrentTimerState == usTimerT35_50us)
       {
-        /* ================= µÚ¶þ½×¶Î£ºT3.5 ³¬Ê± ================= */
-        /* ËµÃ÷£º×ÜÏß³¹µ×°²¾²ÁË£¬Ò»Ö¡½ÓÊÕÍê±Ï */
-        eCurrentTimerState = usTimerT15_50us;        // ×´Ì¬»úÇÐ»»µ½ T1.5
-        __HAL_TIM_DISABLE(&htim4);                   // Ö±½ÓÐ´ CR1 ¼Ä´æÆ÷£¬¹Ø±Õ¼ÆÊýÆ÷
-        __HAL_TIM_DISABLE_IT(&htim4, TIM_IT_UPDATE); // Ö±½ÓÐ´ DIER ¼Ä´æÆ÷£¬¹Ø±ÕÖÐ¶Ï
+        /* ================= ï¿½Ú¶ï¿½ï¿½×¶Î£ï¿½T3.5 ï¿½ï¿½Ê± ================= */
+        /* Ëµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ß³ï¿½ï¿½×°ï¿½ï¿½ï¿½ï¿½Ë£ï¿½Ò»Ö¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿? */
+        eCurrentTimerState = usTimerT15_50us;        // ×´Ì¬ï¿½ï¿½ï¿½Ð»ï¿½ï¿½ï¿½ T1.5
+        __HAL_TIM_DISABLE(&htim4);                   // Ö±ï¿½ï¿½Ð´ CR1 ï¿½Ä´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ø±Õ¼ï¿½ï¿½ï¿½ï¿½ï¿½
+        __HAL_TIM_DISABLE_IT(&htim4, TIM_IT_UPDATE); // Ö±ï¿½ï¿½Ð´ DIER ï¿½Ä´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ø±ï¿½ï¿½Ð¶ï¿½
 
-        /* Í¨Öª FreeModbus Ð­ÒéÕ»£º²úÉú EV_FRAME_RECEIVED ÊÂ¼þ */
+        /* Í¨Öª FreeModbus Ð­ï¿½ï¿½Õ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ EV_FRAME_RECEIVED ï¿½Â¼ï¿½ */
         prvvTIMERExpiredISR();
       }
     }
   }
 #else
-  /* ÅÐ¶Ï¸üÐÂÖÐ¶Ï±êÖ¾ */
+  /* ï¿½Ð¶Ï¸ï¿½ï¿½ï¿½ï¿½Ð¶Ï±ï¿½Ö¾ */
   if (TIM4->SR & TIM_SR_UIF)
   {
-    TIM4->SR &= (uint16_t)~TIM_SR_UIF; // Çå³ý¸üÐÂ±êÖ¾
+    TIM4->SR &= (uint16_t)~TIM_SR_UIF; // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â±ï¿½Ö?
     // if (g_b_485_35num < 235)
     // {
     //   g_b_485_35num++;
@@ -315,9 +316,9 @@ void TIM4_IRQHandler(void)
     //   g_b_485_35num = 0;
     // }
 
-    prvvTIMERExpiredISR(); // Í¨Öª FreeModbus ³¬Ê±
+    prvvTIMERExpiredISR(); // Í¨Öª FreeModbus ï¿½ï¿½Ê±
   }
-  /* Çå³ýËùÓÐ²ÐÁôµÄ CC ±êÖ¾£¬·ÀÖ¹Îó´¥·¢ËÀÑ­»· */
+  /* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð²ï¿½ï¿½ï¿½ï¿½ï¿? CC ï¿½ï¿½Ö¾ï¿½ï¿½ï¿½ï¿½Ö¹ï¿½ó´¥·ï¿½ï¿½ï¿½Ñ­ï¿½ï¿½ */
   TIM4->SR &= ~(TIM_SR_CC1IF | TIM_SR_CC2IF | TIM_SR_CC3IF | TIM_SR_CC4IF);
 #endif
 }

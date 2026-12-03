@@ -7,6 +7,7 @@
 // #include "queue.h"
 #include <string.h> // ← 提供 strlen
 #include "touch.h"
+#include "APP_FLASH.h"
 
 extern UART_HandleTypeDef huart1;
 
@@ -17,12 +18,37 @@ TaskHandle_t task3_handle;
 QueueHandle_t queue;
 
 char str_stack_high[10] = {0};
+// 任务心跳时间戳数组
+uint32_t task_heartbeat[TASK_COUNT] = {0, 0, 0};
 extern u8 s_tim_500ms;
 // 在文件顶部定义一个全局变量，方便在 Watch 窗口监视
 uint32_t debug_state = 0;
-uint8_t debug_state2 = 0;
 uint32_t stack_hightask = 0;
 uint32_t stack_high_min = 0xFFFFFFFF;
+
+// 心跳监控与喂狗函数（建议放在主循环或100ms定时器中调用）
+void Watchdog_Monitor(void)
+{
+    uint32_t current_tick = HAL_GetTick();
+    uint8_t all_alive = 1;
+
+    // 检查每个任务的心跳是否超时（例如允许最大500ms未响应）
+    for (int i = 0; i < TASK_COUNT; i++)
+    {
+        if ((current_tick - task_heartbeat[i]) > 1000)
+        {
+            all_alive = 0; // 发现某个任务卡死
+            break;
+        }
+    }
+
+    // 只有所有任务都活着，才真正喂狗
+    if (all_alive)
+    {
+        feed_watchdog();
+    }
+}
+
 // 以1000ms频率闪烁LED1
 void task1(void *pvParams)
 {
@@ -32,17 +58,10 @@ void task1(void *pvParams)
     //    eMBEnable(); // /* 启用Modbus从站 */
     //    debug_printf("[task1] 运行中...\r\n");
     // TickType_t xLastWakeTime = xTaskGetTickCount(); // 获取当前时间点
-    debug_state2 = 1;
-
-    // uint8_t debug_loop_count = 0;
 
     while (1)
     {
-        if (debug_state2 < 255)
-            debug_state2++;
-        else
-            debug_state2 = 0;
-
+        task_heartbeat[0] = HAL_GetTick(); // 更新心跳
         // /* 发送超时故障处理 */
         // eMBsend_Error();
         /* 轮询Modbus从站 */
@@ -55,7 +74,9 @@ void task1(void *pvParams)
     }
 }
 
+u8 read_val = 0;
 extern u8 led_num;
+extern u16 Count_num;
 char task_info_buffer[30];
 // 以500ms频率闪烁LED2
 void task2(void *pvParams)
@@ -64,14 +85,11 @@ void task2(void *pvParams)
     // uint8_t num = 0;
     LCD_Clear(BLACK); // 清屏
     ADC_DMA_scan();
-    LogQueue_Init();
+    LogQueue_Init(); // 初始化日志队列
+    // R_Flash_WB_tmp = 0xBB;
     while (1)
     {
-        //    ret = xQueueReceive(queue, &num, portMAX_DELAY);
-        //    if(ret == pdPASS)
-        //        debug_printf("消息队列queue读取成功，读取值为：%d\r\n", num);
-        //    else
-        //        debug_printf("消息队列queue读取失败\r\n");
+        task_heartbeat[1] = HAL_GetTick(); // 更新心跳
 
         if (g_b_task_jtim == 1)
         {
@@ -79,8 +97,9 @@ void task2(void *pvParams)
             // if (R_Task == 0)
             {
                 TaskKey();
+                Watchdog_Monitor();
+                // feed_watchdog(); // 喂狗
             }
-            feed_watchdog();
 
             // a = KEY_R_ADD_SUB(&R_key_anxiaOpen, R_SetPower.ints, KEY_ADD, KEY_SUB, MaxPower, MinPower, bujin, 0, R_Key.LongCT);
             // if (a != R_SetPower.ints)
@@ -100,13 +119,24 @@ void task2(void *pvParams)
 
                     Led_scan();
                     ADC_DMA_scan();
-                    // Log_Send(LOG_INFO, "BAT:%d", g_bat_v);// 发送给任务三，打印电池电压
+                    if (Count_num < 900)
+                        Count_num++;
+                    else
+                        Count_num = 0;
+                    BKP_Unlock_Save_CRC();
+                    read_val++;
+                    if (read_val > 5)
+                    {
+                        read_val = 0;
+                        Log_Send(LOG_INFO, "BAT:%d", g_bat_v); // 发送给任务三，打印电池电压
+                    }
+
                     // Log_Printf("g_bat_v:%d\r\n", g_bat_v);// 打印电池电压
                 }
                 // if (R_Task == 2)
                 {
-                    u16_to_4digits(str_stack_high, debug_state2, 0);
-                    Show_Str(10, 50, (u8 *)str_stack_high, 16, 0);
+                    u16_to_4digits(str_stack_high, Count_num, 0);
+                    Show_Str(5, 30, (u8 *)str_stack_high, 16, 0);
                 }
                 if (R_DisDuty < 0XF0)
                 {
@@ -125,11 +155,10 @@ void task2(void *pvParams)
 
             if (R_Task < 0xF0) // 任务循环
                 R_Task++;
+            key_value1 = 0;
         }
 
-        key_value1 = 0;
         vTaskDelay(pdMS_TO_TICKS(10));
-        // vTaskDelay(2);
     }
 }
 
@@ -140,7 +169,6 @@ void task3(void *pvParams)
 #if DEBUG_UART_ENABLE
     TaskStatus_t info;
     TickType_t lastWakeTime = xTaskGetTickCount(); /* 记录起点 */
-    const TickType_t period = pdMS_TO_TICKS(500);  /* 周期500ms */
 
 #endif
     LogMsg_t msg;
@@ -148,8 +176,26 @@ void task3(void *pvParams)
 
     while (1)
     {
+        task_heartbeat[2] = HAL_GetTick(); // 更新心跳
+
+#if Flash_ENABLE == 0
+        if (xQueueReceive(eepromQueue, &temp_params, pdMS_TO_TICKS(5)) == pdTRUE)
+        {
+            if (AT24C64_WriteBuffer(0x0000, (uint8_t *)&temp_params, sizeof(SaveParams_t)))
+            {
+                // 写入成功（可选：加个打印，但不建议太频繁）
+            }
+            else
+            {
+                // 写入失败（处理错误）
+                // 注意：失败时数据已经出队了，如果要重试，需要重新入队
+            }
+            continue; // 处理完 EEPROM，直接进入下一轮循环，避免影响后续打印
+        }
+#endif
+
 #if DEBUG_UART_ENABLE
-        vTaskDelay(period); /* 500ms，查一下Modbus任务的状态和栈水位 */
+        vTaskDelay(pdMS_TO_TICKS(500)); /* 500ms，查一下Modbus任务的状态和栈水位 */
 
         /* 查 Modbus 任务的状态和栈水位 */
         vTaskGetInfo(task1_handle, &info, pdTRUE, eInvalid);
@@ -164,7 +210,9 @@ void task3(void *pvParams)
 #endif
 
 #if DEBUG_UART_LOG_ENABLE
-        if (xQueueReceive(logQueue, &msg, portMAX_DELAY) == pdPASS) // 从队列中获取日志消息
+        // 从日志队列中获取日志消息，死等500ms
+        if (xQueueReceive(logQueue, &msg, pdMS_TO_TICKS(TASK_WAIT_TIMEOUT_MS)) == pdTRUE)
+        // if (xQueueReceive(logQueue, &msg, portMAX_DELAY) == pdPASS) // 从队列中获取日志消息
         {
 #if DEBUG_UART_TaskGetTick_ENABLE // 打印时间戳
             Log_Printf("[%lu][%s] %s\r\n",
@@ -172,12 +220,8 @@ void task3(void *pvParams)
 #else
             Log_Printf("[%s] %s\r\n", level_str[msg.level], msg.msg);
 #endif
-
-            //     snprintf(output, sizeof(output), "[%lu][%s] %s\r\n",
-            //              msg.tick_count, level_str[msg.level], msg.msg);
-            //     HAL_UART_Transmit(&huart1, (uint8_t *)output, strlen(output), HAL_MAX_DELAY);// 发送日志到串口1
         }
-        vTaskDelay(pdMS_TO_TICKS(6));
+        vTaskDelay(pdMS_TO_TICKS(10));
 #endif
 
         // vTaskDelayUntil(&lastWakeTime, period);
@@ -209,10 +253,10 @@ void freertos_test(void)
                 3,              // 任务优先级
                 &task2_handle); // 任务句柄
 
-    // xTaskCreate(task3,          // 任务函数指针
-    //             "task3",        // 任务名称
-    //             128 * 4,        // 任务堆栈大小
-    //             NULL,           // 传入任务函数的参数
-    //             2,              // 任务优先级
-    //             &task3_handle); // 任务句柄
+    xTaskCreate(task3,          // 任务函数指针
+                "task3",        // 任务名称
+                128 * 4,        // 任务堆栈大小
+                NULL,           // 传入任务函数的参数
+                2,              // 任务优先级
+                &task3_handle); // 任务句柄
 }

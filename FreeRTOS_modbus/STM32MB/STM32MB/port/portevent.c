@@ -134,7 +134,10 @@ BOOL xMBPortEventGet(eMBEventType *eEvent)
 #if freertos_modbus
     // 阻塞等待事件，如果队列为空，当前任务会被挂起（让出 CPU）
     // portMAX_DELAY 表示无限等待，直到有事件到来
-    if (xQueueReceive(xEventQueue, eEvent, portMAX_DELAY) == pdTRUE)
+    // if (xQueueReceive(xEventQueue, eEvent, portMAX_DELAY) == pdTRUE)
+    
+    // 超时等待事件，如果队列为空，当前任务会被挂起（让出 CPU）
+    if (xQueueReceive(xEventQueue, &eEvent, pdMS_TO_TICKS(TASK_WAIT_TIMEOUT_MS)) == pdTRUE)
     {
         // Log_Printf("eEvent:%d\r\n",
         //    *eEvent);

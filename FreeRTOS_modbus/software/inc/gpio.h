@@ -14,9 +14,12 @@ extern "C"
 #define DEBUG_UART_LOG_ENABLE 1         // 串口日志
 #define CONFIG_NEED_MESSAGESMG 0        // 1 开启消息管理，0关闭
 #define CONFIG_NEED_PWM 0               // 1 开启PWM，0关闭
+#define Flash_ENABLE 1             // 1 开启Flash，0关闭
 #define adc_DMA_max 12
 #define freertos_modbus 1
 #define BKP_Unlock_ONOFF 1
+#define TASK_COUNT 3
+#define TASK_WAIT_TIMEOUT_MS 500
 
 #define ADC_GROUP_PER_HALF 8
 #define ADC_CH_NUM 3
@@ -143,11 +146,14 @@ extern "C"
 #define I2C_SCL_PIN GPIO_PIN_6
 #define scl_high I2C_SCL_PORT->BSRR = I2C_SCL_PIN // 高电平
 #define scl_low I2C_SCL_PORT->BRR = I2C_SCL_PIN  // 低电平
+#define scl_state (I2C_SCL_PORT->IDR & I2C_SCL_PIN)  // 读取引脚状态
 #define I2C_SDA_PORT GPIOA
 #define I2C_SDA_PIN GPIO_PIN_7
 #define sda_high I2C_SDA_PORT->BSRR = I2C_SDA_PIN // 高电平
 #define sda_low I2C_SDA_PORT->BRR = I2C_SDA_PIN  // 低电平
 #define sda_state (I2C_SDA_PORT->IDR & I2C_SDA_PIN)  // 读取引脚状态
+// #define sda_state ((I2C_SDA_PORT->IDR & I2C_SDA_PIN) ? 1 : 0)
+// #define scl_state ((I2C_SCL_PORT->IDR & I2C_SCL_PIN) ? 1 : 0)
 
 #endif
 
