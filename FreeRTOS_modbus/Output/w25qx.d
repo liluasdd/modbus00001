@@ -56,9 +56,9 @@
 ..\..\output\w25qx.o: ..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_hcd.h
 ..\..\output\w25qx.o: ..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_mmc.h
 ..\..\output\w25qx.o: ..\..\software\bsp\system\sys.h
+..\..\output\w25qx.o: ..\..\Users\usertype.h
 ..\..\output\w25qx.o: ..\..\software\bsp\bsp_tft_lcd\lcd.h
 ..\..\output\w25qx.o: ..\..\Users\main.h
-..\..\output\w25qx.o: ..\..\Users\usertype.h
 ..\..\output\w25qx.o: ..\..\software\app\sys_monitor.h
 ..\..\output\w25qx.o: ..\..\software\midwares\FreeROTS_2024\inc\FreeRTOS.h
 ..\..\output\w25qx.o: ..\..\software\midwares\FreeROTS_2024\inc\FreeRTOSConfig.h

@@ -1,7 +1,9 @@
 #ifndef __W25QX_H
 #define __W25QX_H	
 // #include <stm32f10x.h> 
-#include "stm32f1xx_hal.h"    
+#include "stm32f1xx_hal.h"
+#include "sys.h"
+#include "usertype.h"	    
 
 #define SPI_FLASH_TYPE 0XEF15
 
