@@ -148,7 +148,7 @@ uint8_t c2d(uint8_t c)
  */
 int validatoi(char *str, int base, int *ret)
 {
-    char c;
+    int  c;
     char *tstr = str;
     if (str == 0 || *str == '\0')
         return 0;
