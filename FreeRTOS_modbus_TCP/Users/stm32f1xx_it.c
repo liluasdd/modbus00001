@@ -183,7 +183,7 @@ void SysTick_Handler(void)
   }
 }
 
-// ���� dma_handle ���������ļ�������?�ֱ���
+// 
 extern DMA_HandleTypeDef hdma_adc1;
 void DMA1_Channel1_IRQHandler(void)
 {

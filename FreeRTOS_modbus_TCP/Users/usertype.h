@@ -29,6 +29,17 @@
 #define vu8 volatile u8 //////* 8位易失性变量，每访问都从内存取*/
 
 void APP_ErrorHandler(void);
+typedef union _un_l2cval 
+{
+	u32	lVal;
+	u8	cVal[4];
+}un_l2cval;
+
+typedef union _un_i2cval 
+{
+	u16	iVal;
+	u8	cVal[2];
+}un_i2cval;
 
 typedef union /* 联合体，用于存储8位标志位 */
 {

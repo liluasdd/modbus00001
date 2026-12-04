@@ -1,6 +1,26 @@
 #include "gpio.h"
 #include "main.h"
 
+void SWDIO_INIT(void)
+{
+
+        GPIO_InitTypeDef GPIO_InitStruct = {0};
+
+        __HAL_RCC_GPIOA_CLK_ENABLE();
+        __HAL_RCC_AFIO_CLK_ENABLE();
+
+        /* 只关 JTAG，保留 SWD —— 这样 PA15/PB3/PB4 能当普通 IO，
+           PA13/PA14 仍然可以调试下载 */
+        __HAL_AFIO_REMAP_SWJ_NOJTAG();
+
+        GPIO_InitStruct.Pin = GPIO_PIN_13 | GPIO_PIN_14;
+        GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+        GPIO_InitStruct.Pull = GPIO_PULLUP;
+        GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+       HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+    
+}
+
 void APPGPIO_INIT(void)
 {
     // 初始化GPIO结构体
@@ -95,15 +115,14 @@ void APPGPIO_INIT(void)
     gpio_initstruct.Pin = key2_pin; // PA 1
     HAL_GPIO_Init(key2_port, &gpio_initstruct);
 
-    /* ADC 模拟输入 */
-    gpio_initstruct.Pin = PT100_ADC_pin;             // GPIO_PIN_5
-    gpio_initstruct.Mode = GPIO_MODE_ANALOG;         // 模拟输入
-    gpio_initstruct.Pull = GPIO_NOPULL;              // 无拉
-    gpio_initstruct.Speed = GPIO_SPEED_FREQ_HIGH;    // 高速
-    HAL_GPIO_Init(PT100_ADC_port, &gpio_initstruct); // GPIOA
+    // /* ADC 模拟输入 */
+    // gpio_initstruct.Pin = PT100_ADC_pin;             // GPIO_PIN_5
+    // gpio_initstruct.Mode = GPIO_MODE_ANALOG;         // 模拟输入
+    // gpio_initstruct.Pull = GPIO_NOPULL;              // 无拉
+    // gpio_initstruct.Speed = GPIO_SPEED_FREQ_HIGH;    // 高速
+    // HAL_GPIO_Init(PT100_ADC_port, &gpio_initstruct); // GPIOA
+    // gpio_initstruct.Pin = PT10_ADC_pin;             // GPIO_PIN_5
+    // HAL_GPIO_Init(PT10_ADC_port, &gpio_initstruct); // GPIOA
+
+    SWDIO_INIT();
 }
-
-// void SWDIO_INIT(void)
-// {
-
-// }

@@ -18,6 +18,7 @@ extern "C"
 #define adc_DMA_max 12
 #define freertos_modbus 1
 #define BKP_Unlock_ONOFF 1
+#define UART1_LOCK 0
 #define TASK_COUNT 3
 #define TASK_WAIT_TIMEOUT_MS 1000
 
@@ -28,6 +29,7 @@ extern "C"
     extern volatile uint16_t adc_result[2 * ADC_GROUP_PER_HALF][ADC_CH_NUM];
     // 函数声明
     extern void APPGPIO_INIT(void);
+    extern void SWDIO_INIT(void);
 
     /* USER CODE BEGIN Prototypes */
     /* USER CODE END Private defines */
@@ -128,8 +130,10 @@ extern "C"
 #define RS485_DE_LOW_OFF RS485_DE_port->BRR = RS485_DE_pin  // 接收模式 (DE/RE 低电平使能接收)
 #define RS485_DE_state (RS485_DE_port->IDR & RS485_DE_pin)  // 读取引脚状态
 
-#define PT100_ADC_pin GPIO_PIN_5
-#define PT100_ADC_port GPIOA
+#define PT10_ADC_pin GPIO_PIN_0
+#define PT10_ADC_port GPIOB
+#define PT100_ADC_pin GPIO_PIN_1
+#define PT100_ADC_port GPIOB
 
 #define USART3_TX_pin GPIO_PIN_10
 #define USART3_TX_port GPIOB
@@ -179,14 +183,12 @@ extern "C"
 #define SPI_dc_HIGH_ON SPI_dc_port->BSRR = SPI_dc_pin //
 #define SPI_dc_LOW_OFF SPI_dc_port->BRR = SPI_dc_pin  //
 
-#define SPI_sdi_pin GPIO_PIN_1 // B1 脚4 SDI_MOSI
-#define SPI_sdi_port GPIOB
+#define SPI_sdi_pin GPIO_PIN_15 // B1 脚4 SDI_MOSI
+#define SPI_sdi_port GPIOA
 #define SPI_sdi_HIGH_ON SPI_sdi_port->BSRR = SPI_sdi_pin //
 #define SPI_sdi_LOW_OFF SPI_sdi_port->BRR = SPI_sdi_pin  //
 #define SPI_sdi_state (SPI_sdi_port->IDR & SPI_sdi_pin)  // 读取引脚状态
 
-// #define SPI_scK_pin GPIO_PIN_5 // 脚5  SCK
-// #define SPI_scK_port GPIOA
 #define SPI_scK_pin GPIO_PIN_12 // 脚5  SCK
 #define SPI_scK_port GPIOB
 #define SPI_scK_HIGH_ON SPI_scK_port->BSRR = SPI_scK_pin //
@@ -275,8 +277,8 @@ extern "C"
 #define AP_CHN_VBAT ADC_CHANNEL_VREFINT    // 内部参考电压通道
 #define AP_CHN_TEMP ADC_CHANNEL_TEMPSENSOR // 内部温度传感器通道
 #define USB_ADC ADC_CHANNEL_5              // PA5
-#define PT100_ADC ADC_CHANNEL_5            // PA5
-#define PT10_ADC ADC_CHANNEL_4             // PA4
+#define PT10_ADC ADC_CHANNEL_8             // PA4
+#define PT100_ADC ADC_CHANNEL_9            // PA5
 #define AP_CIRCUIT ADC_CHANNEL_3           // PA3
 #define AP_CIRCUIT2 ADC_CHANNEL_7          // PA7
 #define ADC_CHANNEL_BATT ADC_CHANNEL_VREFINT

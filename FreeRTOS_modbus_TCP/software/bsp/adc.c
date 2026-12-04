@@ -262,12 +262,12 @@ void adc_config(void)
 {
   // 初始化GPIO结构体
   GPIO_InitTypeDef gpio_initstruct = {0};
-  gpio_initstruct.Pin = GPIO_PIN_4;
+  gpio_initstruct.Pin = PT10_ADC_pin;
   gpio_initstruct.Mode = GPIO_MODE_ANALOG; // 配置为模拟输入
   gpio_initstruct.Pull = GPIO_NOPULL;      // 不使用上拉下拉
-  HAL_GPIO_Init(GPIOA, &gpio_initstruct);
-  gpio_initstruct.Pin = GPIO_PIN_5;
-  HAL_GPIO_Init(GPIOA, &gpio_initstruct);
+  HAL_GPIO_Init(PT10_ADC_port, &gpio_initstruct);
+  gpio_initstruct.Pin = PT100_ADC_pin;
+  HAL_GPIO_Init(PT100_ADC_port, &gpio_initstruct);
   HAL_Delay(1); //
   ///* 配置ADC1方案一 */
   __HAL_RCC_ADC1_CLK_ENABLE();                     // 使能ADC1时钟
@@ -323,9 +323,12 @@ void HAL_ADC_MspInit(ADC_HandleTypeDef *hadc)
     __HAL_RCC_ADC1_CLK_ENABLE();  // 使能ADC1时钟  (配置调用前已使能了)
     __HAL_RCC_GPIOA_CLK_ENABLE(); // 使能GPIOA时钟（GPIO已经初始化了）
     /*多通道*/
-    gpio_init_struct.Pin = GPIO_PIN_4 | GPIO_PIN_5; // 请在进入前配置ADC通道引脚为模拟输入模式
-    gpio_init_struct.Mode = GPIO_MODE_ANALOG;       // 模拟输入模式
-    HAL_GPIO_Init(GPIOA, &gpio_init_struct);        // 初始化GPIOA
+    gpio_init_struct.Pin = PT10_ADC_pin;              // 请在进入前配置ADC通道引脚为模拟输入模式
+    gpio_init_struct.Mode = GPIO_MODE_ANALOG;         // 模拟输入模式
+    HAL_GPIO_Init(PT10_ADC_port, &gpio_init_struct);  // 初始化GPIOB
+    gpio_init_struct.Pin = PT100_ADC_pin;             // 请在进入前配置ADC通道引脚为模拟输入模式
+    gpio_init_struct.Mode = GPIO_MODE_ANALOG;         // 模拟输入模式
+    HAL_GPIO_Init(PT100_ADC_port, &gpio_init_struct); // 初始化GPIOB
 
     // 配置ADC时钟源
     adc_clk_init.PeriphClockSelection = RCC_PERIPHCLK_ADC; // 选择ADC外设时钟
@@ -552,10 +555,10 @@ void ADC_DMA_scan(void)
   //     return;
   if (R_DisDuty == 0)
   {
-		R_DisDuty++;
+    R_DisDuty++;
     ADC_CHi_tmp1 = 0xffff;
     ADC_CHi_tmp2 = 0xffff;
-		ADC_CHi_tmp3 = 0xffff;
+    ADC_CHi_tmp3 = 0xffff;
     Show_Str(5, 5, "AD1:0000", 16, 0);
     Show_Str(80, 5, "AD2:0000", 16, 0);
     Show_Str(155, 5, "AD3:0000", 16, 0);
@@ -580,9 +583,9 @@ void ADC_DMA_scan(void)
     ADC_CHi_tmp2 = ADC_CHi_NUM2;
     u16_to_4digits(str, ADC_CHi_NUM2, 0);
     Show_Str(112, 5, (u8 *)str, 16, 0);
-		Log_Send(LOG_INFO, "ADC2:%d", ADC_CHi_NUM2);
+    Log_Send(LOG_INFO, "ADC2:%d", ADC_CHi_NUM2);
   }
-	
+
   // if (ADC_CHi_tmp3 != ADC_CHi_NUM3)
   if (OLED_DisDuty & 0x04)
   {

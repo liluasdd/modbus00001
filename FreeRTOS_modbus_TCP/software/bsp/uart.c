@@ -70,10 +70,8 @@ int fputc(int ch, FILE *f)
     }
 
     USART3->DR = (uint8_t)ch; /* 将要发送的字符 ch 写入到DR寄存器 */
-		return ch;
+    return ch;
 #endif
-
-
 }
 
 /**
@@ -93,11 +91,12 @@ void uart_init(uint32_t baudrate)
     huart1.Init.Mode = UART_MODE_TX_RX;          /* 收发模式 */
     HAL_Delay(1);                                // 1ms稳定延时，专门解决115200首字符乱码
 
-    HAL_UART_Init(&huart1);                      /* HAL_UART_Init()会使能UART1 */
+    HAL_UART_Init(&huart1); /* HAL_UART_Init()会使能UART1 */
 
-    if (HAL_UART_Init(&huart1) != HAL_OK)/* 初始化失败 */
+    if (HAL_UART_Init(&huart1) != HAL_OK) /* 初始化失败 */
     {
-        while (1);
+        while (1)
+            ;
     }
     HAL_NVIC_SetPriority(USART1_IRQn, 7, 0); // 同样要 >= 6
     HAL_NVIC_EnableIRQ(USART1_IRQn);
@@ -127,7 +126,9 @@ SemaphoreHandle_t xLogMutex = NULL;
 
 void Log_Init(void)
 {
+#if UART1_LOCK
     xLogMutex = xSemaphoreCreateMutex(); // 创建互斥锁
+#endif
 }
 
 /**
@@ -144,16 +145,18 @@ void uart1_rx_clear(void)
 void Log_Printf(const char *format, ...)
 {
     va_list args;
-
+#if UART1_LOCK
     /* 1. 拿锁（阻塞等待，保证一条日志完整打印完，不被打断） */
     if (xSemaphoreTake(xLogMutex, portMAX_DELAY) == pdPASS)
+#endif
     {
         va_start(args, format);
         vprintf(format, args); // 会连续调用多次 fputc
         va_end(args);
-
+#if UART1_LOCK
         /* 2. 放锁 */
         xSemaphoreGive(xLogMutex);
+#endif
     }
 }
 

@@ -1,5 +1,5 @@
 ..\..\output\porttcp.o: ..\..\software\midwares\FreeModbus\modbus\tcp\porttcp.c
-..\..\output\porttcp.o: ..\..\software\midwares\FreeModbus\modbus\include\porttcp.h
+..\..\output\porttcp.o: ..\..\software\midwares\FreeModbus\modbus\tcp\porttcp.h
 ..\..\output\porttcp.o: ..\..\software\midwares\FreeModbus\modbus\include\mb.h
 ..\..\output\porttcp.o: ..\..\software\midwares\FreeModbus\port\port.h
 ..\..\output\porttcp.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\assert.h
