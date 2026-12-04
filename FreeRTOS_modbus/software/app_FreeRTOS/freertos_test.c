@@ -97,8 +97,8 @@ void task2(void *pvParams)
             // if (R_Task == 0)
             {
                 TaskKey();
-                Watchdog_Monitor();
-                // feed_watchdog(); // 喂狗
+                // Watchdog_Monitor();
+                feed_watchdog(); // 喂狗
             }
 
             // a = KEY_R_ADD_SUB(&R_key_anxiaOpen, R_SetPower.ints, KEY_ADD, KEY_SUB, MaxPower, MinPower, bujin, 0, R_Key.LongCT);
@@ -211,8 +211,8 @@ void task3(void *pvParams)
 
 #if DEBUG_UART_LOG_ENABLE
         // 从日志队列中获取日志消息，死等500ms
-        if (xQueueReceive(logQueue, &msg, pdMS_TO_TICKS(TASK_WAIT_TIMEOUT_MS)) == pdTRUE)
-        // if (xQueueReceive(logQueue, &msg, portMAX_DELAY) == pdPASS) // 从队列中获取日志消息
+        // if (xQueueReceive(logQueue, &msg, pdMS_TO_TICKS(TASK_WAIT_TIMEOUT_MS)) == pdTRUE)
+        if (xQueueReceive(logQueue, &msg, portMAX_DELAY) == pdPASS) // 从队列中获取日志消息
         {
 #if DEBUG_UART_TaskGetTick_ENABLE // 打印时间戳
             Log_Printf("[%lu][%s] %s\r\n",

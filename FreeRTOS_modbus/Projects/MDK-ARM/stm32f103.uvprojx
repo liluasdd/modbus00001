@@ -488,11 +488,6 @@
               <FileType>1</FileType>
               <FilePath>..\..\software\mb_user\user_mb_app.c</FilePath>
             </File>
-            <File>
-              <FileName>user_mb_app.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\software\mb_user\user_mb_app.h</FilePath>
-            </File>
           </Files>
         </Group>
         <Group>
