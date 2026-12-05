@@ -7,13 +7,13 @@
 #define BITBAND(addr, bitnum) ((addr & 0xF0000000) + 0x2000000 + ((addr & 0xFFFFF) << 5) + (bitnum << 2))
 #define MEM_ADDR(addr) *((volatile unsigned long *)(addr))
 #define BIT_ADDR(addr, bitnum) MEM_ADDR(BITBAND(addr, bitnum))
-// IOå£åœ°å€æ˜ å°„
+// IO¿ÚµØÖ·Ó³Éä
 #define GPIOA_ODR_Addr (GPIOA_BASE + 12)     // 0x4001080C
-#define GPIOA_IDR_Addr    (GPIOA_BASE+8)  // 0x40010808 è¾“å…¥åœ°å€
-#define PAout(n) BIT_ADDR(GPIOA_ODR_Addr, n) // è¾“å‡º
-#define PAin(n) BIT_ADDR(GPIOA_IDR_Addr, n)  // è¾“å…¥
+#define GPIOA_IDR_Addr (GPIOA_BASE + 8)      // 0x40010808 ÊäÈëµØÖ·
+#define PAout(n) BIT_ADDR(GPIOA_ODR_Addr, n) // Êä³ö
+#define PAin(n) BIT_ADDR(GPIOA_IDR_Addr, n)  // ÊäÈë
 
-
-void stm32_clock_init(uint32_t plln); /* åˆå§‹åŒ–æ—¶é’Ÿ */
+extern void Error_Handler(void);
+extern void SystemClock_Config(void);/* ÅäÖÃÏµÍ³Ê±ÖÓ */
 
 #endif

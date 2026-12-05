@@ -102,5 +102,6 @@
 ..\..\output\dhcp.o: ..\..\software\bsp\oled.h
 ..\..\output\dhcp.o: ..\..\software\app\log_queue.h
 ..\..\output\dhcp.o: ..\..\software\app\bkp_storage.h
-..\..\output\dhcp.o: ..\..\software\bsp\bsp_w5500\utility.h
 ..\..\output\dhcp.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
+..\..\output\dhcp.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
+..\..\output\dhcp.o: ..\..\software\bsp\bsp_w5500\utility.h

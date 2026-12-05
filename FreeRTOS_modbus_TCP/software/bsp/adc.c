@@ -583,7 +583,7 @@ void ADC_DMA_scan(void)
     ADC_CHi_tmp2 = ADC_CHi_NUM2;
     u16_to_4digits(str, ADC_CHi_NUM2, 0);
     Show_Str(112, 5, (u8 *)str, 16, 0);
-    Log_Send(LOG_INFO, "ADC2:%d", ADC_CHi_NUM2);
+    // Log_Send(LOG_INFO, "ADC2:%d", ADC_CHi_NUM2);
   }
 
   // if (ADC_CHi_tmp3 != ADC_CHi_NUM3)

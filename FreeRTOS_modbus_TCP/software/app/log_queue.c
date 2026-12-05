@@ -15,7 +15,7 @@ void LogQueue_Init(void)
     }
 }
 
-// å‡½æ•°åæ”¹ä¸º Log_Send
+// º¯ÊıÃû¸ÄÎª Log_Send
 void Log_Send(LogLevel_t level, const char *format, ...)
 {
     LogMsg_t msg;
@@ -36,7 +36,7 @@ void Log_Send(LogLevel_t level, const char *format, ...)
     xQueueSend(logQueue, &msg, 0);
 }
 
-/* ä¸­æ–­çº§å‘é€ï¼ˆç®€åŒ–ç‰ˆï¼Œä¸ä½¿ç”¨æ ¼å¼åŒ–ï¼Œé¿å… vsnprintf åœ¨ ISR ä¸­çš„é—®é¢˜ï¼‰ */
+/* ÖĞ¶Ï¼¶·¢ËÍ£¨¼ò»¯°æ£¬²»Ê¹ÓÃ¸ñÊ½»¯£¬±ÜÃâ vsnprintf ÔÚ ISR ÖĞµÄÎÊÌâ£© */
 void Log_SendFromISR(LogLevel_t level, const char *format, ...)
 {
     LogMsg_t msg;

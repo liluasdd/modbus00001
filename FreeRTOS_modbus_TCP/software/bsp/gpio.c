@@ -4,21 +4,20 @@
 void SWDIO_INIT(void)
 {
 
-        GPIO_InitTypeDef GPIO_InitStruct = {0};
+    GPIO_InitTypeDef GPIO_InitStruct = {0};
 
-        __HAL_RCC_GPIOA_CLK_ENABLE();
-        __HAL_RCC_AFIO_CLK_ENABLE();
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+    __HAL_RCC_AFIO_CLK_ENABLE();
 
-        /* 只关 JTAG，保留 SWD —— 这样 PA15/PB3/PB4 能当普通 IO，
-           PA13/PA14 仍然可以调试下载 */
-        __HAL_AFIO_REMAP_SWJ_NOJTAG();
+    /* 只关 JTAG，保留 SWD —— 这样 PA15/PB3/PB4 能当普通 IO，
+       PA13/PA14 仍然可以调试下载 */
+    __HAL_AFIO_REMAP_SWJ_NOJTAG();
 
-        GPIO_InitStruct.Pin = GPIO_PIN_13 | GPIO_PIN_14;
-        GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-        GPIO_InitStruct.Pull = GPIO_PULLUP;
-        GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
-       HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-    
+    GPIO_InitStruct.Pin = GPIO_PIN_13 | GPIO_PIN_14;
+    GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+    GPIO_InitStruct.Pull = GPIO_PULLUP;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+    HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 }
 
 void APPGPIO_INIT(void)
@@ -60,39 +59,45 @@ void APPGPIO_INIT(void)
 
     /////*=====复用推挽输出=====*/
     /* PA9: USART1_TX */
-    gpio_initstruct.Pin = RS485_DE_pin;
-    gpio_initstruct.Mode = GPIO_MODE_AF_PP; // ? 复用推挽
-    gpio_initstruct.Speed = GPIO_SPEED_FREQ_HIGH;
-    HAL_GPIO_Init(RS485_DE_port, &gpio_initstruct);
-    RS485_DE_LOW_OFF;
-
-    /* PA9: USART1_TX */
     gpio_initstruct.Pin = USART1_TX_pin;
     gpio_initstruct.Mode = GPIO_MODE_AF_PP; // ? 复用推挽
     gpio_initstruct.Speed = GPIO_SPEED_FREQ_HIGH;
     HAL_GPIO_Init(USART1_TX_port, &gpio_initstruct);
+    gpio_initstruct.Pin = USART1_RX_pin;
+    gpio_initstruct.Mode = GPIO_MODE_AF_PP; // ? 复用推挽
+    gpio_initstruct.Speed = GPIO_SPEED_FREQ_HIGH;
+    HAL_GPIO_Init(USART1_RX_port, &gpio_initstruct);
 
     /* PA2: USART2_TX */
-    gpio_initstruct.Pin = USART2_TX_pin;    // GPIO_PIN_2
+    gpio_initstruct.Pin = USART2_TX_pin;    
     gpio_initstruct.Mode = GPIO_MODE_AF_PP; // ? 复用推挽输出
     gpio_initstruct.Pull = GPIO_NOPULL;
     gpio_initstruct.Speed = GPIO_SPEED_FREQ_HIGH;
     //    gpio_initstruct.Alternate = GPIO_AF7_USART2; // 复用推挽输出
-    HAL_GPIO_Init(USART2_TX_port, &gpio_initstruct); // GPIOA
+    HAL_GPIO_Init(USART2_TX_port, &gpio_initstruct); // 
+    gpio_initstruct.Pin = USART2_RX_pin;
+    gpio_initstruct.Mode = GPIO_MODE_AF_PP; // ? 复用推挽
+    gpio_initstruct.Speed = GPIO_SPEED_FREQ_HIGH;
+    HAL_GPIO_Init(USART2_RX_port, &gpio_initstruct);
 
     /* PB10: USART3_TX */
-    gpio_initstruct.Pin = USART3_TX_pin;    // GPIO_PIN_2
+    gpio_initstruct.Pin = USART3_TX_pin;    // 
     gpio_initstruct.Mode = GPIO_MODE_AF_PP; // ? 复用推挽输出
     gpio_initstruct.Pull = GPIO_NOPULL;
     gpio_initstruct.Speed = GPIO_SPEED_FREQ_HIGH;
-    HAL_GPIO_Init(USART3_TX_port, &gpio_initstruct); // GPIOA
+    HAL_GPIO_Init(USART3_TX_port, &gpio_initstruct); // 
+    gpio_initstruct.Pin = USART3_RX_pin;
+    gpio_initstruct.Mode = GPIO_MODE_AF_PP; // ? 复用推挽
+    gpio_initstruct.Speed = GPIO_SPEED_FREQ_HIGH;
+    HAL_GPIO_Init(USART3_RX_port, &gpio_initstruct);
 
     /* PA4: RS485 DE/RE 控制（普通推挽输出） */
-    gpio_initstruct.Pin = RS485_DE_pin; // GPIO_PIN_4
+    gpio_initstruct.Pin = RS485_DE_pin; // GPIO_PIN_7
     gpio_initstruct.Mode = GPIO_MODE_OUTPUT_PP;
     gpio_initstruct.Pull = GPIO_NOPULL;
     gpio_initstruct.Speed = GPIO_SPEED_FREQ_HIGH;
     HAL_GPIO_Init(RS485_DE_port, &gpio_initstruct); // GPIOB
+    RS485_DE_LOW_OFF;
 
     ///////*=====输入 上拉=====*/
     gpio_initstruct.Mode = GPIO_MODE_INPUT;

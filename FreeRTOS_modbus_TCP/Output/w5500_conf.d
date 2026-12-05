@@ -98,9 +98,9 @@
 ..\..\output\w5500_conf.o: ..\..\software\bsp\oled.h
 ..\..\output\w5500_conf.o: ..\..\software\app\log_queue.h
 ..\..\output\w5500_conf.o: ..\..\software\app\bkp_storage.h
-..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\w5500.h
-..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\Types.h
-..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\socket.h
 ..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
-..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\utility.h
+..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\types.h
 ..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
+..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\w5500.h
+..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\socket.h
+..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\utility.h

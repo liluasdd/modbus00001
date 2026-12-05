@@ -168,6 +168,10 @@ void DebugMon_Handler(void)
 // void PendSV_Handler(void)
 // {
 // }
+void EXTI15_10_IRQHandler(void)
+{
+  HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_11);
+}
 
 /**
  * @brief  This function handles SysTick Handler.
@@ -183,7 +187,7 @@ void SysTick_Handler(void)
   }
 }
 
-// 
+//
 extern DMA_HandleTypeDef hdma_adc1;
 void DMA1_Channel1_IRQHandler(void)
 {
@@ -194,7 +198,7 @@ void TIM2_IRQHandler(void)
 {
   if (TIM2->SR & TIM_SR_UIF) // 10ms
   {
-    TIM2->SR = (uint16_t)~TIM_SR_UIF; // 
+    TIM2->SR = (uint16_t)~TIM_SR_UIF; //
 
     s_tim_20ms++; // 10ms
     s_tim_100ms++;
@@ -203,7 +207,7 @@ void TIM2_IRQHandler(void)
       s_tim_20ms = 0;
       R_Task = 0; // 20ms
       g_b_task_jtim = 1;
-      if (g_b_485_send_tick) // 
+      if (g_b_485_send_tick) //
       {
         g_485_send_tim++;
         if (g_485_send_tim >= 25) /* 485 mit output 500ms*/

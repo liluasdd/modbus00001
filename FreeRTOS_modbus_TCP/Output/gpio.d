@@ -99,3 +99,6 @@
 ..\..\output\gpio.o: ..\..\software\bsp\oled.h
 ..\..\output\gpio.o: ..\..\software\app\log_queue.h
 ..\..\output\gpio.o: ..\..\software\app\bkp_storage.h
+..\..\output\gpio.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
+..\..\output\gpio.o: ..\..\software\bsp\bsp_w5500\types.h
+..\..\output\gpio.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h

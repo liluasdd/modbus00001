@@ -189,18 +189,23 @@ extern "C"
 #define SPI_sdi_LOW_OFF SPI_sdi_port->BRR = SPI_sdi_pin  //
 #define SPI_sdi_state (SPI_sdi_port->IDR & SPI_sdi_pin)  // 读取引脚状态
 
-#define SPI_scK_pin GPIO_PIN_12 // 脚5  SCK
+// #define SPI_scK_pin GPIO_PIN_12 // 脚5  SCK
+// #define SPI_scK_port GPIOB
+#define SPI_scK_pin GPIO_PIN_3 // 脚5  SCK
 #define SPI_scK_port GPIOB
 #define SPI_scK_HIGH_ON SPI_scK_port->BSRR = SPI_scK_pin //
 #define SPI_scK_LOW_OFF SPI_scK_port->BRR = SPI_scK_pin  //
 
-// #define SPI_led_pin GPIO_PIN_0 // B0 脚6  LED 背光
-#define SPI_led_pin GPIO_PIN_13 // B13 脚6  LED 背光
+// #define SPI_led_pin GPIO_PIN_13 // B13 脚6  LED 背光
+// #define SPI_led_port GPIOB
+#define SPI_led_pin GPIO_PIN_4 // B13 脚6  LED 背光
 #define SPI_led_port GPIOB
 #define SPI_led_HIGH_ON SPI_led_port->BSRR = SPI_led_pin // 亮背光
 #define SPI_led_LOW_OFF SPI_led_port->BRR = SPI_led_pin  // 熄背光
 
-#define SPI_sdo_pin GPIO_PIN_14 // B14 脚7  SDO_MISO
+// #define SPI_sdo_pin GPIO_PIN_14 // B14 脚7  SDO_MISO
+// #define SPI_sdo_port GPIOB
+#define SPI_sdo_pin GPIO_PIN_5 // B14 脚7  SDO_MISO
 #define SPI_sdo_port GPIOB
 #define SPI_sdo_HIGH_ON SPI_sdo_port->BSRR = SPI_sdo_pin // 发送模式 (DE/RE 高电平使能发送)
 #define SPI_sdo_LOW_OFF SPI_sdo_port->BRR = SPI_sdo_pin  // 接收模式 (DE/RE 低电平使能接收)

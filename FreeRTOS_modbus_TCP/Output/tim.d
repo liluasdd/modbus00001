@@ -99,3 +99,6 @@
 ..\..\output\tim.o: ..\..\software\bsp\oled.h
 ..\..\output\tim.o: ..\..\software\app\log_queue.h
 ..\..\output\tim.o: ..\..\software\app\bkp_storage.h
+..\..\output\tim.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
+..\..\output\tim.o: ..\..\software\bsp\bsp_w5500\types.h
+..\..\output\tim.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h

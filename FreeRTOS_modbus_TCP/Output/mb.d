@@ -99,5 +99,8 @@
 ..\..\output\mb.o: ..\..\software\bsp\oled.h
 ..\..\output\mb.o: ..\..\software\app\log_queue.h
 ..\..\output\mb.o: ..\..\software\app\bkp_storage.h
+..\..\output\mb.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
+..\..\output\mb.o: ..\..\software\bsp\bsp_w5500\types.h
+..\..\output\mb.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\mb.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
 ..\..\output\mb.o: ..\..\software\midwares\FreeModbus\modbus\include\mbfunc.h

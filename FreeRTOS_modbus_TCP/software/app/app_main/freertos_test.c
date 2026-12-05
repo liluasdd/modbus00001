@@ -50,7 +50,7 @@ void Watchdog_Monitor(void)
     // {
     //     if ((current_tick - task_heartbeat[i]) > 1000)
     //     {
-    //         all_alive = 0; 
+    //         all_alive = 0;
     //         break;
     //     }
     // }
@@ -89,6 +89,8 @@ void task1(void *pvParams)
 
 u8 read_val = 0;
 extern u8 led_num;
+extern u8 w5500_ver;
+extern SPI_HandleTypeDef g_w5500_spi;
 extern u16 Count_num;
 char task_info_buffer[30];
 // 以500ms频率闪烁LED2
@@ -141,7 +143,8 @@ void task2(void *pvParams)
                     if (read_val > 5)
                     {
                         read_val = 0;
-                        Log_Send(LOG_INFO, "BAT:%d", g_bat_v); // 发送给任务三，打印电池电压
+                        Log_Send(LOG_INFO, "BAT:%d", g_bat_v);                         // 发送给任务三，打印电池电压
+                        Log_Send(LOG_INFO, "g_w5500_spi CR1 = 0x%08X\r\n", SPI2->CR1); // 发送给任务三，打印电池电压
                     }
 
                     // Log_Printf("g_bat_v:%d\r\n", g_bat_v);// 打印电池电压
@@ -150,6 +153,8 @@ void task2(void *pvParams)
                 {
                     u16_to_4digits(str_stack_high, Count_num, 0);
                     Show_Str(5, 30, (u8 *)str_stack_high, 16, 0);
+                    u16_to_4digits(str_stack_high, w5500_ver, 0);
+                    Show_Str(50, 30, (u8 *)str_stack_high, 16, 0);
                 }
                 if (R_DisDuty < 0XF0)
                 {

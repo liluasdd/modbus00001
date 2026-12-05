@@ -98,3 +98,6 @@
 ..\..\output\uart.o: ..\..\software\bsp\oled.h
 ..\..\output\uart.o: ..\..\software\app\log_queue.h
 ..\..\output\uart.o: ..\..\software\app\bkp_storage.h
+..\..\output\uart.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
+..\..\output\uart.o: ..\..\software\bsp\bsp_w5500\types.h
+..\..\output\uart.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h

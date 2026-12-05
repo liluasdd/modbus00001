@@ -99,4 +99,7 @@
 ..\..\output\mbrtu.o: ..\..\software\bsp\oled.h
 ..\..\output\mbrtu.o: ..\..\software\app\log_queue.h
 ..\..\output\mbrtu.o: ..\..\software\app\bkp_storage.h
+..\..\output\mbrtu.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
+..\..\output\mbrtu.o: ..\..\software\bsp\bsp_w5500\types.h
+..\..\output\mbrtu.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\mbrtu.o: ..\..\software\midwares\FreeModbus\modbus\rtu\mbcrc.h

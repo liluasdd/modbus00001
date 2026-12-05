@@ -100,6 +100,9 @@
 ..\..\output\touch.o: ..\..\software\bsp\oled.h
 ..\..\output\touch.o: ..\..\software\app\log_queue.h
 ..\..\output\touch.o: ..\..\software\app\bkp_storage.h
+..\..\output\touch.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
+..\..\output\touch.o: ..\..\software\bsp\bsp_w5500\types.h
+..\..\output\touch.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\touch.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
 ..\..\output\touch.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\math.h
 ..\..\output\touch.o: ..\..\software\bsp\w25qx.h

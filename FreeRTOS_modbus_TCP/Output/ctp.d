@@ -99,5 +99,8 @@
 ..\..\output\ctp.o: ..\..\software\bsp\oled.h
 ..\..\output\ctp.o: ..\..\software\app\log_queue.h
 ..\..\output\ctp.o: ..\..\software\app\bkp_storage.h
+..\..\output\ctp.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
+..\..\output\ctp.o: ..\..\software\bsp\bsp_w5500\types.h
+..\..\output\ctp.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\ctp.o: ..\..\software\bsp\bsp_tft_lcd\touch.h
 ..\..\output\ctp.o: ..\..\software\bsp\bsp_tft_lcd\ctiic.h

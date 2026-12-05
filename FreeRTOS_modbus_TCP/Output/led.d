@@ -99,3 +99,6 @@
 ..\..\output\led.o: ..\..\software\bsp\oled.h
 ..\..\output\led.o: ..\..\software\app\log_queue.h
 ..\..\output\led.o: ..\..\software\app\bkp_storage.h
+..\..\output\led.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
+..\..\output\led.o: ..\..\software\bsp\bsp_w5500\types.h
+..\..\output\led.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h

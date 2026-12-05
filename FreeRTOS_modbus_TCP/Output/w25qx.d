@@ -100,5 +100,8 @@
 ..\..\output\w25qx.o: ..\..\software\bsp\oled.h
 ..\..\output\w25qx.o: ..\..\software\app\log_queue.h
 ..\..\output\w25qx.o: ..\..\software\app\bkp_storage.h
+..\..\output\w25qx.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
+..\..\output\w25qx.o: ..\..\software\bsp\bsp_w5500\types.h
+..\..\output\w25qx.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\w25qx.o: ..\..\software\bsp\bsp_tft_lcd\touch.h
 ..\..\output\w25qx.o: ..\..\software\bsp\bsp_tft_lcd\CTP.h

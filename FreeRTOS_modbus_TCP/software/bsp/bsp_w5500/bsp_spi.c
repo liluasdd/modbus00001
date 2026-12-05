@@ -2,7 +2,7 @@
 #include "stm32f1xx_hal.h"      /* ??????? HAL ???? */
 //#include "spi.h"                /* ?? hspi1 ? spi.h ? extern ???,???? */
 
-extern SPI_HandleTypeDef hspi1;
+extern SPI_HandleTypeDef g_w5500_spi;
 void GPIO_SetBits(GPIO_TypeDef *GPIOx, uint16_t GPIO_Pin)
 {
     GPIOx->BSRR = GPIO_Pin; // 设置指定的位为1
@@ -32,7 +32,7 @@ uint8_t SPI_Send_Byte(uint8_t txData) // 名字必须和 w5500_conf.c 里的一致
 {
     uint8_t rxData = 0xFF;
 
-    HAL_SPI_TransmitReceive(&hspi1, &txData, &rxData, 1, 100);
+    HAL_SPI_TransmitReceive(&g_w5500_spi, &txData, &rxData, 1, 100);
 
     return rxData;
     /* // 等待发送缓冲区空闲  标准库实现

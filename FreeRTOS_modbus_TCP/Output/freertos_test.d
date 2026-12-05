@@ -98,6 +98,9 @@
 ..\..\output\freertos_test.o: ..\..\software\bsp\oled.h
 ..\..\output\freertos_test.o: ..\..\software\app\log_queue.h
 ..\..\output\freertos_test.o: ..\..\software\app\bkp_storage.h
+..\..\output\freertos_test.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
+..\..\output\freertos_test.o: ..\..\software\bsp\bsp_w5500\types.h
+..\..\output\freertos_test.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\freertos_test.o: ..\..\software\app\app_main\freertos_test.h
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_tft_lcd\touch.h
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_tft_lcd\CTP.h

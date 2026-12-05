@@ -26,12 +26,12 @@ extern USHORT usSRegInBuf[S_REG_INPUT_NREGS];
 extern USHORT usSRegHoldBuf[S_REG_HOLDING_NREGS];
 
 int16_t adc_value = 0;
-
+u8 w5500_ver = 0;
 CRC_HandleTypeDef hcrc; //
 int main(void)
 {
     HAL_Init();                     /* 初始化HAL */
-    stm32_clock_init(RCC_PLL_MUL9); /* 初始化时钟为72Mhz */
+    SystemClock_Config(); /* 初始化时钟为72Mhz */
 
     delay_init(); // 初始化延时
     DWT_Init();   // 初始化 DWT
@@ -80,8 +80,8 @@ int main(void)
     eMBEnable(); /* 启用Modbus_RTU从站 */
 #endif
 #if MB_TCP_ENABLED
-    eMBTCPInit(502);/* 初始化Modbus_TCP从站 */
-    eMBEnable(); /* 启用Modbus_TCP从站 */
+    eMBTCPInit(502); /* 初始化Modbus_TCP从站 */
+    eMBEnable();     /* 启用Modbus_TCP从站 */
 #endif
     LCD_Init();                      // 初始化LCD
     tp_dev.touchtype |= USE_TP_TYPE; //// 电屏容触摸&电阻触摸
@@ -98,8 +98,24 @@ int main(void)
 #if DEBUG_UART_ENABLE
     printf("hello world 小路\r\n"); //  打印 hello world
 #endif
+    // W5500_SPI_Init();
+    // gpio_for_w5500_config();
+    // WIZ_CS_HIGH;
+    // uint8_t tx = 0x55, rx = SPI_Send_Byte(tx);
+    // printf("loop tx=%02X rx=%02X\r\n", tx, rx);
+    // printf("PB12=%d PB13=%d PB14=%d PB15=%d\r\n",
+    //        HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_12),
+    //        HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_13),
+    //        HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_14),
+    //        HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_15));
+
+    gpio_for_w5500_config();
+    w5500_ver = W5500_ReadVersion();
+    printf("w5500_ver=%d\r\n", w5500_ver);
     HAL_Delay(200); //  延时200ms    // delay_ms(3000);
     /* Init scheduler */
+    set_w5500_mac();
+    set_w5500_ip();
     freertos_test(); // 初始化FreeRTOS
 
     vTaskStartScheduler(); // 启动任务调度器
@@ -146,6 +162,14 @@ void assert_failed(uint8_t *file, uint32_t line)
         ;
 }
 #endif
+
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+    if (GPIO_Pin == GPIO_PIN_11)
+    {
+        /* W5500 中断处理，例如置标志位 */
+    }
+}
 
 ////////////////////////////////////////////////////////////////////
 //                          _ooOoo_                               //

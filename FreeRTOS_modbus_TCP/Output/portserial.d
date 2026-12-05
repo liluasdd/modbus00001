@@ -99,3 +99,6 @@
 ..\..\output\portserial.o: ..\..\software\bsp\oled.h
 ..\..\output\portserial.o: ..\..\software\app\log_queue.h
 ..\..\output\portserial.o: ..\..\software\app\bkp_storage.h
+..\..\output\portserial.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
+..\..\output\portserial.o: ..\..\software\bsp\bsp_w5500\types.h
+..\..\output\portserial.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h

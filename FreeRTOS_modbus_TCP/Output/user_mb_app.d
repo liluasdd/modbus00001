@@ -98,3 +98,6 @@
 ..\..\output\user_mb_app.o: ..\..\software\bsp\oled.h
 ..\..\output\user_mb_app.o: ..\..\software\app\log_queue.h
 ..\..\output\user_mb_app.o: ..\..\software\app\bkp_storage.h
+..\..\output\user_mb_app.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
+..\..\output\user_mb_app.o: ..\..\software\bsp\bsp_w5500\types.h
+..\..\output\user_mb_app.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h

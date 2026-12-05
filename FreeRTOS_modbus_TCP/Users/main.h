@@ -47,6 +47,9 @@
 #include "log_queue.h"
 #include "bkp_storage.h"
 
+#include "w5500_conf.h"
+#include "bsp_spi.h"
+
 // #include "font.h"
 
 extern TIM_HandleTypeDef htim4;
@@ -62,7 +65,7 @@ extern void prvvUARTRxISR(void);
 extern void prvvTIMERExpiredISR(void);
 
 extern void freertos_test(void);
-static void SystemClock_Config(void);
+// static void SystemClock_Config(void);
 void Error_Handler(void);
 
 

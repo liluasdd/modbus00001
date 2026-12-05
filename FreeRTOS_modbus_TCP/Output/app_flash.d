@@ -98,5 +98,8 @@
 ..\..\output\app_flash.o: ..\..\software\bsp\oled.h
 ..\..\output\app_flash.o: ..\..\software\app\log_queue.h
 ..\..\output\app_flash.o: ..\..\software\app\bkp_storage.h
+..\..\output\app_flash.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
+..\..\output\app_flash.o: ..\..\software\bsp\bsp_w5500\types.h
+..\..\output\app_flash.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\app_flash.o: ..\..\software\app\APP_FLASH.h
 ..\..\output\app_flash.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h

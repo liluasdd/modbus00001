@@ -99,3 +99,6 @@
 ..\..\output\ctiic.o: ..\..\software\bsp\oled.h
 ..\..\output\ctiic.o: ..\..\software\app\log_queue.h
 ..\..\output\ctiic.o: ..\..\software\app\bkp_storage.h
+..\..\output\ctiic.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
+..\..\output\ctiic.o: ..\..\software\bsp\bsp_w5500\types.h
+..\..\output\ctiic.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h

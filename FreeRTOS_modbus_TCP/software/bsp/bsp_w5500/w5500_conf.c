@@ -22,81 +22,20 @@
 #include "w5500.h"
 #include "bsp_spi.h"
 
-SPI_HandleTypeDef hspi1; /* 用 SPI2 时改叫 hspi2，或统一叫 hspi_w5500 */
-
-void W5500_GPIO_Init(void)
-{
-  GPIO_InitTypeDef GPIO_InitStruct = {0};
-
-  /* 1. 开 SPI 所在端口的时钟 */
-  WIZ_SPIx_GPIO_CLK_ENABLE();
-  /* CS / RST / INT 若和 SPI 不同口，这里补开对应时钟 */
-  __HAL_RCC_GPIOA_CLK_ENABLE();
-
-  /* 2. CS：推挽输出，默认高 */
-  HAL_GPIO_WritePin(WIZ_CS_PORT, WIZ_CS_PIN, GPIO_PIN_SET);
-  GPIO_InitStruct.Pin = WIZ_CS_PIN;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
-  HAL_GPIO_Init(WIZ_CS_PORT, &GPIO_InitStruct);
-
-  /* 3. RST：推挽输出，默认高 */
-  HAL_GPIO_WritePin(WIZ_RST_PORT, WIZ_RST_PIN, GPIO_PIN_SET);
-  GPIO_InitStruct.Pin = WIZ_RST_PIN;
-  HAL_GPIO_Init(WIZ_RST_PORT, &GPIO_InitStruct);
-
-  /* 4. SCK / MOSI：复用推挽 */
-  GPIO_InitStruct.Pin = WIZ_SPI_SCLK_PIN | WIZ_SPI_MOSI_PIN;
-  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
-  HAL_GPIO_Init(WIZ_SPI_SCLK_PORT, &GPIO_InitStruct);
-
-  /* 5. MISO：浮空输入 */
-  GPIO_InitStruct.Pin = WIZ_SPI_MISO_PIN;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(WIZ_SPI_MISO_PORT, &GPIO_InitStruct);
-
-  /* 6. INT：上拉输入（不用中断可删） */
-  GPIO_InitStruct.Pin = WIZ_INT_PIN;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(WIZ_INT_PORT, &GPIO_InitStruct);
-}
-
-void W5500_SPI_Init(void)
-{
-  WIZ_SPIx_CLK_ENABLE();
-
-  hspi1.Instance = WIZ_SPIx;
-  hspi1.Init.Mode = SPI_MODE_MASTER;
-  hspi1.Init.Direction = SPI_DIRECTION_2LINES;
-  hspi1.Init.DataSize = SPI_DATASIZE_8BIT;
-  hspi1.Init.CLKPolarity = SPI_POLARITY_LOW; /* Mode 0 */
-  hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;     /* Mode 0 */
-  hspi1.Init.NSS = SPI_NSS_SOFT;
-  hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_8;
-  hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;
-  hspi1.Init.TIMode = SPI_TIMODE_DISABLE;
-  hspi1.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
-  hspi1.Init.CRCPolynomial = 7;
-  HAL_SPI_Init(&hspi1);
-}
+SPI_HandleTypeDef g_w5500_spi;
 
 uint8_t SPI_SendByte(uint8_t byte)
 {
   uint8_t rx_byte = 0xFF;
-  HAL_SPI_TransmitReceive(&hspi1, &byte, &rx_byte, 1, 100);
+  HAL_SPI_TransmitReceive(&g_w5500_spi, &byte, &rx_byte, 1, 100);
   return rx_byte;
 
   // /* Loop while DR register in not emplty */
-  // while (SPI_I2S_GetFlagStatus(WIZ_SPIx, SPI_I2S_FLAG_TXE) == RESET)
-  //   ;
+  // while (SPI_I2S_GetFlagStatus(WIZ_SPIx, SPI_I2S_FLAG_TXE) == RESET);
   // /* Send byte through the SPI1 peripheral */
   // SPI_I2S_SendData(WIZ_SPIx, byte);
   // /* Wait to receive a byte */
-  // while (SPI_I2S_GetFlagStatus(WIZ_SPIx, SPI_I2S_FLAG_RXNE) == RESET)
-  //   ;
+  // while (SPI_I2S_GetFlagStatus(WIZ_SPIx, SPI_I2S_FLAG_RXNE) == RESET);
   // /* Return the byte read from the SPI bus */
   // return SPI_I2S_ReceiveData(WIZ_SPIx);
 }
@@ -109,7 +48,7 @@ void W5500_Reset(void)
   HAL_Delay(100);
 }
 
-void IINCHIP_WRITE(u32 addrbsb, u8 data) //写入W5500寄存器
+void IINCHIP_WRITE(u32 addrbsb, u8 data) // 写入W5500寄存器
 {
   WIZ_CS_LOW;
   SPI_SendByte((addrbsb & 0x00FF0000) >> 16);
@@ -118,16 +57,26 @@ void IINCHIP_WRITE(u32 addrbsb, u8 data) //写入W5500寄存器
   SPI_SendByte(data);
   WIZ_CS_HIGH;
 }
-uint8_t IINCHIP_READ(u32 addrbsb) //读取W5500寄存器
+uint8_t IINCHIP_READ(u32 addrbsb) // 读取W5500寄存器
 {
   uint8_t data;
   WIZ_CS_LOW;
-  SPI_SendByte((addrbsb & 0x00FF0000) >> 16);
-  SPI_SendByte((addrbsb & 0x0000FF00) >> 8);
-  SPI_SendByte((addrbsb & 0x000000F8));
-  data = SPI_SendByte(0xFF);
+  SPI_SendByte((addrbsb >> 16) & 0xFF); /* 地址高 8 位 */
+  SPI_SendByte((addrbsb >> 8) & 0xFF);  /* 地址中 8 位 */
+  SPI_SendByte(addrbsb & 0xFF);         /* 地址低 8 位（含 BSB） */
+  SPI_SendByte(0x00);                   /* 控制字节：读、可变长度 */
+  data = SPI_SendByte(0xFF);            /* 读数据 */
   WIZ_CS_HIGH;
   return data;
+
+  // uint8_t data;
+  // WIZ_CS_LOW;
+  // SPI_SendByte((addrbsb & 0x00FF0000) >> 16);
+  // SPI_SendByte((addrbsb & 0x0000FF00) >> 8);
+  // SPI_SendByte((addrbsb & 0x000000F8));
+  // data = SPI_SendByte(0xFF);
+  // WIZ_CS_HIGH;
+  // return data;
 }
 
 CONFIG_MSG ConfigMsg;      /*配置结构体*/
@@ -137,9 +86,13 @@ EEPROM_MSG_STR EEPROM_MSG; /*EEPROM存储信息结构体*/
 u8 mac[6] = {0x00, 0x08, 0xdc, 0x11, 0x11, 0x11};
 
 /*定义默认IP信息*/
-u8 local_ip[4] = {192, 168, 1, 88};      /*定义W5500默认IP地址*/
+// u8 local_ip[4] = {192, 168, 1, 88};      /*定义W5500默认IP地址*/
+// u8 subnet[4] = {255, 255, 255, 0};       /*定义W5500默认子网掩码*/
+// u8 gateway[4] = {192, 168, 1, 1};        /*定义W5500默认网关*/
+// u8 dns_server[4] = {114, 114, 114, 114}; /*定义W5500默认DNS*/
+u8 local_ip[4] = {192, 168, 10, 88};      /*定义W5500默认IP地址*/
 u8 subnet[4] = {255, 255, 255, 0};       /*定义W5500默认子网掩码*/
-u8 gateway[4] = {192, 168, 1, 1};        /*定义W5500默认网关*/
+u8 gateway[4] = {192, 168, 10, 1};        /*定义W5500默认网关*/
 u8 dns_server[4] = {114, 114, 114, 114}; /*定义W5500默认DNS*/
 
 u16 local_port = 5000; /*定义本地端口*/
@@ -252,70 +205,85 @@ void set_w5500_mac(void)
  *@param		无
  *@return	无
  */
-SPI_HandleTypeDef g_w5500_spi; /* W5500 专用 SPI 句柄，全局保存 */
-
 void gpio_for_w5500_config(void)
 {
-  // 初始化GPIO结构体
   GPIO_InitTypeDef gpio_initstruct = {0};
 
   /* 1. 开时钟 */
-  __HAL_RCC_AFIO_CLK_ENABLE(); // 开启AFIO时钟
-  __HAL_RCC_SPI1_CLK_ENABLE();
-  __HAL_RCC_GPIOA_CLK_ENABLE();
-  __HAL_RCC_GPIOB_CLK_ENABLE();
-  __HAL_RCC_GPIOC_CLK_ENABLE(); /* RESET/INT 所在端口按需打开，没用到可删 */
+  WIZ_SPI_CLK_ENABLE();         /* SPI2 时钟 */
+  __HAL_RCC_GPIOB_CLK_ENABLE(); /* PB 口时钟 */
+  // __HAL_RCC_AFIO_CLK_ENABLE(); /* AFIO 时钟 */
 
-  /* 2. SPI 复用引脚：SCLK / MISO / MOSI 配成复用推挽+复用 */
+  /* 2. 释放 JTAG（保险，PB13/14/15 本身不是 JTAG，但 PB3/4/PA15 是） */
+  __HAL_AFIO_REMAP_SWJ_NOJTAG();
+
+  /* 3. SPI2 引脚：PB13=SCK, PB14=MISO, PB15=MOSI */
+  gpio_initstruct.Pin = GPIO_PIN_13 | GPIO_PIN_15; /* SCK, MOSI 复用推挽 */
   gpio_initstruct.Mode = GPIO_MODE_AF_PP;
-  gpio_initstruct.Pull = GPIO_PULLUP;
+  gpio_initstruct.Pull = GPIO_NOPULL;
   gpio_initstruct.Speed = GPIO_SPEED_FREQ_HIGH;
+  HAL_GPIO_Init(GPIOB, &gpio_initstruct);
 
-  gpio_initstruct.Pin = WIZ_SPI_SCLK_PIN; /* SCK  */
-  HAL_GPIO_Init(WIZ_SPI_SCLK_PORT, &gpio_initstruct);
-  gpio_initstruct.Pin = WIZ_SPI_MISO_PIN; /* MISO */
-  HAL_GPIO_Init(WIZ_SPI_MISO_PORT, &gpio_initstruct);
-  gpio_initstruct.Pin = WIZ_SPI_MOSI_PIN; /* MOSI */
-  HAL_GPIO_Init(WIZ_SPI_MOSI_PORT, &gpio_initstruct);
+  gpio_initstruct.Pin = GPIO_PIN_14;      /* MISO 复用输入 */
+  gpio_initstruct.Mode = GPIO_MODE_INPUT; /* 或 GPIO_MODE_AF_INPUT */
+  gpio_initstruct.Pull = GPIO_PULLUP;     /* 上拉，避免浮空 */
+  HAL_GPIO_Init(GPIOB, &gpio_initstruct);
 
-  /* 3. CS 片选：普通推挽输出，初始化拉高（选中前默认不选中） */
-  gpio_initstruct.Pin = WIZ_CS_PIN;
+  /* 4. CS：PB12 推挽输出，空闲高 */
+  gpio_initstruct.Pin = GPIO_PIN_12;
   gpio_initstruct.Mode = GPIO_MODE_OUTPUT_PP;
-  gpio_initstruct.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(WIZ_CS_PORT, &gpio_initstruct);
-  HAL_GPIO_WritePin(WIZ_CS_PORT, WIZ_CS_PIN, GPIO_PIN_SET);
+  gpio_initstruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(GPIOB, &gpio_initstruct);
+  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_12, GPIO_PIN_SET); /* CS 高 */
 
-  /* 4. RESET：推挽输出，初始化拉高 */
-  gpio_initstruct.Pin = WIZ_RST_PIN;
-  gpio_initstruct.Mode = GPIO_MODE_OUTPUT_PP;
-  gpio_initstruct.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(WIZ_RST_PORT, &gpio_initstruct);
-  HAL_GPIO_WritePin(WIZ_RST_PORT, WIZ_RST_PIN, GPIO_PIN_SET);
+  /* 5. RST：PB10 推挽输出，空闲高 */
+  gpio_initstruct.Pin = GPIO_PIN_10;
+  HAL_GPIO_Init(GPIOB, &gpio_initstruct);
+  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_10, GPIO_PIN_SET); /* RST 高 */
 
-  /* 5. INT：上拉输入 */
-  gpio_initstruct.Pin = WIZ_INT_PIN;
-  gpio_initstruct.Mode = GPIO_MODE_INPUT;
-  gpio_initstruct.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(WIZ_INT_PORT, &gpio_initstruct);
+  /* PB11：W5500 INT 输入，上拉，下降沿触发 */
+  gpio_initstruct.Pin = GPIO_PIN_11;
+  gpio_initstruct.Mode = GPIO_MODE_IT_FALLING; /* 中断模式，下降沿触发 */
+  gpio_initstruct.Pull = GPIO_PULLUP;          /* 上拉，W5500 开漏输出需要 */
+  HAL_GPIO_Init(GPIOB, &gpio_initstruct);
 
-  /* 6. SPI1 外设配置（对应原来 SPI_Init + SPI_Cmd） */
-  g_w5500_spi.Instance = WIZ_SPIx; /* SPI1 */
+  WIZ_CS_HIGH;
+  WIZ_RST_HIGH;
+
+  // /* 6. 最后初始化 SPI 外设 */
+  // g_w5500_spi.Instance = WIZ_SPI;                    // SPI2
+  // g_w5500_spi.Init.Mode = SPI_MODE_MASTER;           // 主模式
+  // g_w5500_spi.Init.Direction = SPI_DIRECTION_2LINES; // 2线模式
+  // g_w5500_spi.Init.DataSize = SPI_DATASIZE_8BIT;     // 8位数据
+  // g_w5500_spi.Init.CLKPolarity = SPI_POLARITY_LOW;   // 低电平有效
+  // g_w5500_spi.Init.CLKPhase = SPI_PHASE_1EDGE;       // 第一个边沿
+  // g_w5500_spi.Init.NSS = SPI_NSS_SOFT;               // 软件控制
+  // // g_w5500_spi.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_8;// 8分频
+  // g_w5500_spi.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_32; // 32分频
+  // g_w5500_spi.Init.FirstBit = SPI_FIRSTBIT_MSB;
+  // g_w5500_spi.Init.TIMode = SPI_TIMODE_DISABLE;
+  // g_w5500_spi.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+  // g_w5500_spi.Init.CRCPolynomial = 7;// 7位多项式
+  // HAL_SPI_Init(&g_w5500_spi);
+
+  /* 初始化 SPI 外设 */
+  g_w5500_spi.Instance = WIZ_SPI;
   g_w5500_spi.Init.Mode = SPI_MODE_MASTER;
   g_w5500_spi.Init.Direction = SPI_DIRECTION_2LINES;
   g_w5500_spi.Init.DataSize = SPI_DATASIZE_8BIT;
-  g_w5500_spi.Init.CLKPolarity = SPI_POLARITY_HIGH; /* 原 SPI_CPOL_High */
-  g_w5500_spi.Init.CLKPhase = SPI_PHASE_2EDGE;      /* 原 SPI_CPHA_2Edge */
+  g_w5500_spi.Init.CLKPolarity = SPI_POLARITY_LOW; // Mode 0
+  g_w5500_spi.Init.CLKPhase = SPI_PHASE_1EDGE;     // Mode 0
   g_w5500_spi.Init.NSS = SPI_NSS_SOFT;
-  g_w5500_spi.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_4;
+  g_w5500_spi.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16; // 36MHz/16 = 2.25MHz
   g_w5500_spi.Init.FirstBit = SPI_FIRSTBIT_MSB;
   g_w5500_spi.Init.TIMode = SPI_TIMODE_DISABLE;
   g_w5500_spi.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
-  g_w5500_spi.Init.CRCPolynomial = 7;
+  g_w5500_spi.Init.CRCPolynomial = 7; // 即使关闭了CRC，也建议写上默认值，保持结构体完整
+
   if (HAL_SPI_Init(&g_w5500_spi) != HAL_OK)
-  {
-    /* 初始化失败：现场可在此处点一个故障灯或打印，便于定位 */
-  }
-  __HAL_SPI_ENABLE(&g_w5500_spi); /* 对应原 SPI_Cmd(..., ENABLE) */
+    while (1)
+      ;
+  __HAL_SPI_ENABLE(&g_w5500_spi);
 }
 
 /**
@@ -460,6 +428,44 @@ u16 wiz_read_buf(u32 addrbsb, u8 *buf, u16 len)
   iinchip_cson();
 
   return len;
+}
+
+/**
+ * @brief  读取 W5500 版本号（VERSIONR = 0x0039）
+ * @return 版本号，正常应为 0x04
+ */
+uint8_t W5500_ReadVersion(void)
+{
+  uint8_t ver;
+
+  /* 1. 硬件复位 W5500 */
+  WIZ_RST_LOW;
+  HAL_Delay(10); // 拉低 10ms，满足 >500us 的要求
+  WIZ_RST_HIGH;
+  HAL_Delay(50); // 释放后等待 50ms，确保芯片内部时钟和逻辑稳定
+  printf("RST released, reading version...\r\n");
+
+  /* 2. 选中 W5500 */
+  WIZ_CS_LOW;
+  __NOP();
+  __NOP();
+  __NOP();
+
+  /* 3. 发送 16位偏移地址：0x0039 (VERSIONR) */
+  SPI_Send_Byte(0x00); /* 地址高字节 */
+  SPI_Send_Byte(0x39); /* 地址低字节 (注意：这里必须是 0x39，不是 0x2F！) */
+
+  /* 4. 发送 8位控制字节：0x00
+     (BSB=00000通用寄存器, RWB=0读操作, OM=00可变数据长度模式) */
+  SPI_Send_Byte(0x00);
+
+  /* 5. 发送哑数据 0xFF，产生时钟，读回版本号 */
+  ver = SPI_Send_Byte(0xFF);
+
+  /* 6. 释放 W5500 */
+  WIZ_CS_HIGH;
+
+  return ver;
 }
 
 #if 0
