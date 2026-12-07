@@ -104,3 +104,4 @@
 ..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\w5500.h
 ..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\socket.h
 ..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\utility.h
+..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\dhcp.h

@@ -131,7 +131,6 @@ void ntp_timer_init(void);  /*npt用到的定时器初始化*/
 
 void W5500_GPIO_Init(void);
 void W5500_SPI_Init(void);
-void W5500_Reset(void);
 void W5500_Configuration(void);
 
 uint8_t W5500_ReadVersion(void);

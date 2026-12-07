@@ -31,6 +31,11 @@ void SPI_Init_Config(void) // 或叫 SPIx_Init / SPI_Configuration
 uint8_t SPI_Send_Byte(uint8_t txData) // 名字必须和 w5500_conf.c 里的一致
 {
     uint8_t rxData = 0xFF;
+    
+    // // 1. 发送前，先清空可能存在的脏数据
+    // while (__HAL_SPI_GET_FLAG(&g_w5500_spi, SPI_FLAG_RXNE)) {
+    //     (void)g_w5500_spi.Instance->DR; 
+    // }
 
     HAL_SPI_TransmitReceive(&g_w5500_spi, &txData, &rxData, 1, 100);
 

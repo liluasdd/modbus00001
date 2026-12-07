@@ -13,6 +13,7 @@
         "mbtcp.h": "c",
         "port.h": "c",
         "user_mb_app.h": "c",
-        "sys.h": "c"
+        "sys.h": "c",
+        "socket.h": "c"
     }
 }

@@ -21,6 +21,7 @@
 #include "utility.h"
 #include "w5500.h"
 #include "bsp_spi.h"
+#include "dhcp.h"
 
 SPI_HandleTypeDef g_w5500_spi;
 
@@ -40,43 +41,65 @@ uint8_t SPI_SendByte(uint8_t byte)
   // return SPI_I2S_ReceiveData(WIZ_SPIx);
 }
 
-void W5500_Reset(void)
-{
-  WIZ_RST_LOW;
-  HAL_Delay(2);
-  WIZ_RST_HIGH;
-  HAL_Delay(100);
-}
-
-void IINCHIP_WRITE(u32 addrbsb, u8 data) // 写入W5500寄存器
+// void IINCHIP_WRITE(u32 addrbsb, u8 data) // 写入W5500寄存器
+// {
+//   WIZ_CS_LOW;
+//   SPI_SendByte((addrbsb & 0x00FF0000) >> 16);
+//   SPI_SendByte((addrbsb & 0x0000FF00) >> 8);
+//   SPI_SendByte((addrbsb & 0x000000F8) + 4);
+//   SPI_SendByte(data);
+//   WIZ_CS_HIGH;
+// }
+/* 写单字节：addrbsb 为 24 位寄存器宏，如 SIPR0 */
+void IINCHIP_WRITE(u32 addrbsb, u8 data)
 {
   WIZ_CS_LOW;
-  SPI_SendByte((addrbsb & 0x00FF0000) >> 16);
-  SPI_SendByte((addrbsb & 0x0000FF00) >> 8);
-  SPI_SendByte((addrbsb & 0x000000F8) + 4);
+  __NOP();
+  __NOP();
+  __NOP();
+  SPI_SendByte((u8)((addrbsb >> 16) & 0xFF)); /* 地址高 */
+  SPI_SendByte((u8)((addrbsb >> 8) & 0xFF));  /* 地址低 */
+  SPI_SendByte((u8)(addrbsb & 0xF8) | 0x04);  /* BSB + 写 + VDM */
   SPI_SendByte(data);
   WIZ_CS_HIGH;
 }
-uint8_t IINCHIP_READ(u32 addrbsb) // 读取W5500寄存器
+
+// uint8_t IINCHIP_READ(u32 addrbsb) // 读取W5500寄存器
+// {
+//   uint8_t data;
+//   WIZ_CS_LOW;
+//   SPI_SendByte((addrbsb >> 16) & 0xFF); /* 地址高 8 位 */
+//   SPI_SendByte((addrbsb >> 8) & 0xFF);  /* 地址中 8 位 */
+//   SPI_SendByte(addrbsb & 0xFF);         /* 地址低 8 位（含 BSB） */
+//   SPI_SendByte(0x00);                   /* 控制字节：读、可变长度 */
+//   data = SPI_SendByte(0xFF);            /* 读数据 */
+//   WIZ_CS_HIGH;
+//   return data;
+
+//   // uint8_t data;
+//   // WIZ_CS_LOW;
+//   // SPI_SendByte((addrbsb & 0x00FF0000) >> 16);
+//   // SPI_SendByte((addrbsb & 0x0000FF00) >> 8);
+//   // SPI_SendByte((addrbsb & 0x000000F8));
+//   // data = SPI_SendByte(0xFF);
+//   // WIZ_CS_HIGH;
+//   // return data;
+// }
+
+/* 读单字节 */
+uint8_t IINCHIP_READ(u32 addrbsb)
 {
   uint8_t data;
   WIZ_CS_LOW;
-  SPI_SendByte((addrbsb >> 16) & 0xFF); /* 地址高 8 位 */
-  SPI_SendByte((addrbsb >> 8) & 0xFF);  /* 地址中 8 位 */
-  SPI_SendByte(addrbsb & 0xFF);         /* 地址低 8 位（含 BSB） */
-  SPI_SendByte(0x00);                   /* 控制字节：读、可变长度 */
-  data = SPI_SendByte(0xFF);            /* 读数据 */
+  __NOP();
+  __NOP();
+  __NOP();
+  SPI_SendByte((u8)((addrbsb >> 16) & 0xFF));
+  SPI_SendByte((u8)((addrbsb >> 8) & 0xFF));
+  SPI_SendByte((u8)(addrbsb & 0xF8)); /* BSB + 读 + VDM */
+  data = SPI_SendByte(0xFF);
   WIZ_CS_HIGH;
   return data;
-
-  // uint8_t data;
-  // WIZ_CS_LOW;
-  // SPI_SendByte((addrbsb & 0x00FF0000) >> 16);
-  // SPI_SendByte((addrbsb & 0x0000FF00) >> 8);
-  // SPI_SendByte((addrbsb & 0x000000F8));
-  // data = SPI_SendByte(0xFF);
-  // WIZ_CS_HIGH;
-  // return data;
 }
 
 CONFIG_MSG ConfigMsg;      /*配置结构体*/
@@ -90,9 +113,9 @@ u8 mac[6] = {0x00, 0x08, 0xdc, 0x11, 0x11, 0x11};
 // u8 subnet[4] = {255, 255, 255, 0};       /*定义W5500默认子网掩码*/
 // u8 gateway[4] = {192, 168, 1, 1};        /*定义W5500默认网关*/
 // u8 dns_server[4] = {114, 114, 114, 114}; /*定义W5500默认DNS*/
-u8 local_ip[4] = {192, 168, 10, 88};      /*定义W5500默认IP地址*/
+u8 local_ip[4] = {192, 168, 18, 88};     /*定义W5500默认IP地址*/
 u8 subnet[4] = {255, 255, 255, 0};       /*定义W5500默认子网掩码*/
-u8 gateway[4] = {192, 168, 10, 1};        /*定义W5500默认网关*/
+u8 gateway[4] = {192, 168, 18, 1};       /*定义W5500默认网关*/
 u8 dns_server[4] = {114, 114, 114, 114}; /*定义W5500默认DNS*/
 
 u16 local_port = 5000; /*定义本地端口*/
@@ -117,74 +140,152 @@ u8 ntptimer = 0;   /*NPT秒计数*/
  */
 void set_w5500_ip(void)
 {
+  uint8_t phycfgr = IINCHIP_READ(PHYCFGR);
+  printf("\r\n[硬件状态] PHYCFGR=0x%02X %s\r\n",
+         phycfgr, (phycfgr & 0x01) ? "Link UP" : "Link DOWN");
 
-  /*复制定义的配置信息到配置结构体*/
-  memcpy(ConfigMsg.mac, mac, 6);
-  memcpy(ConfigMsg.lip, local_ip, 4);
-  memcpy(ConfigMsg.sub, subnet, 4);
-  memcpy(ConfigMsg.gw, gateway, 4);
-  memcpy(ConfigMsg.dns, dns_server, 4);
   if (ip_from == IP_FROM_DEFINE)
-    printf(" 使用定义的IP信息配置W5500\r\n");
-
-  /*使用EEPROM存储的IP参数*/
-  if (ip_from == IP_FROM_EEPROM)
   {
-
-    /*从EEPROM中读取IP配置信息*/
-    // read_config_from_eeprom();
-
-    /*如果读取EEPROM中MAC信息,如果已配置，则可使用*/
-    if (*(EEPROM_MSG.mac) == 0x00 && *(EEPROM_MSG.mac + 1) == 0x08 && *(EEPROM_MSG.mac + 2) == 0xdc)
-    {
-      printf(" IP from EEPROM\r\n");
-      /*复制EEPROM配置信息到配置的结构体变量*/
-      memcpy(ConfigMsg.lip, EEPROM_MSG.lip, 4);
-      memcpy(ConfigMsg.sub, EEPROM_MSG.sub, 4);
-      memcpy(ConfigMsg.gw, EEPROM_MSG.gw, 4);
-    }
-    else
-    {
-      printf(" EEPROM未配置,使用定义的IP信息配置W5500,并写入EEPROM\r\n");
-      // write_config_to_eeprom(); /*使用默认的IP信息，并初始化EEPROM中数据*/
-    }
+    printf(" 使用定义IP配置W5500\r\n");
+  }
+  if (ip_from == IP_FROM_DHCP && dhcp_ok == 1)
+  {
+    memcpy(ConfigMsg.lip, DHCP_GET.lip, 4);
+    memcpy(ConfigMsg.sub, DHCP_GET.sub, 4);
+    memcpy(ConfigMsg.gw, DHCP_GET.gw, 4);
+    memcpy(ConfigMsg.dns, DHCP_GET.dns, 4);
+    printf(" IP from DHCP\r\n");
   }
 
-  /*使用DHCP获取IP参数，需调用DHCP子函数*/
-  if (ip_from == IP_FROM_DHCP)
-  {
-    //		/*复制DHCP获取的配置信息到配置结构体*/
-    //		if(dhcp_ok==1)
-    //		{
-    //			printf(" IP from DHCP\r\n");
-    //			memcpy(ConfigMsg.lip,DHCP_GET.lip, 4);
-    //			memcpy(ConfigMsg.sub,DHCP_GET.sub, 4);
-    //			memcpy(ConfigMsg.gw,DHCP_GET.gw, 4);
-    //			memcpy(ConfigMsg.dns,DHCP_GET.dns,4);
-    //		}
-    //		else
-    //		{
-    //			printf(" DHCP子程序未运行,或者不成功\r\n");
-    //			printf(" 使用定义的IP信息配置W5500\r\n");
-    //		}
-  }
-
-  /*以下配置信息，根据需要选用*/
   ConfigMsg.sw_ver[0] = FW_VER_HIGH;
   ConfigMsg.sw_ver[1] = FW_VER_LOW;
 
-  /*将IP配置信息写入W5500相应寄存器*/
+  printf("[D] before SUBR\r\n");
   setSUBR(ConfigMsg.sub);
+  printf("[D] after SUBR\r\n");
+  printf("[D] before GAR\r\n");
   setGAR(ConfigMsg.gw);
+  printf("[D] after GAR\r\n");
+  printf("[D] before SIPR\r\n");
   setSIPR(ConfigMsg.lip);
+  printf("[D] after SIPR\r\n");
 
-  getSIPR(local_ip);
-  printf(" W5500 IP地址   : %d.%d.%d.%d\r\n", local_ip[0], local_ip[1], local_ip[2], local_ip[3]);
-  getSUBR(subnet);
-  printf(" W5500 子网掩码 : %d.%d.%d.%d\r\n", subnet[0], subnet[1], subnet[2], subnet[3]);
-  getGAR(gateway);
-  printf(" W5500 网关     : %d.%d.%d.%d\r\n", gateway[0], gateway[1], gateway[2], gateway[3]);
+  HAL_Delay(100);
+
+  uint8_t rd_ip[4], rd_sub[4], rd_gw[4], rd_mac[6];
+  getSIPR(rd_ip);
+  getSUBR(rd_sub);
+  getGAR(rd_gw);
+  getSHAR(rd_mac);
+
+  printf("IP  = %u.%u.%u.%u\r\n", rd_ip[0], rd_ip[1], rd_ip[2], rd_ip[3]);
+  printf("SN  = %u.%u.%u.%u\r\n", rd_sub[0], rd_sub[1], rd_sub[2], rd_sub[3]);
+  printf("GW  = %u.%u.%u.%u\r\n", rd_gw[0], rd_gw[1], rd_gw[2], rd_gw[3]);
+  printf("MAC = %02X:%02X:%02X:%02X:%02X:%02X\r\n",
+         rd_mac[0], rd_mac[1], rd_mac[2], rd_mac[3], rd_mac[4], rd_mac[5]);
+
+  HAL_Delay(500);
+  phycfgr = IINCHIP_READ(PHYCFGR);
+  printf("[写后] PHYCFGR=0x%02X %s\r\n",
+         phycfgr, (phycfgr & 0x01) ? "Link UP" : "Link DOWN");
 }
+// void set_w5500_ip(void)
+// {
+//   // 读取 PHYCFGR 寄存器 (地址 0x002E)
+//   uint8_t phycfgr = IINCHIP_READ(0x002E); // 注意：这里替换成你代码里实际使用的读寄存器函数
+//   printf("\r\n[硬件状态检查] PHYCFGR = 0x%02X\r\n", phycfgr);
+
+//   // 判断最低位 (Link Status)
+//   if (phycfgr & 0x01)
+//   {
+//     printf("=> 网线已连接 (Link UP)\r\n");
+//   }
+//   else
+//   {
+//     printf("=> 网线未连接或链路故障 (Link DOWN)\r\n");
+//   }
+
+//   /*复制定义的配置信息到配置结构体*/
+//   memcpy(ConfigMsg.mac, mac, 6);        // 复制MAC地址
+//   memcpy(ConfigMsg.lip, local_ip, 4);   // 复制本地IP地址
+//   memcpy(ConfigMsg.sub, subnet, 4);     // 复制子网掩码
+//   memcpy(ConfigMsg.gw, gateway, 4);     // 复制网关
+//   memcpy(ConfigMsg.dns, dns_server, 4); // 复制DNS
+//   if (ip_from == IP_FROM_DEFINE)
+//     printf(" 使用定义的IP信息配置W5500\r\n");
+
+//   // /*使用EEPROM存储的IP参数*/
+//   // if (ip_from == IP_FROM_EEPROM)
+//   // {
+//   //   /*从EEPROM中读取IP配置信息*/
+//   //   read_config_from_eeprom();
+//   //   /*如果读取EEPROM中MAC信息,如果已配置，则可使用*/
+//   //   if (*(EEPROM_MSG.mac) == 0x00 && *(EEPROM_MSG.mac + 1) == 0x08 && *(EEPROM_MSG.mac + 2) == 0xdc)
+//   //   {
+//   //     printf(" IP from EEPROM\r\n");
+//   //     /*复制EEPROM配置信息到配置的结构体变量*/
+//   //     memcpy(ConfigMsg.lip, EEPROM_MSG.lip, 4);
+//   //     memcpy(ConfigMsg.sub, EEPROM_MSG.sub, 4);
+//   //     memcpy(ConfigMsg.gw, EEPROM_MSG.gw, 4);
+//   //   }
+//   //   else
+//   //   {
+//   //     printf(" EEPROM未配置,使用定义的IP信息配置W5500,并写入EEPROM\r\n");
+//   //     write_config_to_eeprom(); /*使用默认的IP信息，并初始化EEPROM中数据*/
+//   //   }
+//   // }
+
+//   /*使用DHCP获取IP参数，需调用DHCP子函数*/
+//   if (ip_from == IP_FROM_DHCP)
+//   {
+//     /*复制DHCP获取的配置信息到配置结构体*/
+//     if (dhcp_ok == 1)
+//     {
+//       printf(" IP from DHCP\r\n");
+//       memcpy(ConfigMsg.lip, DHCP_GET.lip, 4); // 复制本地IP地址
+//       memcpy(ConfigMsg.sub, DHCP_GET.sub, 4); // 复制子网掩码
+//       memcpy(ConfigMsg.gw, DHCP_GET.gw, 4);   // 复制网关
+//       memcpy(ConfigMsg.dns, DHCP_GET.dns, 4); // 复制DNS
+//     }
+//     else
+//     {
+//       printf(" DHCP子程序未运行,或者不成功\r\n");
+//       printf(" 使用定义的IP信息配置W5500\r\n");
+//     }
+//   }
+
+//   /*以下配置信息，根据需要选用*/
+//   ConfigMsg.sw_ver[0] = FW_VER_HIGH;
+//   ConfigMsg.sw_ver[1] = FW_VER_LOW;
+
+//   /*将IP配置信息写入W5500相应寄存器*/
+//   setSUBR(ConfigMsg.sub);
+//   setGAR(ConfigMsg.gw);
+//   setSIPR(ConfigMsg.lip);
+
+//   getSIPR(local_ip);
+//   printf(" W5500 IP地址   : %d.%d.%d.%d\r\n", local_ip[0], local_ip[1], local_ip[2], local_ip[3]);
+//   getSUBR(subnet);
+//   printf(" W5500 子网掩码 : %d.%d.%d.%d\r\n", subnet[0], subnet[1], subnet[2], subnet[3]);
+//   // getGAR(gateway);
+//   printf(" W5500 网关     : %d.%d.%d.%d\r\n", gateway[0], gateway[1], gateway[2], gateway[3]);
+
+//   HAL_Delay(500);
+//   HAL_Delay(500);
+//   uint8_t phycfgr2 = IINCHIP_READ(0x002E);
+//   printf("PHYCFGR after init = 0x%02X\r\n", phycfgr2);
+//   printf("\r\n[硬件状态检查] PHYCFGR = 0x%02X\r\n", phycfgr2);
+
+//   // 判断最低位 (Link Status)
+//   if (phycfgr2 & 0x01)
+//   {
+//     printf("=> 网线已连接 (Link UP)\r\n");
+//   }
+//   else
+//   {
+//     printf("=> 网线未连接或链路故障 (Link DOWN)\r\n");
+//   }
+// }
 
 /**
  *@brief		配置W5500的MAC地址
@@ -195,10 +296,21 @@ void set_w5500_mac(void)
 {
   memcpy(ConfigMsg.mac, mac, 6);
   setSHAR(ConfigMsg.mac); /**/
+  memcpy(DHCP_GET.mac, mac, 6);
+  /*测试*/
+  /*
+  uint8_t ip_w[4] = {192, 168, 1, 88};
+  uint8_t ip_r[4] = {0, 0, 0, 0};
+  HAL_Delay(10);
+  wiz_write_buf(0x000F, ip_w, 4); // SIPR 地址 = 0x000F
+  HAL_Delay(5);
+  wiz_read_buf(0x000F, ip_r, 4);
+  printf("手测SIPR: %d.%d.%d.%d\r\n", ip_r[0], ip_r[1], ip_r[2], ip_r[3]);
+  */
 
-#ifdef _DHCP_
-  memcpy(DHCP_GET.mac, mac, 6); /* 仅当工程启用 DHCP 时才编译 */
-#endif
+  // #ifdef _DHCP_
+  //   memcpy(DHCP_GET.mac, mac, 6); /* 仅当工程启用 DHCP 时才编译 */
+  // #endif
 }
 /**
  *@brief		配置W5500的GPIO接口（HAL库版本）
@@ -250,22 +362,6 @@ void gpio_for_w5500_config(void)
   WIZ_CS_HIGH;
   WIZ_RST_HIGH;
 
-  // /* 6. 最后初始化 SPI 外设 */
-  // g_w5500_spi.Instance = WIZ_SPI;                    // SPI2
-  // g_w5500_spi.Init.Mode = SPI_MODE_MASTER;           // 主模式
-  // g_w5500_spi.Init.Direction = SPI_DIRECTION_2LINES; // 2线模式
-  // g_w5500_spi.Init.DataSize = SPI_DATASIZE_8BIT;     // 8位数据
-  // g_w5500_spi.Init.CLKPolarity = SPI_POLARITY_LOW;   // 低电平有效
-  // g_w5500_spi.Init.CLKPhase = SPI_PHASE_1EDGE;       // 第一个边沿
-  // g_w5500_spi.Init.NSS = SPI_NSS_SOFT;               // 软件控制
-  // // g_w5500_spi.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_8;// 8分频
-  // g_w5500_spi.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_32; // 32分频
-  // g_w5500_spi.Init.FirstBit = SPI_FIRSTBIT_MSB;
-  // g_w5500_spi.Init.TIMode = SPI_TIMODE_DISABLE;
-  // g_w5500_spi.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
-  // g_w5500_spi.Init.CRCPolynomial = 7;// 7位多项式
-  // HAL_SPI_Init(&g_w5500_spi);
-
   /* 初始化 SPI 外设 */
   g_w5500_spi.Instance = WIZ_SPI;
   g_w5500_spi.Init.Mode = SPI_MODE_MASTER;
@@ -274,7 +370,8 @@ void gpio_for_w5500_config(void)
   g_w5500_spi.Init.CLKPolarity = SPI_POLARITY_LOW; // Mode 0
   g_w5500_spi.Init.CLKPhase = SPI_PHASE_1EDGE;     // Mode 0
   g_w5500_spi.Init.NSS = SPI_NSS_SOFT;
-  g_w5500_spi.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16; // 36MHz/16 = 2.25MHz
+  g_w5500_spi.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_32; // 36MHz/16 = 2.25MHz
+  // g_w5500_spi.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16; // 36MHz/16 = 2.25MHz
   g_w5500_spi.Init.FirstBit = SPI_FIRSTBIT_MSB;
   g_w5500_spi.Init.TIMode = SPI_TIMODE_DISABLE;
   g_w5500_spi.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
@@ -346,88 +443,114 @@ void reset_w5500(void)
   // delay_ms(1600);
 }
 
-/**
- *@brief  向W5500写入len字节数据
- *@param  addrbsb: 写入数据的地址（纯地址，不含 BSB）
- *@param  buf：写入数据
- *@param  len：数据长度
- *@return len：返回写入长度
- */
+// /**
+//  *@brief  向W5500写入len字节数据
+//  *@param  addrbsb: 写入数据的地址（纯地址，不含 BSB）
+//  *@param  buf：写入数据
+//  *@param  len：数据长度
+//  *@return len：返回写入长度
+//  */
+// u16 wiz_write_buf(u32 addrbsb, u8 *buf, u16 len)
+// {
+//   u16 idx = 0;
+//   if (len == 0)
+//     return 0;
+//   // iinchip_csoff();
+//   WIZ_CS_LOW;
+//   /* 只发 2 字节偏移地址 */
+//   SPI_Send_Byte((u8)(addrbsb >> 8));
+//   SPI_Send_Byte((u8)(addrbsb & 0xFF));
+//   /* 控制字节：写 + VDM 模式 */
+//   SPI_Send_Byte(0x1C);
+//   /* 直接发数据，不发长度 */
+//   for (idx = 0; idx < len; idx++)
+//     SPI_Send_Byte(buf[idx]);
+//   // iinchip_cson();
+//   WIZ_CS_HIGH;
+//   return len;
+// }
+// u16 wiz_read_buf(u32 addrbsb, u8 *buf, u16 len)
+// {
+//   u16 idx = 0;
+//   if (len == 0)
+//     return 0;
+//   // iinchip_csoff();
+//   WIZ_CS_LOW;
+//   /* 只发 2 字节偏移地址 */
+//   SPI_Send_Byte((u8)(addrbsb >> 8));
+//   SPI_Send_Byte((u8)(addrbsb & 0xFF));
+//   /* 控制字节：读 + VDM 模式 */
+//   SPI_Send_Byte(0x18);
+//   /* 直接读数据，不发长度 */
+//   for (idx = 0; idx < len; idx++)
+//     buf[idx] = SPI_Send_Byte(0xFF);
+//   // iinchip_cson();
+//   WIZ_CS_HIGH;
+//   return len;
+// }
+
+/* 连续写 */
 u16 wiz_write_buf(u32 addrbsb, u8 *buf, u16 len)
 {
-  u16 idx = 0;
-
+  u16 i;
   if (len == 0)
-  {
-    printf("Unexpected2 length 0\r\n");
     return 0;
-  }
-
-  iinchip_csoff();
-
-  /* 3 字节地址 */
-  SPI_Send_Byte((addrbsb >> 16) & 0xFF);
-  SPI_Send_Byte((addrbsb >> 8) & 0xFF);
-  SPI_Send_Byte(addrbsb & 0xFF);
-
-  /* 控制字节：写 + 固定长度 */
-  SPI_Send_Byte(0x1C);
-
-  /* 长度 2 字节，先高后低 */
-  SPI_Send_Byte((len >> 8) & 0xFF);
-  SPI_Send_Byte(len & 0xFF);
-
-  /* 数据 */
-  for (idx = 0; idx < len; idx++)
-  {
-    SPI_Send_Byte(buf[idx]);
-  }
-
-  iinchip_cson();
-
+  WIZ_CS_LOW;
+  __NOP();
+  __NOP();
+  __NOP();
+  SPI_SendByte((u8)((addrbsb >> 16) & 0xFF));
+  SPI_SendByte((u8)((addrbsb >> 8) & 0xFF));
+  SPI_SendByte((u8)(addrbsb & 0xF8) | 0x04);
+  for (i = 0; i < len; i++)
+    SPI_SendByte(buf[i]);
+  WIZ_CS_HIGH;
   return len;
 }
 
-/**
- *@brief  从W5500读出len字节数据
- *@param  addrbsb: 读取数据的地址（纯地址，不含 BSB）
- *@param  buf：存放读取数据
- *@param  len：数据长度
- *@return len：返回读取长度
- */
+/* 连续读 */
 u16 wiz_read_buf(u32 addrbsb, u8 *buf, u16 len)
 {
-  u16 idx = 0;
-
+  u16 i;
   if (len == 0)
-  {
-    printf("Unexpected2 length 0\r\n");
     return 0;
-  }
-
-  iinchip_csoff();
-
-  /* 3 字节地址 */
-  SPI_Send_Byte((addrbsb >> 16) & 0xFF);
-  SPI_Send_Byte((addrbsb >> 8) & 0xFF);
-  SPI_Send_Byte(addrbsb & 0xFF);
-
-  /* 控制字节：读 + 固定长度 */
-  SPI_Send_Byte(0x18);
-
-  /* 长度 2 字节，先高后低 */
-  SPI_Send_Byte((len >> 8) & 0xFF);
-  SPI_Send_Byte(len & 0xFF);
-
-  /* 读数据 */
-  for (idx = 0; idx < len; idx++)
-  {
-    buf[idx] = SPI_Send_Byte(0xFF);
-  }
-
-  iinchip_cson();
-
+  WIZ_CS_LOW;
+  __NOP();
+  __NOP();
+  __NOP();
+  SPI_SendByte((u8)((addrbsb >> 16) & 0xFF));
+  SPI_SendByte((u8)((addrbsb >> 8) & 0xFF));
+  SPI_SendByte((u8)(addrbsb & 0xF8));
+  for (i = 0; i < len; i++)
+    buf[i] = SPI_SendByte(0xFF);
+  WIZ_CS_HIGH;
   return len;
+}
+
+#define VERSIONR 0x003900
+#define PHYCFGR 0x002E00
+
+void W5500_PHY_Check(void)
+{
+  u8 ver, phy;
+
+  /* 1. 先读版本号，验证 SPI 读通路 */
+  ver = IINCHIP_READ(VERSIONR); /* VERSIONR 宏，正常 0x04 */
+  printf("[SPI] VERSIONR = 0x%02X (应为0x04)\r\n", ver);
+  if (ver != 0x04)
+  {
+    printf("[SPI] 读版本号失败，先查SPI帧/片选/复位\r\n");
+    return;
+  }
+
+  /* 2. 读 PHYCFGR */
+  phy = IINCHIP_READ(PHYCFGR);
+  printf("[PHY] PHYCFGR = 0x%02X\r\n", phy);
+
+  if (phy & 0x01)
+    printf("[PHY] Link UP\r\n");
+  else
+    printf("[PHY] Link DOWN，查网线/网口灯/网卡强制速率\r\n");
 }
 
 /**
@@ -436,92 +559,45 @@ u16 wiz_read_buf(u32 addrbsb, u8 *buf, u16 len)
  */
 uint8_t W5500_ReadVersion(void)
 {
-  uint8_t ver;
-
-  /* 1. 硬件复位 W5500 */
-  WIZ_RST_LOW;
-  HAL_Delay(10); // 拉低 10ms，满足 >500us 的要求
-  WIZ_RST_HIGH;
-  HAL_Delay(50); // 释放后等待 50ms，确保芯片内部时钟和逻辑稳定
-  printf("RST released, reading version...\r\n");
-
-  /* 2. 选中 W5500 */
-  WIZ_CS_LOW;
-  __NOP();
-  __NOP();
-  __NOP();
-
-  /* 3. 发送 16位偏移地址：0x0039 (VERSIONR) */
-  SPI_Send_Byte(0x00); /* 地址高字节 */
-  SPI_Send_Byte(0x39); /* 地址低字节 (注意：这里必须是 0x39，不是 0x2F！) */
-
-  /* 4. 发送 8位控制字节：0x00
-     (BSB=00000通用寄存器, RWB=0读操作, OM=00可变数据长度模式) */
-  SPI_Send_Byte(0x00);
-
-  /* 5. 发送哑数据 0xFF，产生时钟，读回版本号 */
-  ver = SPI_Send_Byte(0xFF);
-
-  /* 6. 释放 W5500 */
-  WIZ_CS_HIGH;
-
+  uint8_t ver = IINCHIP_READ(VERSIONR);
+  printf("[SPI] VERSIONR=0x%02X\r\n", ver);
   return ver;
+  //   uint8_t ver;
+  //   /* 1. 硬件复位 W5500 */
+  //   WIZ_RST_LOW;
+  //   HAL_Delay(10); // 拉低 10ms，满足 >500us 的要求
+  //   WIZ_RST_HIGH;
+  //   HAL_Delay(50); // 释放后等待 50ms，确保芯片内部时钟和逻辑稳定
+  //   printf("RST released, reading version...\r\n");
+  //   /* 2. 选中 W5500 */
+  //   WIZ_CS_LOW;
+  //   __NOP();
+  //   __NOP();
+  //   __NOP();
+  //   /* 3. 发送 16位偏移地址：0x0039 (VERSIONR) */
+  //   SPI_Send_Byte(0x00); /* 地址高字节 */
+  //   SPI_Send_Byte(0x39); /* 地址低字节 (注意：这里必须是 0x39，不是 0x2F！) */
+  //   /* 4. 发送 8位控制字节：0x00
+  //      (BSB=00000通用寄存器, RWB=0读操作, OM=00可变数据长度模式) */
+  //   SPI_Send_Byte(0x00);
+  //   /* 5. 发送哑数据 0xFF，产生时钟，读回版本号 */
+  //   ver = SPI_Send_Byte(0xFF);
+  //   /* 6. 释放 W5500 */
+  //   WIZ_CS_HIGH;
+  //   return ver;
 }
 
-#if 0
-/*w5500.c 里传给 wiz_read_buf 的 addr 低 8 位确实带了 BSB。
-那 HAL 版就是把你贴的 IINCHIP_SpiSendData 换成 SPI_Send_Byte*/
-u16 wiz_write_buf(u32 addrbsb, u8 *buf, u16 len)
+/**
+ *@brief		写配置信息到EEPROM
+ *@param		无
+ *@return	无
+ */
+void write_config_to_eeprom(void)
 {
-    u16 idx = 0;
-    if (len == 0)
-    {
-        printf("Unexpected2 length 0\r\n");
-        return 0;
-    }
-    iinchip_csoff();
-    SPI_Send_Byte((addrbsb & 0x00FF0000) >> 16);
-    SPI_Send_Byte((addrbsb & 0x0000FF00) >> 8);
-    SPI_Send_Byte((addrbsb & 0x000000F8) + 4);
-    for (idx = 0; idx < len; idx++)
-    {
-        SPI_Send_Byte(buf[idx]);
-    }
-    iinchip_cson();
-    return len;
+  u16 dAddr = 0;
+  //	ee_WriteBytes(ConfigMsg.mac,dAddr,(u8)EEPROM_MSG_LEN);			//写入配置信息到EEPROM
+  delay_ms(10);
 }
-u16 wiz_read_buf(u32 addrbsb, u8 *buf, u16 len)
-{
-    u16 idx = 0;
-    if (len == 0)
-    {
-        printf("Unexpected2 length 0\r\n");
-        return 0;
-    }
-    iinchip_csoff();
-    SPI_Send_Byte((addrbsb & 0x00FF0000) >> 16);
-    SPI_Send_Byte((addrbsb & 0x0000FF00) >> 8);
-    SPI_Send_Byte(addrbsb & 0x000000F8);
-    for (idx = 0; idx < len; idx++)
-    {
-        buf[idx] = SPI_Send_Byte(0x00);
-    }
-    iinchip_cson();
-    return len;
-}
-#endif
-
-// /**
-//  *@brief		写配置信息到EEPROM
-//  *@param		无
-//  *@return	无
-//  */
-// void write_config_to_eeprom(void)
-// {
-//   u16 dAddr = 0;
-//   //	ee_WriteBytes(ConfigMsg.mac,dAddr,(u8)EEPROM_MSG_LEN);			//写入配置信息到EEPROM
-//   delay_ms(10);
-// }
 
 // /**
 //  *@brief		从EEPROM读配置信息

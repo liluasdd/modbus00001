@@ -3,11 +3,10 @@
 
 volatile u8 g_adc_done_flag = 0;
 u16 g_bat_v = 0;
-// u8 adc_DMA_num = 0;
-uint16_t adc_ch0[adc_DMA_max];
-uint16_t adc_ch1[adc_DMA_max];
-// uint16_t adc_ch2[adc_DMA_max];
-// uint16_t adc_ch3[adc_DMA_max];
+// u8 adc_dma_num = 0;
+// uint16_t adc_ch0[adc_dma_max];
+// uint16_t adc_ch1[adc_dma_max];
+
 ADC_HandleTypeDef hadc1;
 
 /* ADC1 init function */

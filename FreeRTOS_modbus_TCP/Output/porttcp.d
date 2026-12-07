@@ -71,3 +71,8 @@
 ..\..\output\porttcp.o: ..\..\software\midwares\FreeROTS_2024\inc\list.h
 ..\..\output\porttcp.o: ..\..\software\midwares\FreeModbus\modbus\include\mbport.h
 ..\..\output\porttcp.o: ..\..\software\midwares\FreeModbus\modbus\include\mbproto.h
+..\..\output\porttcp.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
+..\..\output\porttcp.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
+..\..\output\porttcp.o: ..\..\software\bsp\bsp_w5500\types.h
+..\..\output\porttcp.o: ..\..\Users\usertype.h
+..\..\output\porttcp.o: ..\..\software\bsp\bsp_w5500\w5500.h

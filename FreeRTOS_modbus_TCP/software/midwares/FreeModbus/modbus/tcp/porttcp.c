@@ -1,31 +1,101 @@
-#include "porttcp.h" // æŠŠä½ è‡ªå·±å†™çš„å¤´æ–‡ä»¶åŒ…å«è¿›æ¥
+#include "porttcp.h" // °ÑÄã×Ô¼ºĞ´µÄÍ·ÎÄ¼ş°üº¬½øÀ´
+#include "porttcp.h"
+#include "w5500_conf.h"
+#include "w5500.h"
+// #include "wizchip_conf.h" // W5500 ÅäÖÃÍ·ÎÄ¼ş
+// #include "socket.h"       // W5500 Socket Í·ÎÄ¼ş
 
-// å®ç°åˆå§‹åŒ–å‡½æ•°
-BOOL xMBTCPPortInit( USHORT usTCPPort )
-{
-    // è¿™é‡Œè°ƒç”¨ W5500 çš„åˆå§‹åŒ–ä»£ç ï¼Œæ¯”å¦‚è®¾ç½® Socket ä¸º TCP Server
-    // ç«¯å£å°±æ˜¯ usTCPPort (é€šå¸¸æ˜¯ 502)
-    return TRUE; 
-}
+// ¶¨Òå Modbus TCP Ê¹ÓÃµÄ Socket ±àºÅ£¨0~7£©
+#define MB_TCP_SOCKET 0
+// ¶¨Òå½ÓÊÕ»º³åÇø´óĞ¡£¨Modbus TCP Ö¡×î´ó 256 ×Ö½Ú£¬½¨Òé¿ª´óµã£©
+#define MB_TCP_BUF_SIZE 512
 
-// å®ç°æ¥æ”¶å‡½æ•°ï¼ˆFreeModbus é è¿™ä¸ªæ‹¿æ•°æ®ï¼‰
-BOOL xMBTCPPortGetRequest( UCHAR ** ppucMBTCPFrame, USHORT * usTCPLength )
+// ½ÓÊÕ»º³åÇø
+static UCHAR aucTCPBuf[MB_TCP_BUF_SIZE];
+// ¼ÇÂ¼µ±Ç°½ÓÊÕµ½µÄÊı¾İ³¤¶È
+static USHORT usTCPBufLen = 0;
+
+/**
+ * @brief ³õÊ¼»¯ Modbus TCP ¶Ë¿Ú
+ * @param usTCPPort ¼àÌı¶Ë¿Ú£¨Í¨³£ÊÇ 502£©
+ */
+BOOL xMBTCPPortInit(USHORT usTCPPort)
 {
-    // è¿™é‡Œç”¨ W5500 çš„ recv å‡½æ•°ï¼ŒæŠŠç½‘ç»œæ•°æ®è¯»åˆ°ä¸€ä¸ªç¼“å†²åŒº
-    // ç„¶åæŠŠç¼“å†²åŒºçš„é¦–åœ°å€èµ‹ç»™ *ppucMBTCPFrameï¼Œé•¿åº¦èµ‹ç»™ *usTCPLength
+    // 1. ³õÊ¼»¯ Socket£ºÄ£Ê½Îª TCP Server£¬¶Ë¿ÚÎª usTCPPort
+    // ²ÎÊı£ºSocketºÅ, Ä£Ê½, ¶Ë¿ÚºÅ, ±êÖ¾Î»
+    socket(MB_TCP_SOCKET, Sn_MR_TCP, usTCPPort, 0x00);
+
+    // 2. ¿ªÆô¼àÌı£¨½øÈë LISTEN ×´Ì¬£©
+    listen(MB_TCP_SOCKET);
+
     return TRUE;
 }
 
-// å®ç°å‘é€å‡½æ•°
-BOOL xMBTCPPortSendResponse( const UCHAR * pucMBTCPFrame, USHORT usTCPLength )
+/**
+ * @brief »ñÈ¡½ÓÊÕµ½µÄ Modbus ÇëÇóÖ¡
+ * @param ppucMBTCPFrame Ö¸ÏòÊı¾İ»º³åÇøÖ¸ÕëµÄÖ¸Õë
+ * @param usTCPLength    Ö¸ÏòÊı¾İ³¤¶È±äÁ¿µÄÖ¸Õë
+ */
+BOOL xMBTCPPortGetRequest(UCHAR **ppucMBTCPFrame, USHORT *usTCPLength)
 {
-    // è¿™é‡Œç”¨ W5500 çš„ send å‡½æ•°ï¼ŒæŠŠæ•°æ®å‘å‡ºå»
+    uint8_t status;
+    uint16_t rx_len;
+
+    // 1. »ñÈ¡µ±Ç° Socket ×´Ì¬
+    status = getSn_SR(MB_TCP_SOCKET);
+
+    // 2. Èç¹û´¦ÓÚÁ¬½Ó×´Ì¬£¨ESTABLISHED£©
+    if (status == SOCK_ESTABLISHED)
+    {
+        // 3. »ñÈ¡½ÓÊÕ»º³åÇøÖĞÓĞ¶àÉÙ×Ö½ÚÊı¾İ
+        rx_len = getSn_SR(MB_TCP_SOCKET);
+
+        if (rx_len > 0)
+        {
+            // 4. ·ÀÖ¹Òç³ö
+            if (rx_len > MB_TCP_BUF_SIZE)
+                rx_len = MB_TCP_BUF_SIZE;
+
+            // 5. ´Ó W5500 ¶ÁÈ¡Êı¾İµ½±¾µØ»º³åÇø
+            recv(MB_TCP_SOCKET, aucTCPBuf, rx_len);
+
+            // 6. ¸üĞÂ³¤¶È£¬²¢½«»º³åÇøµØÖ·´«¸ø FreeModbus
+            usTCPBufLen = rx_len;
+            *ppucMBTCPFrame = aucTCPBuf;
+            *usTCPLength = usTCPBufLen;
+
+            return TRUE; // ¸æËßĞ­ÒéÕ»£ºÓĞĞÂÊı¾İÁË
+        }
+    }
+    // 7. Èç¹û Socket ¶Ï¿ª»ò¹Ø±Õ£¬³¢ÊÔÖØĞÂ³õÊ¼»¯
+    else if (status == SOCK_CLOSED || status == SOCK_CLOSE_WAIT)
+    {
+        close(MB_TCP_SOCKET);
+        socket(MB_TCP_SOCKET, Sn_MR_TCP, 502, 0x00);
+        listen(MB_TCP_SOCKET);
+    }
+
+    return FALSE; // Ã»ÓĞĞÂÊı¾İ
+}
+
+/**
+ * @brief ·¢ËÍ Modbus ÏìÓ¦Ö¡
+ * @param pucMBTCPFrame Êı¾İ»º³åÇø
+ * @param usTCPLength   Êı¾İ³¤¶È
+ */
+BOOL xMBTCPPortSendResponse(const UCHAR *pucMBTCPFrame, USHORT usTCPLength)
+{
+    // µ÷ÓÃ W5500 ·¢ËÍº¯Êı
+    // ×¢Òâ£ºsend_tcp_socket_data ÄÚ²¿Í¨³£»á´¦Àí·¢ËÍ»º³åÇøÂúµÄÇé¿ö
+    send(MB_TCP_SOCKET, (UCHAR *)pucMBTCPFrame, usTCPLength);
+
     return TRUE;
 }
 
-/* FreeModbus åº•å±‚æ¥å£ï¼šç¦ç”¨ TCP ç«¯å£ */
-void vMBTCPPortDisable( void )
+/**
+ * @brief ½ûÓÃ TCP ¶Ë¿Ú£¨¹Ø±Õ Socket£©
+ */
+void vMBTCPPortDisable(void)
 {
-    // å¦‚æœä»¥åè¦åšç½‘ç»œå…³é—­åŠŸèƒ½ï¼Œå¯ä»¥åœ¨è¿™é‡Œè°ƒç”¨ W5500 çš„ close socket å‡½æ•°
-    // æ¯”å¦‚ï¼šclose(0); 
+    close(MB_TCP_SOCKET);
 }

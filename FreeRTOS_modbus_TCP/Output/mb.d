@@ -104,3 +104,4 @@
 ..\..\output\mb.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\mb.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
 ..\..\output\mb.o: ..\..\software\midwares\FreeModbus\modbus\include\mbfunc.h
+..\..\output\mb.o: ..\..\software\midwares\FreeModbus\modbus\tcp\mbtcp.h

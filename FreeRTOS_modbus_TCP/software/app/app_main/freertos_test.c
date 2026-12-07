@@ -62,23 +62,24 @@ void Watchdog_Monitor(void)
     }
 }
 
-// 以1000ms频率闪烁LED1
 void task1(void *pvParams)
 {
-    /* Modbus从站初始化 */
-    //    eMBInit(MB_RTU, MB_SAMPLE_TEST_SLAVE_ADDR, MB_MASTER_USARTx, 9600, MB_PAR_NONE); // MB_PAR_NONE无校验 MB_PAR_ODD奇校验 MB_PAR_EVEN偶校验
-
-    //    eMBEnable(); // /* 启用Modbus从站 */
-    //    debug_printf("[task1] 运行中...\r\n");
-    // TickType_t xLastWakeTime = xTaskGetTickCount(); // 获取当前时间点
-
     while (1)
     {
         task_heartbeat[0] = HAL_GetTick(); // 更新心跳
-        // /* 发送超时故障处理 */
-        // eMBsend_Error();
+#if freertos_modbus_rtu
+        /* 发送超时故障处理 */
+        eMBsend_Error();
         /* 轮询Modbus从站 */
         eMBPoll();
+#endif
+#if freertos_modbus_tcp
+        eMBPoll(); // 核心：轮询处理 Modbus TCP 请求和响应
+#endif
+#if freertos_canopen
+
+#endif
+
         // stack_high_min = uxTaskGetStackHighWaterMark(NULL);// 获取任务栈高水位线，单位为字节
 
         vTaskDelay(pdMS_TO_TICKS(10)); // 10ms，轮询一次Modbus从站，处理数据交换
@@ -140,11 +141,10 @@ void task2(void *pvParams)
                         Count_num = 0;
                     BKP_Unlock_Save_CRC();
                     read_val++;
-                    if (read_val > 5)
+                    if (read_val > 10)
                     {
                         read_val = 0;
-                        Log_Send(LOG_INFO, "BAT:%d", g_bat_v);                         // 发送给任务三，打印电池电压
-                        Log_Send(LOG_INFO, "g_w5500_spi CR1 = 0x%08X\r\n", SPI2->CR1); // 发送给任务三，打印电池电压
+                        Log_Send(LOG_INFO, "BAT:%d", g_bat_v); // 发送给任务三，打印电池电压
                     }
 
                     // Log_Printf("g_bat_v:%d\r\n", g_bat_v);// 打印电池电压

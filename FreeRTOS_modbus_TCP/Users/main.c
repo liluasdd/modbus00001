@@ -28,9 +28,18 @@ extern USHORT usSRegHoldBuf[S_REG_HOLDING_NREGS];
 int16_t adc_value = 0;
 u8 w5500_ver = 0;
 CRC_HandleTypeDef hcrc; //
+
+#include "w5500_conf.h"
+extern u8 mac[6];
+extern u8 local_ip[4];
+extern u8 subnet[4];
+extern u8 gateway[4];
+extern u8 dns_server[4];
+extern CONFIG_MSG ConfigMsg;
+
 int main(void)
 {
-    HAL_Init();                     /* 初始化HAL */
+    HAL_Init();           /* 初始化HAL */
     SystemClock_Config(); /* 初始化时钟为72Mhz */
 
     delay_init(); // 初始化延时
@@ -60,6 +69,39 @@ int main(void)
     adc_dma_init((uint16_t *)&adc_result); // 初始化ADC DMA模式
 #else
     MX_ADC1_Init(); // ADC初始化
+#endif
+
+#if 1
+    // gpio_for_w5500_config();
+    // reset_w5500(); // 只复位一次，内部已 delay 1600ms
+    // HAL_Delay(300);
+    // W5500_ReadVersion(); // 验 SPI
+    // W5500_PHY_Check();   // 验 PHY，应 0x2F
+    // memcpy(ConfigMsg.mac, mac, 6);
+    // memcpy(ConfigMsg.lip, local_ip, 4);
+    // memcpy(ConfigMsg.sub, subnet, 4);
+    // memcpy(ConfigMsg.gw, gateway, 4);
+    // set_w5500_mac();
+    // set_w5500_ip(); // 里面只写+独立数组读回
+    // HAL_Delay(500);
+    // W5500_PHY_Check(); // 写后 PHY
+
+    gpio_for_w5500_config();
+    reset_w5500();
+    HAL_Delay(300);
+    W5500_ReadVersion();
+    W5500_PHY_Check();
+
+    memcpy(ConfigMsg.mac, mac, 6);
+    memcpy(ConfigMsg.lip, local_ip, 4);
+    memcpy(ConfigMsg.sub, subnet, 4);
+    memcpy(ConfigMsg.gw, gateway, 4);
+
+    set_w5500_mac();
+    set_w5500_ip();
+    HAL_Delay(500);
+    W5500_PHY_Check();
+    HAL_Delay(500);
 #endif
 
 /* 定时器4初始化 */
@@ -108,14 +150,10 @@ int main(void)
     //        HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_13),
     //        HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_14),
     //        HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_15));
-
-    gpio_for_w5500_config();
-    w5500_ver = W5500_ReadVersion();
-    printf("w5500_ver=%d\r\n", w5500_ver);
+    // w5500_ver = W5500_ReadVersion();
+    // printf("w5500_ver=%d\r\n", w5500_ver);
     HAL_Delay(200); //  延时200ms    // delay_ms(3000);
-    /* Init scheduler */
-    set_w5500_mac();
-    set_w5500_ip();
+
     freertos_test(); // 初始化FreeRTOS
 
     vTaskStartScheduler(); // 启动任务调度器

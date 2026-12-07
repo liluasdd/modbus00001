@@ -22,30 +22,34 @@ static volatile uint16_t log_tail = 0; // 读指针
  */
 int fputc(int ch, FILE *f)
 {
-    // uint16_t fputc_num = 0;
+
 #if 1
     uint16_t next_head;
     uint16_t current_tail;
-
     // 极短的临界区：禁止调度和中断，防止读 tail 时被中断改了
     taskENTER_CRITICAL();
     next_head = (log_head + 1) % UART1_RX_BUF_SIZE;
     current_tail = log_tail;
-
     if (next_head == current_tail)
     {
         taskEXIT_CRITICAL();
         return ch; // 缓冲区满，丢弃
     }
-
     log_buf[log_head] = (uint8_t)ch;
-
     log_head = next_head;
     taskEXIT_CRITICAL();
-
     USART1->CR1 |= USART_CR1_TXEIE;
     return ch;
 
+    // uint16_t fputc_num = 0;
+    // while ((USART1->SR & 0X40) == 0) /* 等待上一个字符发送完成 */
+    // {
+    //     fputc_num++;
+    //     if (fputc_num > 65530)
+    //     {
+    //         return ch;
+    //     }
+    // }
     // USART1->DR = (uint8_t)ch; /* 将要发送的字符 ch 写入到DR寄存器 */
 #else
 

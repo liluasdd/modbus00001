@@ -15,8 +15,11 @@ extern "C"
 #define CONFIG_NEED_MESSAGESMG 0        // 1 开启消息管理，0关闭
 #define CONFIG_NEED_PWM 0               // 1 开启PWM，0关闭
 #define Flash_ENABLE 1             // 1 开启Flash，0关闭
-#define adc_DMA_max 12
+#define adc_dma_max 12
 #define freertos_modbus 1
+#define freertos_modbus_rtu 0
+#define freertos_modbus_tcp 1
+#define freertos_canopen 0
 #define BKP_Unlock_ONOFF 1
 #define UART1_LOCK 0
 #define TASK_COUNT 3
