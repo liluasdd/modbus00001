@@ -1,7 +1,7 @@
 Dependencies for Project 'stm32f103', Target 'Template': (DO NOT MODIFY !)
 CompilerVersion: 5060750::V5.06 update 6 (build 750)::.\ARMCC
 F (..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Source\Templates\arm\startup_stm32f101xb.s)(0x6AF30F13)(--cpu Cortex-M3 -g --apcs=interwork --pd "__MICROLIB SETA 1"-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include--pd "__UVISION_VERSION SETA 531" --pd "STM32F10X_MD SETA 1"--list ..\..\output\startup_stm32f101xb.lst --xref -o ..\..\output\startup_stm32f101xb.o --depend ..\..\output\startup_stm32f101xb.d)
-F (..\..\Users\main.c)(0x6B166478)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\main.o --omf_browse ..\..\output\main.crf --depend ..\..\output\main.d)
+F (..\..\Users\main.c)(0x6B17D204)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\main.o --omf_browse ..\..\output\main.crf --depend ..\..\output\main.d)
 I (..\..\Users\main.h)(0x6B138030)
 I (..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f1xx.h)(0x6AF30F13)
 I (..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f103xb.h)(0x6AF30F13)
@@ -84,9 +84,9 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -99,12 +99,12 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 I (..\..\software\bsp\bsp_tft_lcd\touch.h)(0x6AF30F1E)
 I (..\..\software\bsp\bsp_tft_lcd\CTP.h)(0x6AF30F1E)
-F (..\..\Users\stm32f1xx_it.c)(0x6B137D67)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\stm32f1xx_it.o --omf_browse ..\..\output\stm32f1xx_it.crf --depend ..\..\output\stm32f1xx_it.d)
+F (..\..\Users\stm32f1xx_it.c)(0x6B167B0F)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\stm32f1xx_it.o --omf_browse ..\..\output\stm32f1xx_it.crf --depend ..\..\output\stm32f1xx_it.d)
 I (..\..\Users\main.h)(0x6B138030)
 I (..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f1xx.h)(0x6AF30F13)
 I (..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f103xb.h)(0x6AF30F13)
@@ -187,9 +187,9 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -202,7 +202,7 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 I (..\..\Users\stm32f1xx_it.h)(0x6AF30F1E)
@@ -347,9 +347,9 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -362,7 +362,7 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 I (..\..\software\app\APP_FLASH.h)(0x6B10CDDC)
@@ -525,9 +525,9 @@ I (..\..\software\midwares\FreeModbus\modbus\include\mbutils.h)(0x6AF30F1E)
 I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
 I (..\..\software\bsp\tim.h)(0x6AF30F1E)
@@ -539,10 +539,10 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
-F (..\..\software\app\app_main\freertos_test.c)(0x6B1607C2)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\freertos_test.o --omf_browse ..\..\output\freertos_test.crf --depend ..\..\output\freertos_test.d)
+F (..\..\software\app\app_main\freertos_test.c)(0x6B17E356)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\freertos_test.o --omf_browse ..\..\output\freertos_test.crf --depend ..\..\output\freertos_test.d)
 I (..\..\software\midwares\FreeROTS_2024\inc\FreeRTOS.h)(0x6AF30F15)
 I (C:\Keil_v5\ARM\ARMCC\include\stddef.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\stdint.h)(0x5EC775FC)
@@ -625,9 +625,9 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -640,7 +640,7 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 I (..\..\software\app\app_main\freertos_test.h)(0x6AF30F1E)
@@ -804,9 +804,9 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -819,7 +819,7 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 F (..\..\software\bsp\adc.c)(0x6B15FE47)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\adc.o --omf_browse ..\..\output\adc.crf --depend ..\..\output\adc.d)
@@ -906,9 +906,9 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
 I (..\..\software\bsp\tim.h)(0x6AF30F1E)
@@ -920,7 +920,7 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 F (..\..\software\bsp\bsp_watchdog.c)(0x6B0FBFC2)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\bsp_watchdog.o --omf_browse ..\..\output\bsp_watchdog.crf --depend ..\..\output\bsp_watchdog.d)
@@ -1007,9 +1007,9 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -1021,11 +1021,11 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 F (..\..\software\bsp\gpio.c)(0x6B1371AC)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\gpio.o --omf_browse ..\..\output\gpio.crf --depend ..\..\output\gpio.d)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\Users\main.h)(0x6B138030)
 I (..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f1xx.h)(0x6AF30F13)
 I (..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f103xb.h)(0x6AF30F13)
@@ -1108,7 +1108,7 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
@@ -1122,7 +1122,7 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 F (..\..\software\bsp\key.c)(0x6AF30F1E)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\key.o --omf_browse ..\..\output\key.crf --depend ..\..\output\key.d)
@@ -1208,9 +1208,9 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -1223,7 +1223,7 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 F (..\..\software\bsp\led.c)(0x6AF52642)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\led.o --omf_browse ..\..\output\led.crf --depend ..\..\output\led.d)
@@ -1310,9 +1310,9 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -1324,7 +1324,7 @@ I (..\..\software\bsp\bsp_tft_lcd\lcd.h)(0x6AF30F1E)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 F (..\..\software\bsp\oled.c)(0x6B121424)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\oled.o --omf_browse ..\..\output\oled.crf --depend ..\..\output\oled.d)
@@ -1411,9 +1411,9 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -1425,7 +1425,7 @@ I (..\..\software\bsp\bsp_tft_lcd\lcd.h)(0x6AF30F1E)
 I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 F (..\..\software\bsp\tim.c)(0x6B07A872)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\tim.o --omf_browse ..\..\output\tim.crf --depend ..\..\output\tim.d)
@@ -1512,9 +1512,9 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -1526,10 +1526,10 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
-F (..\..\software\bsp\uart.c)(0x6B166468)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\uart.o --omf_browse ..\..\output\uart.crf --depend ..\..\output\uart.d)
+F (..\..\software\bsp\uart.c)(0x6B175386)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\uart.o --omf_browse ..\..\output\uart.crf --depend ..\..\output\uart.d)
 I (..\..\software\bsp\system\sys.h)(0x6B1380BB)
 I (..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f1xx.h)(0x6AF30F13)
 I (..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f103xb.h)(0x6AF30F13)
@@ -1585,7 +1585,7 @@ I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_ll_usb.h)(0x6AF30F15)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_pcd_ex.h)(0x6AF30F13)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_hcd.h)(0x6AF30F13)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_mmc.h)(0x6AF30F13)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (C:\Keil_v5\ARM\ARMCC\include\stdio.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
 I (..\..\Users\main.h)(0x6B138030)
@@ -1614,7 +1614,7 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -1627,7 +1627,7 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 F (..\..\software\bsp\usart.c)(0x6B0801C8)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\usart.o --omf_browse ..\..\output\usart.crf --depend ..\..\output\usart.d)
@@ -1714,9 +1714,9 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
 I (..\..\software\bsp\tim.h)(0x6AF30F1E)
@@ -1728,7 +1728,7 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 F (..\..\software\bsp\system\delay.c)(0x6B128F6D)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\delay.o --omf_browse ..\..\output\delay.crf --depend ..\..\output\delay.d)
@@ -1901,12 +1901,12 @@ I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_ll_usb.h)(0x6AF30F15)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_pcd_ex.h)(0x6AF30F13)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_hcd.h)(0x6AF30F13)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_mmc.h)(0x6AF30F13)
-F (..\..\software\bsp\bsp_w5500\socket.c)(0x6B12985B)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\socket.o --omf_browse ..\..\output\socket.crf --depend ..\..\output\socket.d)
+F (..\..\software\bsp\bsp_w5500\socket.c)(0x6B17FC46)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\socket.o --omf_browse ..\..\output\socket.crf --depend ..\..\output\socket.d)
 I (..\..\software\bsp\bsp_w5500\socket.h)(0x6B128FD3)
 I (..\..\Users\usertype.h)(0x6B129902)
 I (C:\Keil_v5\ARM\ARMCC\include\stdint.h)(0x5EC775FC)
 I (..\..\software\bsp\bsp_w5500\Types.h)(0x6B128FC1)
-I (..\..\software\bsp\bsp_w5500\W5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\W5500_conf.h)(0x6B175C3D)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal.h)(0x6AF30F13)
 I (..\..\Users\stm32f1xx_hal_conf.h)(0x6AF30F1E)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_rcc.h)(0x6AF30F13)
@@ -1962,10 +1962,10 @@ I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_hcd.h)(0x6AF30F13)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_mmc.h)(0x6AF30F13)
 I (C:\Keil_v5\ARM\ARMCC\include\stdio.h)(0x5EC775FC)
 I (..\..\software\bsp\bsp_w5500\w5500.h)(0x6B129896)
-F (..\..\software\bsp\bsp_w5500\w5500.c)(0x6B1603F1)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\w5500.o --omf_browse ..\..\output\w5500.crf --depend ..\..\output\w5500.d)
+F (..\..\software\bsp\bsp_w5500\w5500.c)(0x6B177116)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\w5500.o --omf_browse ..\..\output\w5500.crf --depend ..\..\output\w5500.d)
 I (C:\Keil_v5\ARM\ARMCC\include\stdio.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal.h)(0x6AF30F13)
 I (..\..\Users\stm32f1xx_hal_conf.h)(0x6AF30F1E)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_rcc.h)(0x6AF30F13)
@@ -2108,9 +2108,9 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -2123,7 +2123,7 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 F (..\..\software\bsp\bsp_tft_lcd\ctp.c)(0x6AF30F1E)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\ctp.o --omf_browse ..\..\output\ctp.crf --depend ..\..\output\ctp.d)
@@ -2210,9 +2210,9 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -2225,14 +2225,14 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 I (..\..\software\bsp\bsp_tft_lcd\touch.h)(0x6AF30F1E)
 I (..\..\software\bsp\bsp_tft_lcd\ctiic.h)(0x6AF30F1E)
 F (..\..\software\bsp\bsp_tft_lcd\font.c)(0x6AF66492)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\font.o --omf_browse ..\..\output\font.crf --depend ..\..\output\font.d)
 I (..\..\software\bsp\bsp_tft_lcd\font.h)(0x6AF66660)
-F (..\..\software\bsp\bsp_tft_lcd\lcd.c)(0x6B125090)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\lcd.o --omf_browse ..\..\output\lcd.crf --depend ..\..\output\lcd.d)
+F (..\..\software\bsp\bsp_tft_lcd\lcd.c)(0x6B17A7F5)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\lcd.o --omf_browse ..\..\output\lcd.crf --depend ..\..\output\lcd.d)
 I (..\..\software\bsp\bsp_tft_lcd\lcd.h)(0x6AF30F1E)
 I (..\..\software\bsp\system\sys.h)(0x6B1380BB)
 I (..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f1xx.h)(0x6AF30F13)
@@ -2316,9 +2316,9 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -2330,11 +2330,11 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 I (..\..\software\bsp\bsp_tft_lcd\font.h)(0x6AF66660)
-F (..\..\software\bsp\bsp_tft_lcd\touch.c)(0x6B128F6D)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\touch.o --omf_browse ..\..\output\touch.crf --depend ..\..\output\touch.d)
+F (..\..\software\bsp\bsp_tft_lcd\touch.c)(0x6B17AC1B)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\touch.o --omf_browse ..\..\output\touch.crf --depend ..\..\output\touch.d)
 I (..\..\software\bsp\bsp_tft_lcd\touch.h)(0x6AF30F1E)
 I (..\..\software\bsp\system\sys.h)(0x6B1380BB)
 I (..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f1xx.h)(0x6AF30F13)
@@ -2419,9 +2419,9 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -2434,7 +2434,7 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 I (C:\Keil_v5\ARM\ARMCC\include\stdlib.h)(0x5EC775FC)
@@ -2525,9 +2525,9 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -2539,7 +2539,7 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 I (..\..\software\bsp\bsp_tft_lcd\touch.h)(0x6AF30F1E)
@@ -2631,9 +2631,9 @@ I (..\..\software\midwares\FreeModbus\modbus\include\mbutils.h)(0x6AF30F1E)
 I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -2646,7 +2646,7 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 I (..\..\software\bsp\bsp_w5500\utility.h)(0x6B12AAF7)
 F (..\..\software\bsp\bsp_w5500\utility.c)(0x6B12BAAC)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\utility.o --omf_browse ..\..\output\utility.crf --depend ..\..\output\utility.d)
@@ -2654,7 +2654,7 @@ I (..\..\software\bsp\bsp_w5500\w5500.h)(0x6B129896)
 I (..\..\software\bsp\bsp_w5500\Types.h)(0x6B128FC1)
 I (..\..\Users\usertype.h)(0x6B129902)
 I (C:\Keil_v5\ARM\ARMCC\include\stdint.h)(0x5EC775FC)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal.h)(0x6AF30F13)
 I (..\..\Users\stm32f1xx_hal_conf.h)(0x6AF30F1E)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_rcc.h)(0x6AF30F13)
@@ -2712,22 +2712,26 @@ I (C:\Keil_v5\ARM\ARMCC\include\stdio.h)(0x5EC775FC)
 I (..\..\software\bsp\bsp_w5500\utility.h)(0x6B12AAF7)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
-F (..\..\software\bsp\bsp_w5500\w5500_conf.c)(0x6B166C2E)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\w5500_conf.o --omf_browse ..\..\output\w5500_conf.crf --depend ..\..\output\w5500_conf.d)
+F (..\..\software\bsp\bsp_w5500\w5500_conf.c)(0x6B17E77A)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\w5500_conf.o --omf_browse ..\..\output\w5500_conf.crf --depend ..\..\output\w5500_conf.d)
 I (C:\Keil_v5\ARM\ARMCC\include\stdio.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\Users\main.h)(0x6B138030)
-I (..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f1xx.h)(0x6AF30F13)
-I (..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f103xb.h)(0x6AF30F13)
-I (..\..\Drivers\CMSIS\Include\core_cm3.h)(0x6AF30F13)
+I (..\..\software\midwares\FreeModbus\modbus\include\porttcp.h)(0x6B128F6D)
+I (..\..\software\midwares\FreeModbus\modbus\include\mb.h)(0x6AF30F1E)
+I (..\..\software\midwares\FreeModbus\port\port.h)(0x6AF42295)
+I (C:\Keil_v5\ARM\ARMCC\include\assert.h)(0x5EC775FC)
+I (C:\Keil_v5\ARM\ARMCC\include\inttypes.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\stdint.h)(0x5EC775FC)
-I (..\..\Drivers\CMSIS\Include\cmsis_version.h)(0x6AF30F13)
-I (..\..\Drivers\CMSIS\Include\cmsis_compiler.h)(0x6AF30F13)
-I (..\..\Drivers\CMSIS\Include\cmsis_armcc.h)(0x6AF30F13)
-I (..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\system_stm32f1xx.h)(0x6AF30F13)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal.h)(0x6AF30F13)
 I (..\..\Users\stm32f1xx_hal_conf.h)(0x6AF30F1E)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_rcc.h)(0x6AF30F13)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_def.h)(0x6AF30F13)
+I (..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f1xx.h)(0x6AF30F13)
+I (..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f103xb.h)(0x6AF30F13)
+I (..\..\Drivers\CMSIS\Include\core_cm3.h)(0x6AF30F13)
+I (..\..\Drivers\CMSIS\Include\cmsis_version.h)(0x6AF30F13)
+I (..\..\Drivers\CMSIS\Include\cmsis_compiler.h)(0x6AF30F13)
+I (..\..\Drivers\CMSIS\Include\cmsis_armcc.h)(0x6AF30F13)
+I (..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\system_stm32f1xx.h)(0x6AF30F13)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\Legacy/stm32_hal_legacy.h)(0x6AF30F13)
 I (C:\Keil_v5\ARM\ARMCC\include\stddef.h)(0x5EC775FC)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_rcc_ex.h)(0x6AF30F13)
@@ -2770,8 +2774,7 @@ I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_ll_usb.h)(0x6AF30F15)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_pcd_ex.h)(0x6AF30F13)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_hcd.h)(0x6AF30F13)
 I (..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_mmc.h)(0x6AF30F13)
-I (..\..\Users\usertype.h)(0x6B129902)
-I (..\..\software\app\sys_monitor.h)(0x6B128F6D)
+I (..\..\software\bsp\system\sys.h)(0x6B1380BB)
 I (..\..\software\midwares\FreeROTS_2024\inc\FreeRTOS.h)(0x6AF30F15)
 I (..\..\software\midwares\FreeROTS_2024\inc\FreeRTOSConfig.h)(0x6B128A3B)
 I (..\..\software\midwares\FreeROTS_2024\inc\projdefs.h)(0x6B128A3B)
@@ -2781,23 +2784,21 @@ I (..\..\software\midwares\FreeROTS_2024\port\portmacro.h)(0x6B128D6B)
 I (..\..\software\midwares\FreeROTS_2024\inc\mpu_wrappers.h)(0x6AF30F16)
 I (..\..\software\midwares\FreeROTS_2024\inc\task.h)(0x6B128A3B)
 I (..\..\software\midwares\FreeROTS_2024\inc\list.h)(0x6AF30F15)
-I (..\..\software\app\app_modubs\user_mb_app.h)(0x6AF30F1E)
-I (..\..\software\midwares\FreeModbus\modbus\include\mb.h)(0x6AF30F1E)
-I (..\..\software\midwares\FreeModbus\port\port.h)(0x6AF42295)
-I (C:\Keil_v5\ARM\ARMCC\include\assert.h)(0x5EC775FC)
-I (C:\Keil_v5\ARM\ARMCC\include\inttypes.h)(0x5EC775FC)
-I (..\..\software\bsp\system\sys.h)(0x6B1380BB)
 I (..\..\software\midwares\FreeModbus\modbus\include\mbport.h)(0x6AF30F1E)
 I (..\..\software\midwares\FreeModbus\modbus\include\mbproto.h)(0x6AF30F1E)
+I (..\..\Users\main.h)(0x6B138030)
+I (..\..\Users\usertype.h)(0x6B129902)
+I (..\..\software\app\sys_monitor.h)(0x6B128F6D)
+I (..\..\software\app\app_modubs\user_mb_app.h)(0x6AF30F1E)
 I (..\..\software\midwares\FreeModbus\modbus\include\mbconfig.h)(0x6B160781)
 I (..\..\software\midwares\FreeModbus\modbus\include\mbframe.h)(0x6AF30F1E)
 I (..\..\software\midwares\FreeModbus\modbus\include\mbutils.h)(0x6AF30F1E)
 I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -2810,7 +2811,7 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 I (..\..\software\bsp\bsp_w5500\w5500.h)(0x6B129896)
@@ -2958,10 +2959,10 @@ I (..\..\software\midwares\FreeROTS_2024\inc\task.h)(0x6B128A3B)
 I (..\..\software\midwares\FreeROTS_2024\inc\list.h)(0x6AF30F15)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (..\..\software\midwares\FreeROTS_2024\inc\timers.h)(0x6AF30F17)
-F (..\..\software\midwares\FreeModbus\modbus\mb.c)(0x6B112441)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\mb.o --omf_browse ..\..\output\mb.crf --depend ..\..\output\mb.d)
+F (..\..\software\midwares\FreeModbus\modbus\mb.c)(0x6B17EC32)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\mb.o --omf_browse ..\..\output\mb.crf --depend ..\..\output\mb.d)
 I (..\..\Users\usertype.h)(0x6B129902)
 I (C:\Keil_v5\ARM\ARMCC\include\stdint.h)(0x5EC775FC)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\Users\main.h)(0x6B138030)
 I (..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f1xx.h)(0x6AF30F13)
 I (..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include\stm32f103xb.h)(0x6AF30F13)
@@ -3042,7 +3043,7 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
@@ -3056,12 +3057,12 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 I (C:\Keil_v5\ARM\ARMCC\include\stdlib.h)(0x5EC775FC)
 I (..\..\software\midwares\FreeModbus\modbus\include\mbfunc.h)(0x6B078B4F)
-I (..\..\software\midwares\FreeModbus\modbus\tcp\mbtcp.h)(0x6B110525)
+I (..\..\software\midwares\FreeModbus\modbus\tcp\mbtcp.h)(0x6B17AC9C)
 F (..\..\software\midwares\FreeModbus\modbus\functions\mbfunccoils.c)(0x6AF30F1E)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\mbfunccoils.o --omf_browse ..\..\output\mbfunccoils.crf --depend ..\..\output\mbfunccoils.d)
 I (C:\Keil_v5\ARM\ARMCC\include\stdlib.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
@@ -3664,9 +3665,9 @@ I (C:\Keil_v5\ARM\ARMCC\include\stdio.h)(0x5EC775FC)
 I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -3679,11 +3680,11 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 I (..\..\software\midwares\FreeModbus\modbus\rtu\mbcrc.h)(0x6AF30F1E)
-F (..\..\software\midwares\FreeModbus\modbus\tcp\mbtcp.c)(0x6B110511)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\mbtcp.o --omf_browse ..\..\output\mbtcp.crf --depend ..\..\output\mbtcp.d)
+F (..\..\software\midwares\FreeModbus\modbus\tcp\mbtcp.c)(0x6B17EC52)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\mbtcp.o --omf_browse ..\..\output\mbtcp.crf --depend ..\..\output\mbtcp.d)
 I (C:\Keil_v5\ARM\ARMCC\include\stdlib.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
 I (..\..\software\midwares\FreeModbus\port\port.h)(0x6AF42295)
@@ -3757,10 +3758,10 @@ I (..\..\software\midwares\FreeModbus\modbus\include\mb.h)(0x6AF30F1E)
 I (..\..\software\midwares\FreeModbus\modbus\include\mbport.h)(0x6AF30F1E)
 I (..\..\software\midwares\FreeModbus\modbus\include\mbproto.h)(0x6AF30F1E)
 I (..\..\software\midwares\FreeModbus\modbus\include\mbconfig.h)(0x6B160781)
-I (..\..\software\midwares\FreeModbus\modbus\tcp\mbtcp.h)(0x6B110525)
+I (..\..\software\midwares\FreeModbus\modbus\tcp\mbtcp.h)(0x6B17AC9C)
 I (..\..\software\midwares\FreeModbus\modbus\include\mbframe.h)(0x6AF30F1E)
-F (..\..\software\midwares\FreeModbus\modbus\tcp\porttcp.c)(0x6B1612F7)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\porttcp.o --omf_browse ..\..\output\porttcp.crf --depend ..\..\output\porttcp.d)
-I (..\..\software\midwares\FreeModbus\modbus\tcp\porttcp.h)(0x6B12941F)
+F (..\..\software\midwares\FreeModbus\modbus\tcp\porttcp.c)(0x6B17FC76)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\porttcp.o --omf_browse ..\..\output\porttcp.crf --depend ..\..\output\porttcp.d)
+I (..\..\software\midwares\FreeModbus\modbus\tcp\porttcp.h)(0x6B17777A)
 I (..\..\software\midwares\FreeModbus\modbus\include\mb.h)(0x6AF30F1E)
 I (..\..\software\midwares\FreeModbus\port\port.h)(0x6AF42295)
 I (C:\Keil_v5\ARM\ARMCC\include\assert.h)(0x5EC775FC)
@@ -3831,12 +3832,12 @@ I (..\..\software\midwares\FreeROTS_2024\inc\task.h)(0x6B128A3B)
 I (..\..\software\midwares\FreeROTS_2024\inc\list.h)(0x6AF30F15)
 I (..\..\software\midwares\FreeModbus\modbus\include\mbport.h)(0x6AF30F1E)
 I (..\..\software\midwares\FreeModbus\modbus\include\mbproto.h)(0x6AF30F1E)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (C:\Keil_v5\ARM\ARMCC\include\stdio.h)(0x5EC775FC)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\Users\usertype.h)(0x6B129902)
 I (..\..\software\bsp\bsp_w5500\w5500.h)(0x6B129896)
-F (..\..\software\midwares\FreeModbus\port\portevent.c)(0x6B116227)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\portevent.o --omf_browse ..\..\output\portevent.crf --depend ..\..\output\portevent.d)
+F (..\..\software\midwares\FreeModbus\port\portevent.c)(0x6B17586A)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\portevent.o --omf_browse ..\..\output\portevent.crf --depend ..\..\output\portevent.d)
 I (..\..\software\midwares\FreeModbus\modbus\include\mb.h)(0x6AF30F1E)
 I (..\..\software\midwares\FreeModbus\port\port.h)(0x6AF42295)
 I (C:\Keil_v5\ARM\ARMCC\include\assert.h)(0x5EC775FC)
@@ -3907,7 +3908,7 @@ I (..\..\software\midwares\FreeROTS_2024\inc\task.h)(0x6B128A3B)
 I (..\..\software\midwares\FreeROTS_2024\inc\list.h)(0x6AF30F15)
 I (..\..\software\midwares\FreeModbus\modbus\include\mbport.h)(0x6AF30F1E)
 I (..\..\software\midwares\FreeModbus\modbus\include\mbproto.h)(0x6AF30F1E)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\Users\main.h)(0x6B138030)
 I (..\..\Users\usertype.h)(0x6B129902)
 I (..\..\software\app\sys_monitor.h)(0x6B128F6D)
@@ -3920,7 +3921,7 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
@@ -3934,7 +3935,7 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 F (..\..\software\midwares\FreeModbus\port\portserial.c)(0x6B0801D1)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\portserial.o --omf_browse ..\..\output\portserial.crf --depend ..\..\output\portserial.d)
@@ -4021,9 +4022,9 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
 I (..\..\software\bsp\tim.h)(0x6AF30F1E)
@@ -4035,7 +4036,7 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 F (..\..\software\midwares\FreeModbus\port\porttimer.c)(0x6B081BB1)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\porttimer.o --omf_browse ..\..\output\porttimer.crf --depend ..\..\output\porttimer.d)
@@ -4122,9 +4123,9 @@ I (..\..\software\midwares\FreeROTS_2024\inc\semphr.h)(0x6AF30F17)
 I (..\..\software\midwares\FreeROTS_2024\inc\queue.h)(0x6B128A3B)
 I (C:\Keil_v5\ARM\ARMCC\include\stdarg.h)(0x5EC775FC)
 I (C:\Keil_v5\ARM\ARMCC\include\string.h)(0x5EC77604)
-I (..\..\software\bsp\uart.h)(0x6B128F6D)
+I (..\..\software\bsp\uart.h)(0x6B17527A)
 I (..\..\software\bsp\system\delay.h)(0x6B128F6D)
-I (..\..\software\bsp\gpio.h)(0x6B15FE2D)
+I (..\..\software\bsp\gpio.h)(0x6B17A7AC)
 I (..\..\software\bsp\usart.h)(0x6AF6D82F)
 I (..\..\software\bsp\adc.h)(0x6B05825E)
 I (..\..\software\bsp\key.h)(0x6AF30F1E)
@@ -4136,7 +4137,7 @@ I (..\..\software\bsp\led.h)(0x6AF526E6)
 I (..\..\software\bsp\oled.h)(0x6B058AF3)
 I (..\..\software\app\log_queue.h)(0x6B0637DF)
 I (..\..\software\app\bkp_storage.h)(0x6B0FC417)
-I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B16559E)
+I (..\..\software\bsp\bsp_w5500\w5500_conf.h)(0x6B175C3D)
 I (..\..\software\bsp\bsp_w5500\types.h)(0x6B128FC1)
 I (..\..\software\bsp\bsp_w5500\bsp_spi.h)(0x6B129856)
 F (..\..\Drivers\STM32F1xx_HAL_Driver\Src\stm32f1xx_hal.c)(0x6AF30F15)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include -I ..\..\Drivers\STM32F1xx_HAL_Driver\Inc -I ..\..\Drivers\CMSIS\Include -I ..\..\software\app -I ..\..\software\app\app_main -I ..\..\software\app\app_modubs -I ..\..\software\app\app_storage -I ..\..\software\app\app_ui -I ..\..\software\bsp -I ..\..\software\bsp\bsp_tft_lcd -I ..\..\software\bsp\bsp_w5500 -I ..\..\software\bsp\system -I ..\..\software\midwares\FreeModbus -I ..\..\software\midwares\FreeModbus\modbus -I ..\..\software\midwares\FreeModbus\modbus\functions -I ..\..\software\midwares\FreeModbus\modbus\include -I ..\..\software\midwares\FreeModbus\modbus\rtu -I ..\..\software\midwares\FreeModbus\modbus\tcp -I ..\..\software\midwares\FreeModbus\port -I ..\..\software\midwares\FreeROTS_2024\inc -I ..\..\software\midwares\FreeROTS_2024\port -I ..\..\Users-IC:\Users\admin\AppData\Local\Arm\Packs\Keil\STM32F1xx_DFP\2.4.1\Device\Include-IC:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DSTM32F10X_MD -DUSE_HAL_DRIVER -DSTM32F103xB-o ..\..\output\stm32f1xx_hal.o --omf_browse ..\..\output\stm32f1xx_hal.crf --depend ..\..\output\stm32f1xx_hal.d)

@@ -64,6 +64,7 @@ void Watchdog_Monitor(void)
 
 void task1(void *pvParams)
 {
+    eMBEnable(); /* 加这一行，协议栈使能，只调一次 */
     while (1)
     {
         task_heartbeat[0] = HAL_GetTick(); // 更新心跳
@@ -74,6 +75,9 @@ void task1(void *pvParams)
         eMBPoll();
 #endif
 #if freertos_modbus_tcp
+#if MB_TCP_ENABLED > 0
+        xMBTCPPortPollRequest();
+#endif
         eMBPoll(); // 核心：轮询处理 Modbus TCP 请求和响应
 #endif
 #if freertos_canopen
@@ -141,11 +145,11 @@ void task2(void *pvParams)
                         Count_num = 0;
                     BKP_Unlock_Save_CRC();
                     read_val++;
-                    if (read_val > 10)
-                    {
-                        read_val = 0;
-                        Log_Send(LOG_INFO, "BAT:%d", g_bat_v); // 发送给任务三，打印电池电压
-                    }
+                    // if (read_val > 10)
+                    // {
+                    //     read_val = 0;
+                    //     Log_Send(LOG_INFO, "BAT:%d", g_bat_v); // 发送给任务三，打印电池电压
+                    // }
 
                     // Log_Printf("g_bat_v:%d\r\n", g_bat_v);// 打印电池电压
                 }

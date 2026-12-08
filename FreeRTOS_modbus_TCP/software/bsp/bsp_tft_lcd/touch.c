@@ -181,6 +181,7 @@ void TP_Draw_Big_Point(u16 x, u16 y, u16 color)
 // 0,触屏无触摸;1,触屏有触摸
 u8 TP_Scan(u8 tp)
 {
+#if OLED_chumo_bufen
 	if (T_IRQ_state == 0) // 有按键按下
 	{
 		if (tp)
@@ -212,6 +213,7 @@ u8 TP_Scan(u8 tp)
 		}
 	}
 	return tp_dev.sta & TP_PRES_DOWN; // 返回当前的触屏状态
+#endif
 }
 //////////////////////////////////////////////////////////////////////////
 // 保存在EEPROM里面的地址区间基址,占用13个字节(RANGE:SAVE_ADDR_BASE~SAVE_ADDR_BASE+12)
@@ -219,39 +221,39 @@ u8 TP_Scan(u8 tp)
 // 保存校准参数
 void TP_Save_Adjdata(void)
 {
-	/*
-		u8 tempbuf[14];
-		s32 temp;
-		// 保存校正结果!
-		temp = tp_dev.xfac * 100000000; // 保存x校正因素
-		tempbuf[0] = temp;
-		tempbuf[1] = temp >> 8;
-		tempbuf[2] = temp >> 16;
-		tempbuf[3] = temp >> 24;
-		temp = tp_dev.yfac * 100000000; // 保存y校正因素
-		tempbuf[4] = temp;
-		tempbuf[5] = temp >> 8;
-		tempbuf[6] = temp >> 16;
-		tempbuf[7] = temp >> 24;
-		// 保存x偏移量
-		tempbuf[8] = tp_dev.xoff;
-		tempbuf[9] = tp_dev.xoff >> 8;
-		// 保存y偏移量
-		tempbuf[10] = tp_dev.yoff;
-		tempbuf[11] = tp_dev.yoff >> 8;
-		// 保存触屏类型
-		tempbuf[12] = tp_dev.touchtype;
-		temp = 0X0B; // 标记校准过了
-		tempbuf[13] = temp;
-		W25Q16_Write(tempbuf, SAVE_ADDR_BASE, 14);
-		*/
+#if 0
+	u8 tempbuf[14];
+	s32 temp;
+	// 保存校正结果!
+	temp = tp_dev.xfac * 100000000; // 保存x校正因素
+	tempbuf[0] = temp;
+	tempbuf[1] = temp >> 8;
+	tempbuf[2] = temp >> 16;
+	tempbuf[3] = temp >> 24;
+	temp = tp_dev.yfac * 100000000; // 保存y校正因素
+	tempbuf[4] = temp;
+	tempbuf[5] = temp >> 8;
+	tempbuf[6] = temp >> 16;
+	tempbuf[7] = temp >> 24;
+	// 保存x偏移量
+	tempbuf[8] = tp_dev.xoff;
+	tempbuf[9] = tp_dev.xoff >> 8;
+	// 保存y偏移量
+	tempbuf[10] = tp_dev.yoff;
+	tempbuf[11] = tp_dev.yoff >> 8;
+	// 保存触屏类型
+	tempbuf[12] = tp_dev.touchtype;
+	temp = 0X0B; // 标记校准过了
+	tempbuf[13] = temp;
+	W25Q16_Write(tempbuf, SAVE_ADDR_BASE, 14);
+#endif
 }
 // 得到保存在EEPROM里面的校准值
 // 返回值：1，成功获取数据
 //         0，获取失败，要重新校准
 u8 TP_Get_Adjdata(void)
 {
-	/*
+#if 0
 	s32 tempfac;
 	u8 tempbufa[14];
 	if (W25QX_Flash_ReadID() == W25Q32)
@@ -308,7 +310,7 @@ u8 TP_Get_Adjdata(void)
 		}
 	}
 	return 0;
-	*/
+#endif
 }
 
 // 提示字符串
@@ -507,7 +509,7 @@ u8 TP_Init(void)
 	// TDIN = PA4
 	// TCLK = PA6
 	// TCS  = PA7
-	//u8 temp = 30;
+	// u8 temp = 30;
 	// if ((tp_dev.touchtype && 0X80) == 1) // 电容触摸屏
 	if (1)
 	{
@@ -559,5 +561,5 @@ u8 TP_Init(void)
 	// 	}
 	// 	TP_Get_Adjdata();
 	// }
-	//return 1;
+	// return 1;
 }

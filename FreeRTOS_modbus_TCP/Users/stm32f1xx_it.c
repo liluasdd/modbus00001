@@ -261,6 +261,7 @@ extern ULONG usTimerT35_50us;
  */
 void TIM4_IRQHandler(void)
 {
+#if  freertos_modbus_rtu
 #if freertos_modbus == 0
   if (TIM4->SR & TIM_SR_UIF) // �ú꣬���� (1<<0)
   {
@@ -324,6 +325,7 @@ void TIM4_IRQHandler(void)
   }
   /* ������в�����? CC ��־����ֹ�󴥷���ѭ�� */
   TIM4->SR &= ~(TIM_SR_CC1IF | TIM_SR_CC2IF | TIM_SR_CC3IF | TIM_SR_CC4IF);
+#endif
 #endif
 }
 

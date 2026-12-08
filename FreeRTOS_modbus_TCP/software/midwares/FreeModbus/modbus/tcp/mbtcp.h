@@ -6,7 +6,7 @@ PR_BEGIN_EXTERN_C
 #endif
 
 /* ----------------------- Defines ------------------------------------------*/
-#define MB_TCP_PSEUDO_ADDRESS   255
+#define MB_TCP_PSEUDO_ADDRESS   1 // 255
 
 /* ----------------------- Function prototypes ------------------------------*/
     eMBErrorCode eMBTCPDoInit( USHORT ucTCPPort );

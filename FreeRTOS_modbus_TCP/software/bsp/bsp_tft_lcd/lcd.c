@@ -243,55 +243,55 @@ void LCD_Init(void)
 
 	gpio_initstruct.Speed = GPIO_SPEED_FREQ_HIGH;
 
-	gpio_initstruct.Pin = SPI_cs_pin; // B12
+	gpio_initstruct.Pin = SPI_cs_pin; // A8
 	HAL_GPIO_Init(SPI_cs_port, &gpio_initstruct);
 	SPI_cs_HIGH_ON;
 
-	gpio_initstruct.Pin = SPI_scK_pin; // A5
-	HAL_GPIO_Init(SPI_scK_port, &gpio_initstruct);
-	SPI_scK_HIGH_ON;
+	gpio_initstruct.Pin = SPI_reset_pin; // A11
+	HAL_GPIO_Init(SPI_reset_port, &gpio_initstruct);
+	SPI_reset_HIGH_ON;
 
-	gpio_initstruct.Pin = SPI_dc_pin; // A4
+	gpio_initstruct.Pin = SPI_dc_pin; // A12
 	HAL_GPIO_Init(SPI_dc_port, &gpio_initstruct);
 	SPI_dc_HIGH_ON;
 
-	gpio_initstruct.Pin = SPI_sdi_pin; // A7
+	gpio_initstruct.Pin = SPI_sdi_pin; // A15
 	HAL_GPIO_Init(SPI_sdi_port, &gpio_initstruct);
 	SPI_sdi_HIGH_ON;
 
-	gpio_initstruct.Pin = SPI_led_pin; // B1
+	gpio_initstruct.Pin = SPI_scK_pin; // B3
+	HAL_GPIO_Init(SPI_scK_port, &gpio_initstruct);
+	SPI_scK_HIGH_ON;
+
+	gpio_initstruct.Pin = SPI_led_pin; // B4
 	HAL_GPIO_Init(SPI_led_port, &gpio_initstruct);
 	SPI_led_HIGH_ON;
 
-	gpio_initstruct.Pin = T_CS_pin; // B1
-	HAL_GPIO_Init(SPI_led_port, &gpio_initstruct);
-	SPI_led_HIGH_ON;
-
+	/*电容屏电容触摸部分*/
+#if OLED_chumo_bufen
 	gpio_initstruct.Pin = T_CLK_pin; // B10
 	HAL_GPIO_Init(T_CLK_port, &gpio_initstruct);
 	T_CLK_HIGH_ON;
 
-	gpio_initstruct.Pin = T_SDI_pin; // B11
+	gpio_initstruct.Pin = T_CS_pin; // B12
+	HAL_GPIO_Init(T_CS_port, &gpio_initstruct);
+	T_CS_HIGH_ON;
+
+	gpio_initstruct.Pin = T_SDI_pin; // B13
 	HAL_GPIO_Init(T_SDI_port, &gpio_initstruct);
 	T_SDI_HIGH_ON;
-
-	gpio_initstruct.Pin = SPI_cs_pin; // B12
-	HAL_GPIO_Init(SPI_cs_port, &gpio_initstruct);
-	SPI_cs_HIGH_ON;
-
-	gpio_initstruct.Pin = SPI_reset_pin; // B13
-	HAL_GPIO_Init(SPI_reset_port, &gpio_initstruct);
-	SPI_reset_HIGH_ON;
+#endif
 
 	gpio_initstruct.Mode = GPIO_MODE_ANALOG; // 模拟输入
 	gpio_initstruct.Pull = GPIO_NOPULL;		 // 不上下拉
 	gpio_initstruct.Speed = GPIO_SPEED_FREQ_HIGH;
 
-	gpio_initstruct.Pin = SPI_sdo_pin;			   // A6
+	gpio_initstruct.Pin = SPI_sdo_pin;			   // GPIO_PIN_5
 	HAL_GPIO_Init(SPI_sdo_port, &gpio_initstruct); //
-
-	gpio_initstruct.Pin = T_IRQ_pin;			 // A6
+#if OLED_chumo_bufen
+	gpio_initstruct.Pin = T_IRQ_pin;			 // GPIO_PIN_13
 	HAL_GPIO_Init(T_IRQ_port, &gpio_initstruct); // T_IRQ_pin
+#endif
 
 	SPI_reset_HIGH_ON; // 复位lcd
 	delay_ms(1);
@@ -599,7 +599,7 @@ void LCD_ShowChar(u16 x, u16 y, u8 num, u8 size, u8 mode)
 		// if (size == 12)
 		// 	temp = asc2_1206[num][t]; // 调用1206字体
 		// else if (size == 16)
-			temp = asc2_1608[num][t]; // 调用1608字体
+		temp = asc2_1608[num][t]; // 调用1608字体
 		// else if (size == 24)
 		// 	temp = asc2_2412[num][t]; // 调用2412字体
 		// else
@@ -718,7 +718,7 @@ void LCD_ShowString(u16 x, u16 y, u16 width, u16 height, u8 size, u8 *p)
 }
 
 //// 汉字 16*16
-//void GUI_DrawFont16(u16 x, u16 y, u8 *s, u8 mode)
+// void GUI_DrawFont16(u16 x, u16 y, u8 *s, u8 mode)
 //{
 //	u8 i, j;
 //	u16 k;
@@ -766,7 +766,7 @@ void LCD_ShowString(u16 x, u16 y, u16 width, u16 height, u8 size, u8 *p)
 //}
 
 //// 汉字 24*24
-//void GUI_DrawFont24(u16 x, u16 y, u8 *s, u8 mode)
+// void GUI_DrawFont24(u16 x, u16 y, u8 *s, u8 mode)
 //{
 //	u8 i, j;
 //	u16 k;
@@ -860,7 +860,7 @@ void LCD_ShowString(u16 x, u16 y, u16 width, u16 height, u8 size, u8 *p)
 // 	LCD_Set_Window(0, 0, lcddev.width, lcddev.height); // 恢复窗口为全屏
 // }
 
-//void Show_Str2(u16 x, u16 y, u8 str, u8 size, u8 mode)
+// void Show_Str2(u16 x, u16 y, u8 str, u8 size, u8 mode)
 //{
 //	u16 x0 = x;
 //	u8 bHz = 0; // 字符或者中文
@@ -897,38 +897,38 @@ void LCD_ShowString(u16 x, u16 y, u16 width, u16 height, u8 size, u8 *p)
 void Show_Str(u16 x, u16 y, u8 *str, u8 size, u8 mode)
 {
 	u16 x0 = x;
-//	u8 bHz = 0;		  // 字符或者中文
+	//	u8 bHz = 0;		  // 字符或者中文
 	while (*str != 0) // 数据未结束
 	{
 		// if (!bHz) // 字符
 		// {
-			if (x > (lcddev.width - size / 2) || y > (lcddev.height - size))/*判断是否超出显示范围*/
-				return;
-			// if (*str > 0x80)
-			// 	bHz = 1; // 中文
-			// else		 // 字符
+		if (x > (lcddev.width - size / 2) || y > (lcddev.height - size)) /*判断是否超出显示范围*/
+			return;
+		// if (*str > 0x80)
+		// 	bHz = 1; // 中文
+		// else		 // 字符
+		{
+			if (*str == 0x0D) // 换行符号
 			{
-				if (*str == 0x0D) // 换行符号
+				y += size;
+				x = x0;
+				str++;
+			}
+			else
+			{
+				if (size >= 24) // 字库中没有集成12X24 16X32的英文字体,用8X16代替
 				{
-					y += size;
-					x = x0;
-					str++;
+					LCD_ShowChar(x, y, *str, 24, mode);
+					x += 12; // 字符,为全字的一半
 				}
 				else
 				{
-					if (size >= 24) // 字库中没有集成12X24 16X32的英文字体,用8X16代替
-					{
-						LCD_ShowChar(x, y, *str, 24, mode);
-						x += 12; // 字符,为全字的一半
-					}
-					else
-					{
-						LCD_ShowChar(x, y, *str, size, mode);
-						x += size / 2; // 字符,为全字的一半
-					}
+					LCD_ShowChar(x, y, *str, size, mode);
+					x += size / 2; // 字符,为全字的一半
 				}
-				str++;
 			}
+			str++;
+		}
 		// }
 		// else // 中文
 		// {

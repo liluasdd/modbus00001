@@ -214,6 +214,7 @@ extern "C"
 #define SPI_sdo_LOW_OFF SPI_sdo_port->BRR = SPI_sdo_pin  // 接收模式 (DE/RE 低电平使能接收)
 #define SPI_sdo_state (SPI_sdo_port->IDR & SPI_sdo_pin)  // 读取引脚状态
 
+#define OLED_chumo_bufen 0   
 ////////电容屏电容触摸部分  目前不用
 // #define T_CLK_pin GPIO_PIN_10 // 脚8  T_CLK
 #define T_CLK_pin GPIO_PIN_11 // 脚8  T_CLK
@@ -221,9 +222,10 @@ extern "C"
 #define T_CLK_HIGH_ON T_CLK_port->BSRR = T_CLK_pin //
 #define T_CLK_LOW_OFF T_CLK_port->BRR = T_CLK_pin  //
 
-// #define T_CS_pin GPIO_PIN_1 // 脚9  T_CS
-#define T_CS_pin GPIO_PIN_12 // 脚9  T_CS
-#define T_CS_port GPIOB
+// #define T_CS_pin GPIO_PIN_12 // 脚9  T_CS
+// #define T_CS_port GPIOB
+#define T_CS_pin GPIO_PIN_8 // 脚9  T_CS
+#define T_CS_port GPIOA
 #define T_CS_HIGH_ON T_CS_port->BSRR = T_CS_pin //
 #define T_CS_LOW_OFF T_CS_port->BRR = T_CS_pin  //
 

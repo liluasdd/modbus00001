@@ -72,36 +72,7 @@ int main(void)
 #endif
 
 #if 1
-    // gpio_for_w5500_config();
-    // reset_w5500(); // 只复位一次，内部已 delay 1600ms
-    // HAL_Delay(300);
-    // W5500_ReadVersion(); // 验 SPI
-    // W5500_PHY_Check();   // 验 PHY，应 0x2F
-    // memcpy(ConfigMsg.mac, mac, 6);
-    // memcpy(ConfigMsg.lip, local_ip, 4);
-    // memcpy(ConfigMsg.sub, subnet, 4);
-    // memcpy(ConfigMsg.gw, gateway, 4);
-    // set_w5500_mac();
-    // set_w5500_ip(); // 里面只写+独立数组读回
-    // HAL_Delay(500);
-    // W5500_PHY_Check(); // 写后 PHY
-
-    gpio_for_w5500_config();
-    reset_w5500();
-    HAL_Delay(300);
-    W5500_ReadVersion();
-    W5500_PHY_Check();
-
-    memcpy(ConfigMsg.mac, mac, 6);
-    memcpy(ConfigMsg.lip, local_ip, 4);
-    memcpy(ConfigMsg.sub, subnet, 4);
-    memcpy(ConfigMsg.gw, gateway, 4);
-
-    set_w5500_mac();
-    set_w5500_ip();
-    HAL_Delay(500);
-    W5500_PHY_Check();
-    HAL_Delay(500);
+    w5500_init();
 #endif
 
 /* 定时器4初始化 */
@@ -140,18 +111,7 @@ int main(void)
 #if DEBUG_UART_ENABLE
     printf("hello world 小路\r\n"); //  打印 hello world
 #endif
-    // W5500_SPI_Init();
-    // gpio_for_w5500_config();
-    // WIZ_CS_HIGH;
-    // uint8_t tx = 0x55, rx = SPI_Send_Byte(tx);
-    // printf("loop tx=%02X rx=%02X\r\n", tx, rx);
-    // printf("PB12=%d PB13=%d PB14=%d PB15=%d\r\n",
-    //        HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_12),
-    //        HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_13),
-    //        HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_14),
-    //        HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_15));
-    // w5500_ver = W5500_ReadVersion();
-    // printf("w5500_ver=%d\r\n", w5500_ver);
+
     HAL_Delay(200); //  延时200ms    // delay_ms(3000);
 
     freertos_test(); // 初始化FreeRTOS

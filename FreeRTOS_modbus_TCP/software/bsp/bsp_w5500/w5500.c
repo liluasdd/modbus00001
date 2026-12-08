@@ -370,31 +370,43 @@ void socket_buf_init( u8 * tx_size, u8 * rx_size  )
   s16 i;
   s16 ssum=0,rsum=0;
  
-  for (i = 0 ; i < MAX_SOCK_NUM; i++)       // Set the size, masking and base address of Tx & Rx memory by each channel
+   for (i = 0; i < MAX_SOCK_NUM; i++)
   {
-          IINCHIP_WRITE( (Sn_TXMEM_SIZE(i)), tx_size[i]);
-          IINCHIP_WRITE( (Sn_RXMEM_SIZE(i)), rx_size[i]);
-          
-#ifdef __DEF_IINCHIP_DBG__
-         printf("tx_size[%d]: %d, Sn_TXMEM_SIZE = %d\r\n",i, tx_size[i], IINCHIP_READ(Sn_TXMEM_SIZE(i)));
-         printf("rx_size[%d]: %d, Sn_RXMEM_SIZE = %d\r\n",i, rx_size[i], IINCHIP_READ(Sn_RXMEM_SIZE(i)));
-#endif
-    SSIZE[i] = (s16)(0);
-    RSIZE[i] = (s16)(0);
-	
-    if (ssum <= 16384)
-    {
-			SSIZE[i] = (s16)tx_size[i]*(1024);
-    }
+      IINCHIP_WRITE(Sn_TXMEM_SIZE(i), tx_size[i]);
+      IINCHIP_WRITE(Sn_RXMEM_SIZE(i), rx_size[i]);
+      if (ssum + (s16)tx_size[i]*1024 <= 16384) {
+          SSIZE[i] = (s16)tx_size[i]*1024;
+          ssum += SSIZE[i];
+      } else SSIZE[i] = 0;
 
-		if (rsum <= 16384)
-		{
-			RSIZE[i]=(s16)rx_size[i]*(1024);
-    }
-			ssum += SSIZE[i];
-			rsum += RSIZE[i];
-
+      if (rsum + (s16)rx_size[i]*1024 <= 16384) {
+          RSIZE[i] = (s16)rx_size[i]*1024;
+          rsum += RSIZE[i];
+      } else RSIZE[i] = 0;
   }
+
+//   for (i = 0 ; i < MAX_SOCK_NUM; i++)       // Set the size, masking and base address of Tx & Rx memory by each channel
+//   {
+//           IINCHIP_WRITE( (Sn_TXMEM_SIZE(i)), tx_size[i]);
+//           IINCHIP_WRITE( (Sn_RXMEM_SIZE(i)), rx_size[i]);
+          
+// #ifdef __DEF_IINCHIP_DBG__
+//          printf("tx_size[%d]: %d, Sn_TXMEM_SIZE = %d\r\n",i, tx_size[i], IINCHIP_READ(Sn_TXMEM_SIZE(i)));
+//          printf("rx_size[%d]: %d, Sn_RXMEM_SIZE = %d\r\n",i, rx_size[i], IINCHIP_READ(Sn_RXMEM_SIZE(i)));
+// #endif
+//     SSIZE[i] = (s16)(0);
+//     RSIZE[i] = (s16)(0);
+//     if (ssum <= 16384)
+//     {
+// 			SSIZE[i] = (s16)tx_size[i]*(1024);
+//     }
+// 		if (rsum <= 16384)
+// 		{
+// 			RSIZE[i]=(s16)rx_size[i]*(1024);
+//     }
+// 			ssum += SSIZE[i];
+// 			rsum += RSIZE[i];
+//   }
 }
 
 

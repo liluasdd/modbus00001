@@ -139,7 +139,7 @@ static xMBFunctionHandler xFuncHandlers[MB_FUNC_HANDLERS_MAX] = {
  * @param  eParity 校验位
  * @retval eMBErrorCode 初始化状态
  */
-eMBErrorCode 
+eMBErrorCode
 eMBInit(eMBMode eMode, UCHAR ucSlaveAddress, UCHAR ucPort, ULONG ulBaudRate, eMBParity eParity)
 {
     eMBErrorCode eStatus = MB_ENOERR; // 初始化状态
@@ -360,11 +360,14 @@ eMBPoll(void)
     {
         return MB_EILLSTATE;
     }
-
+    // // ============================================================
+    // xMBTCPPortGetRequest(&ucMBFrame, &usLength);
+    // // ============================================================
     /* Check if there is a event available. If not return control to caller.
      * Otherwise we will handle the event. */
     if (xMBPortEventGet(&eEvent) == TRUE)
     {
+        // printf("event=%d\r\n", eEvent);
         switch (eEvent)
         {
         case EV_READY:
@@ -372,6 +375,7 @@ eMBPoll(void)
 
         case EV_FRAME_RECEIVED: // Modbus数据帧接收事件
             eStatus = peMBFrameReceiveCur(&ucRcvAddress, &ucMBFrame, &usLength);
+            // printf("接收事件 frame addr=0x%02X len=%u myAddr=0x%02X\r\n", ucRcvAddress, usLength, ucMBAddress);
             if (eStatus == MB_ENOERR)
             {
                 /* Check if the frame is for us. If not ignore the frame. */
@@ -380,6 +384,10 @@ eMBPoll(void)
                 {
                     (void)xMBPortEventPost(EV_EXECUTE);
                 }
+                // else
+                // {
+                //     printf("Addr mismatch drop\r\n");
+                // }
             }
             break;
 

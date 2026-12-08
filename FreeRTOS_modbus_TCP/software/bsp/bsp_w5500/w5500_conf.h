@@ -136,5 +136,7 @@ void W5500_Configuration(void);
 uint8_t W5500_ReadVersion(void);
 
 uint8_t SPI_SendByte(uint8_t byte);
+void w5500_init(void);
+
 
 #endif
