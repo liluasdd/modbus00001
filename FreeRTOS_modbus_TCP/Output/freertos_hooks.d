@@ -10,3 +10,4 @@
 ..\..\output\freertos_hooks.o: ..\..\software\midwares\FreeROTS_2024\inc\mpu_wrappers.h
 ..\..\output\freertos_hooks.o: ..\..\software\midwares\FreeROTS_2024\inc\task.h
 ..\..\output\freertos_hooks.o: ..\..\software\midwares\FreeROTS_2024\inc\list.h
+..\..\output\freertos_hooks.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h

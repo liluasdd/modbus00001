@@ -44,6 +44,8 @@
 #include "FreeRTOS.h"
 #include "task.h"
 
+extern void xPortSysTickHandler(void);
+
 /** @addtogroup STM32F1xx_HAL_Examples
  * @{
  */
@@ -261,7 +263,7 @@ extern ULONG usTimerT35_50us;
  */
 void TIM4_IRQHandler(void)
 {
-#if  freertos_modbus_rtu
+#if freertos_modbus_rtu
 #if freertos_modbus == 0
   if (TIM4->SR & TIM_SR_UIF) // �ú꣬���� (1<<0)
   {

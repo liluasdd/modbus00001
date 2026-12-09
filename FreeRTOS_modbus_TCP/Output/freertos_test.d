@@ -102,6 +102,7 @@
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_w5500\types.h
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\freertos_test.o: ..\..\software\app\app_main\freertos_test.h
+..\..\output\freertos_test.o: ..\..\software\midwares\FreeModbus\modbus\include\porttcp.h
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_tft_lcd\touch.h
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_tft_lcd\CTP.h
 ..\..\output\freertos_test.o: ..\..\software\app\APP_FLASH.h

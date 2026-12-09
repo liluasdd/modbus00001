@@ -22,7 +22,7 @@ static volatile uint16_t log_tail = 0; // 读指针
  */
 int fputc(int ch, FILE *f)
 {
-#if 0
+#if 1
     uint16_t next_head;
     uint16_t current_tail;
     // 极短的临界区：禁止调度和中断，防止读 tail 时被中断改了
@@ -50,7 +50,8 @@ int fputc(int ch, FILE *f)
         }
     }
     USART1->DR = (uint8_t)ch; /* 将要发送的字符 ch 写入到DR寄存器 */
-#endif
+    return ch;
+ #endif
     // while ((USART2->SR & 0X40) == 0) /* 等待上一个字符发送完成 */
     // {fputc_num++;if (fputc_num > 65530){return ch;}}
     // USART2->DR = (uint8_t)ch; /* 将要发送的字符 ch 写入到DR寄存器 */

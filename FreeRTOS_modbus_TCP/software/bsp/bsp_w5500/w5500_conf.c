@@ -321,7 +321,8 @@ u16 wiz_read_buf(u32 addrbsb, u8 *buf, u16 len)
 
 void W5500_PHY_Check(void)
 {
-  u8 ver, phy;
+//  u8 ver, phy;
+	u8 ver;
 
   /* 1. 先读版本号，验证 SPI 读通路 */
   ver = IINCHIP_READ(VERSIONR); /* VERSIONR 宏，正常 0x04 */
@@ -333,7 +334,8 @@ void W5500_PHY_Check(void)
   }
 
   /* 2. 读 PHYCFGR */
-  phy = IINCHIP_READ(PHYCFGR);
+	 IINCHIP_READ(PHYCFGR);
+//  phy = IINCHIP_READ(PHYCFGR);
   // printf("[PHY] PHYCFGR = 0x%02X\r\n", phy);
 
   // if (phy & 0x01)
@@ -387,7 +389,6 @@ uint8_t W5500_ReadVersion(void)
 // //  //	ee_WriteBytes(ConfigMsg.mac,dAddr,(u8)EEPROM_MSG_LEN);			//写入配置信息到EEPROM
 // //  delay_ms(10);
 // }
-
 // /**
 //  *@brief		从EEPROM读配置信息
 //  *@param		无
@@ -398,7 +399,6 @@ uint8_t W5500_ReadVersion(void)
 //   ee_ReadBytes(EEPROM_MSG.mac, 0, EEPROM_MSG_LEN);
 //   delay_us(10);
 // }
-
 // /**
 //  *@brief		STM32定时器2初始化
 //  *@param		无

@@ -1,14 +1,17 @@
 #include "porttcp.h" // 把你自己写的头文件包含进来
-#include "porttcp.h"
 #include "w5500_conf.h"
 #include "w5500.h"
+#include <string.h>
+#include "socket.h"
 // #include "wizchip_conf.h" // W5500 配置头文件
 // #include "socket.h"       // W5500 Socket 头文件
 
-// 接收缓冲区
+// 交给协议栈的单帧缓冲区
 static UCHAR aucTCPBuf[MB_TCP_BUF_SIZE];
-// 记录当前接收到的数据长度
-static USHORT usTCPBufLen = 0;
+// W5500 RX 数据暂存区（一次可能读到多帧，需要在这里切开）
+static UCHAR aucRxStage[MB_TCP_BUF_SIZE];
+// 暂存区里当前剩余的字节数
+static USHORT usStageLen = 0;
 
 /**
  * @brief 初始化 Modbus TCP 端口
@@ -23,6 +26,9 @@ BOOL xMBTCPPortInit(USHORT usTCPPort)
     // 2. 开启监听（进入 LISTEN 状态）
     listen(MB_TCP_SOCKET);
 
+    /* 开启心跳包 */
+    IINCHIP_WRITE(Sn_KPALVTR(0), 2);
+
     return TRUE;
 }
 
@@ -33,41 +39,48 @@ BOOL xMBTCPPortInit(USHORT usTCPPort)
  */
 BOOL xMBTCPPortGetRequest(UCHAR **ppucMBTCPFrame, USHORT *usTCPLength)
 {
-    uint8_t status;
-    uint16_t rx_len;
-    // 1. 获取当前 Socket 状态
-    status = getSn_SR(MB_TCP_SOCKET);
+    uint16_t rx_len, frame_len, room;
 
-    // 2. 如果处于连接状态（ESTABLISHED）
-    if (status == SOCK_ESTABLISHED)
+    for (;;)
     {
-        // 3. 获取接收缓冲区中有多少字节数据
-        // rx_len = getSn_SR(MB_TCP_SOCKET);
-        rx_len = getSn_RX_RSR(MB_TCP_SOCKET); // 对！接收缓冲区剩余字节数
-        // printf("SR=0x%02X RSR=%u\r\n", status, rx_len);
-        if (rx_len > 0)
+        // 1. 暂存区里已经有完整帧，按 MBAP 的 Length 字段只取一帧
+        if (usStageLen >= 7)
         {
-            // 4. 防止溢出
-            if (rx_len > MB_TCP_BUF_SIZE)
-                rx_len = MB_TCP_BUF_SIZE;
-            // 5. 从 W5500 读取数据到本地缓冲区
-            recv(MB_TCP_SOCKET, aucTCPBuf, rx_len);
-            // 6. 更新长度，并将缓冲区地址传给 FreeModbus
-            usTCPBufLen = rx_len;
-            *ppucMBTCPFrame = aucTCPBuf;
-            *usTCPLength = usTCPBufLen;
-            return TRUE; // 告诉协议栈：有新数据了
+            frame_len = (((USHORT)aucRxStage[4] << 8) | aucRxStage[5]) + 6;
+            if (frame_len < 7 || frame_len > MB_TCP_BUF_SIZE)
+            {
+                usStageLen = 0; // 非法帧，整块丢弃，避免永久错位
+                return FALSE;
+            }
+            if (usStageLen >= frame_len)
+            {
+                memcpy(aucTCPBuf, aucRxStage, frame_len);
+                usStageLen -= frame_len;
+                memmove(aucRxStage, aucRxStage + frame_len, usStageLen);
+                *ppucMBTCPFrame = aucTCPBuf;
+                *usTCPLength = frame_len;
+                return TRUE; // 只交给协议栈一帧
+            }
         }
+
+        // 2. 数据不够一帧，继续从 W5500 读，不再做 512 截断
+        if (getSn_SR(MB_TCP_SOCKET) != SOCK_ESTABLISHED)
+            return FALSE;
+        rx_len = getSn_RX_RSR(MB_TCP_SOCKET);
+        if (rx_len == 0)
+            return FALSE;
+
+        room = MB_TCP_BUF_SIZE - usStageLen;
+        if (room == 0)
+        {
+            usStageLen = 0; // 防止死循环
+            room = MB_TCP_BUF_SIZE;
+        }
+        if (rx_len > room)
+            rx_len = room;
+        recv(MB_TCP_SOCKET, aucRxStage + usStageLen, rx_len);
+        usStageLen += rx_len;
     }
-    // 7. 如果 Socket 断开或关闭，尝试重新初始化
-    else if (status == SOCK_CLOSED || status == SOCK_CLOSE_WAIT)
-    {
-        close(MB_TCP_SOCKET);
-        socket(MB_TCP_SOCKET, Sn_MR_TCP, 502, 0x00);
-        // socket(MB_TCP_SOCKET, Sn_MR_TCP, usTCPPortSaved, 0x00); /* 改这里 */
-        listen(MB_TCP_SOCKET);
-    }
-    return FALSE; // 没有新数据
 }
 
 /**
@@ -97,51 +110,113 @@ void vMBTCPPortDisable(void)
 
 BOOL xMBTCPPortPollRequest(void)
 {
-    // u8 sr = getSn_SR(MB_TCP_SOCKET);
-    // static u8 last_sr = 0;
-    // if (sr != last_sr)
-    // {
-    //     // printf("Socket 0 State Change: 0x%02X -> 0x%02X\r\n", last_sr, sr);
-    //     last_sr = sr;
-    // }
-    // if (sr == SOCK_CLOSE_WAIT || sr == SOCK_CLOSED)
-    // {
-    //     close(MB_TCP_SOCKET);
-    //     socket(MB_TCP_SOCKET, Sn_MR_TCP, 502, 0x00);
-    //     listen(MB_TCP_SOCKET);
-    //     // printf("Socket 0 Re-listen...\r\n");
-    // }
-
-    // if (getSn_SR(MB_TCP_SOCKET) == SOCK_ESTABLISHED &&
-    //     getSn_RX_RSR(MB_TCP_SOCKET) > 0)
-    // {
-    //     xMBPortEventPost(EV_FRAME_RECEIVED);
-    //     return TRUE;
-    // }
-    // return FALSE;
 
     u8 sr = getSn_SR(MB_TCP_SOCKET);
+    static u8 last_status = 0xFF;
+    // 【新增】静态变量，记录上次尝试重连的时间
+    static TickType_t last_reconnect_tick = 0;
+    // 【新增】定义重连的最小间隔（例如 2000ms，即 2 秒）
+    const TickType_t reconnect_interval = pdMS_TO_TICKS(2000);
 
-    // 正常状态：监听中、握手中、已连接
-    if (sr != SOCK_LISTEN && sr != SOCK_SYNRECV && sr != SOCK_ESTABLISHED)
+    static u8 last_link = 0xFF;
+    u8 link_up = (IINCHIP_READ(PHYCFGR) & 0x01) ? 1 : 0;
+    if (link_up != last_link)
     {
-        static u8 last_bad = 0xFF;
-        if (sr != last_bad)
+        printf("== [PHY] 链路%s (LINK=%d)\r\n",
+               link_up ? "接通" : "断开(网线拔出?)", link_up);
+        last_link = link_up;
+        if (!link_up)
         {
-            printf("Socket abnormal SR=0x%02X, re-open\r\n", sr);
-            last_bad = sr;
+            close(MB_TCP_SOCKET);
+            // 等待芯片真正关闭完成，否则下面 socket() 会被忽略
+            uint32_t t0 = xTaskGetTickCount();
+            while (getSn_SR(MB_TCP_SOCKET) != SOCK_CLOSED &&
+                   (xTaskGetTickCount() - t0) < pdMS_TO_TICKS(50))
+            {
+                vTaskDelay(pdMS_TO_TICKS(1));
+            }
+
+            socket(MB_TCP_SOCKET, Sn_MR_TCP, 502, 0x00);
+            IINCHIP_WRITE(Sn_KPALVTR(MB_TCP_SOCKET), 2); // 2. 配心跳
+            listen(MB_TCP_SOCKET);
+            last_status = 0xFF;
+            return FALSE;
         }
-        close(MB_TCP_SOCKET);
-        socket(MB_TCP_SOCKET, Sn_MR_TCP, 502, 0x00);
-        listen(MB_TCP_SOCKET);
-        printf("Socket re-open: SR=0x%02X\r\n", getSn_SR(MB_TCP_SOCKET));
+    }
+
+    // --- 1. 状态跳变检测与打印 ---
+    if (sr != last_status)
+    {
+        switch (sr)
+        {
+        case SOCK_LISTEN:
+            printf(">> [W5500] 状态: 监听中 (LISTEN), 等待客户端连接...\r\n");
+            break;
+        case SOCK_ESTABLISHED:
+            // 定义一个数组来存储 IP
+            uint8_t remote_ip[4];
+            uint8_t peer_ip[4];
+            // 调用函数获取 Socket MB_TCP_SOCKET 的远端 IP
+            getSn_DIPR(MB_TCP_SOCKET, remote_ip);
+            getSn_DIPR(MB_TCP_SOCKET, peer_ip);
+            printf(">> [W5500] 状态: 连接成功 (ESTABLISHED)! 远端IP: %d.%d.%d.%d\r\n",
+                   remote_ip[0], remote_ip[1], remote_ip[2], remote_ip[3]);
+            break;
+        case SOCK_CLOSE_WAIT:
+            printf("!! [W5500] 状态: 对方请求关闭 (CLOSE_WAIT), 准备断开...\r\n");
+            break;
+        case SOCK_CLOSED:
+            printf("!! [W5500] 状态: 连接已关闭 (CLOSED)\r\n");
+            break;
+        default:
+            printf("-- [W5500] 状态: 0x%02X\r\n", sr);
+            break;
+        }
+        last_status = sr; // 更新记录
+    }
+
+    // 1. 正常连接状态：检查是否有数据
+    if (sr == SOCK_ESTABLISHED)
+    {
+        if (getSn_RX_RSR(MB_TCP_SOCKET) > 0)
+        {
+            xMBPortEventPost(EV_FRAME_RECEIVED);
+            return TRUE;
+        }
+        return FALSE; // 连接正常但无数据
+    }
+
+    // 2. 正常过渡状态：监听中、握手中，直接返回，不做处理
+    if (sr == SOCK_LISTEN || sr == SOCK_SYNRECV)
+    {
         return FALSE;
     }
 
-    if (sr == SOCK_ESTABLISHED && getSn_RX_RSR(MB_TCP_SOCKET) > 0)
+    // 3. 【核心】异常状态处理（半开连接、拔网线、CLOSE_WAIT 等）
+    // 只要不是上述正常状态，都视为异常，准备重连
+    TickType_t now = xTaskGetTickCount();
+
+    // 防抖机制：距离上次重连必须超过 2 秒，防止网络故障时 CPU 100% 空转
+    if ((now - last_reconnect_tick) > reconnect_interval)
     {
-        xMBPortEventPost(EV_FRAME_RECEIVED);
-        return TRUE;
+        // 打印日志（可选，方便调试）
+        // printf("Socket Error (SR=0x%02X), Reconnecting...\r\n", sr);
+
+        // 彻底关闭旧 Socket，释放 W5500 内部资源
+        close(MB_TCP_SOCKET);
+
+        // 重新创建并监听
+        socket(MB_TCP_SOCKET, Sn_MR_TCP, 502, 0x00); // 1. 开 Socket
+        IINCHIP_WRITE(Sn_KPALVTR(MB_TCP_SOCKET), 2); // 2. 配心跳
+        listen(MB_TCP_SOCKET);                       // 3. 进 LISTEN
+
+        // 【关键】重新开启 Keep-Alive（因为 close 会清空寄存器配置）
+        // setSn_KPALVTR(MB_TCP_SOCKET, 1);
+        IINCHIP_WRITE(Sn_KPALVTR(MB_TCP_SOCKET), 2);
+
+        // 更新上次重连时间
+        last_reconnect_tick = now;
     }
+
     return FALSE;
 }

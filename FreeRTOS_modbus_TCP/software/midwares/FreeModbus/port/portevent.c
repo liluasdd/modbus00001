@@ -33,43 +33,14 @@
 static QueueHandle_t xEventQueue;
 #endif
 #if freertos_modbus_tcp
-static eMBEventType eQueuedEvent;
-static BOOL xEventInQueue;
+static QueueHandle_t xEventQueue = NULL;
+// static eMBEventType eQueuedEvent;
+// static BOOL xEventInQueue;
 #endif
 #if freertos_canopen
 
 #endif
 /* ----------------------- Start implementation -----------------------------*/
-
-// static QueueHandle_t xEventQueue = NULL;
-// BOOL xMBPortEventInit(void)
-// {
-//     xEventQueue = xQueueCreate(10, sizeof(eMBEventType));
-//     return (xEventQueue != NULL) ? TRUE : FALSE;
-// }
-// BOOL xMBPortEventPost(eMBEventType eEvent)
-// {
-//     BaseType_t xHigherPriorityTaskWoken = pdFALSE;
-//     if (xPortIsInsideInterrupt())
-//     {
-//         xQueueSendFromISR(xEventQueue, &eEvent, &xHigherPriorityTaskWoken);
-//         portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
-//     }
-//     else
-//     {
-//         xQueueSend(xEventQueue, &eEvent, 0);
-//     }
-//     return TRUE;
-// }
-// BOOL xMBPortEventGet(eMBEventType *eEvent)
-// {
-//     /* 核心：使用 portMAX_DELAY 阻塞等待！ */
-//     if (xQueueReceive(xEventQueue, eEvent, portMAX_DELAY) == pdPASS)
-//     {
-//         return TRUE;
-//     }
-//     return FALSE;
-// }
 
 // 事件队列初始化
 BOOL xMBPortEventInit(void)
@@ -84,8 +55,14 @@ BOOL xMBPortEventInit(void)
     return FALSE;
 #endif
 #if freertos_modbus_tcp
-    xEventInQueue = FALSE; /* 初始化事件队列为空 */
-    return TRUE;
+    if (xEventQueue == NULL)
+    {
+        xEventQueue = xQueueCreate(4, sizeof(eMBEventType));
+    }
+    return (xEventQueue != NULL) ? TRUE : FALSE;
+
+    // xEventInQueue = FALSE; /* 初始化事件队列为空 */
+    // return TRUE;
 #endif
 }
 
@@ -113,22 +90,37 @@ BOOL xMBPortEventPost(eMBEventType eEvent)
     return TRUE;
 #endif
 #if freertos_modbus_tcp
-    xEventInQueue = TRUE;
-    eQueuedEvent = eEvent;
-    // 事件队列发送事件
-    if (eEvent == EV_EXECUTE) // 执行事件
+    BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+    BaseType_t xResult;
+    // 判断是否在中断中（W5500的SPI中断或定时器可能会触发）
+    if (xPortIsInsideInterrupt())
     {
-        // 通知任务执行事件
-        // xTaskNotify(xMBTaskHandle, (uint32_t)eEvent, eSetValueWithOverwrite);
+        xResult = xQueueSendFromISR(xEventQueue, &eEvent, &xHigherPriorityTaskWoken);
+        portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
     }
-    else if (eEvent == EV_FRAME_RECEIVED) // 帧接收事件
+    else
     {
-        // BaseType_t xHigherPriorityTaskWoken;
-        // BaseType_t sendStatus;
-        // sendStatus = xTaskNotifyFromISR(xMBTaskHandle, (uint32_t)eEvent, &xHigherPriorityTaskWoken);
-        // portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+        // 任务上下文中，超时设为0，绝不阻塞
+        xResult = xQueueSend(xEventQueue, &eEvent, 0);
     }
-    return TRUE;
+    return (xResult == pdPASS) ? TRUE : FALSE;
+
+    // xEventInQueue = TRUE;
+    // eQueuedEvent = eEvent;
+    // // 事件队列发送事件
+    // if (eEvent == EV_EXECUTE) // 执行事件
+    // {
+    //     // 通知任务执行事件
+    //     // xTaskNotify(xMBTaskHandle, (uint32_t)eEvent, eSetValueWithOverwrite);
+    // }
+    // else if (eEvent == EV_FRAME_RECEIVED) // 帧接收事件
+    // {
+    //     // BaseType_t xHigherPriorityTaskWoken;
+    //     // BaseType_t sendStatus;
+    //     // sendStatus = xTaskNotifyFromISR(xMBTaskHandle, (uint32_t)eEvent, &xHigherPriorityTaskWoken);
+    //     // portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+    // }
+    // return TRUE;
 #endif
 }
 // 事件队列获取事件
@@ -148,14 +140,15 @@ BOOL xMBPortEventGet(eMBEventType *eEvent)
     return FALSE;
 #endif
 #if freertos_modbus_tcp
-    BOOL xEventHappened = FALSE;
-    if (xEventInQueue)
-    {
-        *eEvent = eQueuedEvent;
-        xEventInQueue = FALSE;
-        xEventHappened = TRUE;
-    }
-    return xEventHappened;
+    return (xQueueReceive(xEventQueue, eEvent, 0) == pdPASS) ? TRUE : FALSE;
+    // BOOL xEventHappened = FALSE;
+    // if (xEventInQueue)
+    // {
+    //     *eEvent = eQueuedEvent;
+    //     xEventInQueue = FALSE;
+    //     xEventHappened = TRUE;
+    // }
+    // return xEventHappened;
 #endif
 #if freertos_canopen
 

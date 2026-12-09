@@ -249,6 +249,8 @@
 * iinchip access function
 *********************************************************/
 
+void getSn_DIPR(uint8_t sn, uint8_t *dipr);
+
 void iinchip_init(void); // reset iinchip
 void socket_buf_init(u8 * tx_size, u8 * rx_size); // setting tx/rx buf size
 u8 getISR(u8 s);

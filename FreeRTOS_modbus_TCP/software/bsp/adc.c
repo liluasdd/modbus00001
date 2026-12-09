@@ -289,26 +289,8 @@ void adc_config(void)
   adc_channel_config(&adc_handle, PT100_ADC, ADC_REGULAR_RANK_2, ADC_SAMPLETIME_41CYCLES_5);
   adc_channel_config(&adc_handle, ADC_CHANNEL_BATT, ADC_REGULAR_RANK_3, ADC_SAMPLETIME_239CYCLES_5);
 
-  // /*ÅäÖÃADC1·½°¸¶þ*/
-  // adc_handle.Instance = ADC1;                      // Ñ¡ÔñADC1ÍâÉè
-  // adc_handle.Init.DataAlign = ADC_DATAALIGN_RIGHT; // Êý¾Ý¶ÔÆë·½Ê½£ºÓÒ¶ÔÆë£¨12Î»ADCÊý¾ÝµÍ12Î»ÓÐÐ§£¬¸ß4Î»²¹0£©
-  // /*¶àÍ¨µÀ*/
-  // adc_handle.Init.ScanConvMode = ADC_SCAN_ENABLE; // É¨Ãè×ª»»Ä£Ê½£ºÆôÓÃ£¨É¨Ãè¶à¸öÍ¨µÀ£©
-  // /*µ¥Í¨µÀ*/
-  // // adc_handle.Init.ScanConvMode = ADC_SCAN_DISABLE;       // É¨Ãè×ª»»Ä£Ê½£º½ûÓÃ£¨µ¥Í¨µÀ×ª»»£©
-  // adc_handle.Init.ContinuousConvMode = ENABLE; // Á¬Ðø×ª»»Ä£Ê½£ºÆôÓÃ£¨Ò»´Î´¥·¢ºóÁ¬Ðø×Ô¶¯²É¼¯£©
-  // /*¶àÍ¨µÀ*/
-  // // adc_handle.Init.NbrOfConversion = 4; // ¹æÔòÍ¨µÀ×ÜÊý£º4£¨ºóÃæÅäÖÃÁË4¸öÍ¨µÀCH0-CH3£©
-  // adc_handle.Init.NbrOfConversion = 2; // ¹æÔòÍ¨µÀ×ÜÊý£º2£¨ºóÃæÅäÖÃÁË2¸öÍ¨µÀCH0-CH3£©
-  // ///*µ¥Í¨µÀ*/
-  // // adc_handle.Init.NbrOfConversion = 1;                   // ¹æÔòÍ¨µÀ×ÜÊý£º1
-  // adc_handle.Init.DiscontinuousConvMode = DISABLE;       // ¼ä¶ÏÄ£Ê½£º½ûÓÃ£¨²»ÔÊÐí¼ä¶Ï²É¼¯£©
-  // adc_handle.Init.NbrOfDiscConversion = 0;               // ¼ä¶ÏÄ£Ê½Í¨µÀÊý£º0£¨½ûÓÃÊ±ÎÞÒâÒå£©
-  // adc_handle.Init.ExternalTrigConv = ADC_SOFTWARE_START; // Íâ²¿´¥·¢Ô´£ºÈí¼þ´¥·¢£¨µ÷ÓÃHAL_ADC_StartÆô¶¯×ª»»
-  // HAL_ADC_Init(&adc_handle);                             // ³õÊ¼»¯ADC1
-  // HAL_ADCEx_Calibration_Start(&adc_handle);              // Æô¶¯ADC×ÔÐ£×¼£¨Ïû³ýADCÄÚ²¿Æ«ÖÃÎó²î£¬Ìá¸ß×ª»»¾«¶È£©
-  // adc_channel_config(&adc_handle, PT10_ADC, ADC_REGULAR_RANK_1, ADC_SAMPLETIME_239CYCLES_5);
-  // adc_channel_config(&adc_handle, PT100_ADC, ADC_REGULAR_RANK_2, ADC_SAMPLETIME_239CYCLES_5);
+//  // ³õÊ¼»¯Ê±¿ª¸²¸ÇÄ£Ê½£¨Ò»´Î¾ÍºÃ£©
+//  ADC1->CFGR |= ADC_CFGR_OVRMOD; // À´²»¼°È¡¾Í¸²¸Ç£¬ADCÓÀ²»Í£Ö¹
 }
 /*ÅäÖÃADCÍ¨µÀ£¬ HAL_ADC_Init ×Ô¶¯µ÷ÓÃ²»ÐèÒªÊÖ¶¯µ÷ÓÃ*/
 void HAL_ADC_MspInit(ADC_HandleTypeDef *hadc)
@@ -376,24 +358,6 @@ void dma_config(void)
 // void adc_dma_init(uint32_t *mar)
 void adc_dma_init(uint16_t *mar)
 {
-  // adc_config(); // 1. ÅäÖÃADC»ù±¾²ÎÊý£¨Ê±ÖÓ¡¢GPIO¡¢Ä£Ê½µÈ£©
-  // // 2. ÅäÖÃ4¸öADCÍ¨µÀ£¨PA0-PA3£© ·½°¸¶þÊ±ÆôÓÃ
-  // // /*¶àÍ¨µÀ*/
-  // // adc_channel_config(&adc_handle, ADC_CHANNEL_0, ADC_REGULAR_RANK_1, ADC_SAMPLETIME_239CYCLES_5);
-  // // adc_channel_config(&adc_handle, ADC_CHANNEL_1, ADC_REGULAR_RANK_2, ADC_SAMPLETIME_239CYCLES_5);
-  // // adc_channel_config(&adc_handle, ADC_CHANNEL_2, ADC_REGULAR_RANK_3, ADC_SAMPLETIME_239CYCLES_5);
-  // // adc_channel_config(&adc_handle, ADC_CHANNEL_3, ADC_REGULAR_RANK_4, ADC_SAMPLETIME_239CYCLES_5);
-  // ///*µ¥Í¨µÀ*/
-  // // adc_channel_config(&adc_handle, ADC_CHANNEL_1, ADC_REGULAR_RANK_1, ADC_SAMPLETIME_239CYCLES_5);
-  // dma_config(); // 3. ÅäÖÃDMA£¨Êý¾Ý´«ÊäÍ¨µÀ¡¢Ñ­»·Ä£Ê½µÈ£©
-  // // 4. Æô¶¯ADC DMA´«Êä£¨mar: ÄÚ´æµØÖ·£¬4: 4¸öÍ¨µÀ£©
-  // // ´Ëº¯Êýµ÷ÓÃºóADC¿ªÊ¼Á¬Ðø×ª»»£¬Êý¾Ý×Ô¶¯´æÈëÖ¸¶¨ÄÚ´æ
-  // /*¶àÍ¨µÀ*/
-  // HAL_ADC_Start_DMA(&adc_handle, (uint32_t *)mar, 40); // Æô¶¯ADC DMA´«Êä£¬4¸öÍ¨µÀ£¨¹²ËÄ¸öÊý¾Ý£©£¬Êý¾Ý×Ô¶¯´æÈëÖ¸¶¨ÄÚ´æ
-  // ///*µ¥Í¨µÀ*/
-  // // HAL_ADC_Start_DMA(&adc_handle, mar, 1);
-  // //  HAL_ADC_Stop_DMA(&adc_handle);// Í£Ö¹ADC DMA´«Êä£¬ÊÍ·ÅDMA×ÊÔ´
-
   adc_config();                                                 // ÅäÖÃADC»ù±¾²ÎÊý£¨Ê±ÖÓ¡¢GPIO¡¢Ä£Ê½µÈ£©
   dma_config();                                                 // ÅäÖÃDMA£¨Êý¾Ý´«ÊäÍ¨µÀ¡¢Ñ­»·Ä£Ê½µÈ£©
   HAL_ADC_Start_DMA(&adc_handle, (uint32_t *)mar, ADC_BUF_LEN); // Æô¶¯ADC DMA´«Êä£¬4¸öÍ¨µÀ£¨¹²ËÄ¸öÊý¾Ý£©£¬Êý¾Ý×Ô¶¯´æÈëÖ¸¶¨ÄÚ´æ
@@ -401,9 +365,6 @@ void adc_dma_init(uint16_t *mar)
 
 void start_adc(void) // Æô¶¯ADC DMA´«Êä
 {
-  // adc_DMA_num = 0;
-  // HAL_ADC_Start_DMA(&adc_handle, (uint32_t *)(void *)adc_result, ADC_BUF_LEN); // Æô¶¯ADC DMA´«Êä£¬4¸öÍ¨µÀ£¨¹²ËÄ¸öÊý¾Ý£©£¬Êý¾Ý×Ô¶¯´æÈëÖ¸¶¨ÄÚ´æ
-
   HAL_ADC_Start_DMA(&adc_handle, (uint32_t *)adc_result, ADC_BUF_LEN);
   // HAL_TIM_Base_Start(&htim2);
   HAL_TIM_Base_Start(&htim3);
@@ -412,11 +373,6 @@ void start_adc(void) // Æô¶¯ADC DMA´«Êä
 void stop_adc(void) // Í£Ö¹ADC DMA´«Êä
 {
   HAL_ADC_Stop_DMA(&adc_handle); // Í£Ö¹ADC DMA´«Êä£¬ÊÍ·ÅDMA×ÊÔ´
-
-  // // ³¹µ×¹Øµô TIM2 µÄÊ±ÖÓ£¨ËüÁ¬×ª¶¼²»»á×ª£©
-  // __HAL_RCC_TIM2_CLK_DISABLE();
-  // // ³¹µ×¹Øµô TIM2 µÄ NVIC ÖÐ¶ÏÍ¨µÀ£¨ËüÏë½ø¶¼½ø²»À´£©
-  // HAL_NVIC_DisableIRQ(TIM2_IRQn);
 }
 
 void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef *hadc) // ADC+DMA×ª»»°ëÍê³É»Øµ÷º¯Êý
@@ -428,6 +384,8 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc) // ADC+DMA×ª»»Íê³É»Øµ÷º¯Ê
 {
   if (hadc->Instance == ADC1)
     g_adc_done_flag = 2;
+  // if (ADC1->ISR & ADC_ISR_OVR)  // ¿ÉÑ¡£ºÈÎÎñÀïÅ¼¶û¼ì²éÒ»´Î£¬Ë³ÊÖÇåÁã£¬·ÀÖ¹±êÖ¾Î»²ÐÁô
+  //   ADC1->ISR = ADC_ISR_OVR; // Ð´1ÇåÁã£¬½ö´Ë¶øÒÑ£¬²»ÓÃ¼ÆÊý
 }
 
 u16 ADC_CHi_NUM1;

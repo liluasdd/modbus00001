@@ -5,10 +5,12 @@
 #include "freertos_test.h"
 #include "log_queue.h"
 // #include "queue.h"
-#include <string.h> // â† æä¾› strlen
+#include "porttcp.h"
+#include <string.h> // ¡û Ìá¹© strlen
 #include "touch.h"
 #include "APP_FLASH.h"
 
+extern BOOL xMBTCPPortPollRequest(void);
 extern UART_HandleTypeDef huart1;
 
 TaskHandle_t task1_handle;
@@ -18,44 +20,41 @@ TaskHandle_t task3_handle;
 QueueHandle_t queue;
 
 char str_stack_high[10] = {0};
-// ä»»åŠ¡å¿ƒè·³æ—¶é—´æˆ³æ•°ç»„
+// ÈÎÎñĞÄÌøÊ±¼ä´ÁÊı×é
 uint32_t task_heartbeat[TASK_COUNT] = {0, 0, 0};
 extern u8 s_tim_500ms;
-// åœ¨æ–‡ä»¶é¡¶éƒ¨å®šä¹‰ä¸€ä¸ªå…¨å±€å˜é‡ï¼Œæ–¹ä¾¿åœ¨ Watch çª—å£ç›‘è§†
+u8 read_val = 0;
+extern u8 led_num;
+extern u8 w5500_ver;
+extern SPI_HandleTypeDef g_w5500_spi;
+extern u16 Count_num;
+char task_info_buffer[30];
+
+// ÔÚÎÄ¼ş¶¥²¿¶¨ÒåÒ»¸öÈ«¾Ö±äÁ¿£¬·½±ãÔÚ Watch ´°¿Ú¼àÊÓ
 uint32_t debug_state = 0;
 uint32_t stack_hightask = 0;
 uint32_t stack_high_min = 0xFFFFFFFF;
 
-// å¿ƒè·³ç›‘æ§ä¸å–‚ç‹—å‡½æ•°ï¼ˆå»ºè®®æ”¾åœ¨ä¸»å¾ªç¯æˆ–100mså®šæ—¶å™¨ä¸­è°ƒç”¨ï¼‰
+// ĞÄÌø¼à¿ØÓëÎ¹¹·º¯Êı£¨½¨Òé·ÅÔÚÖ÷Ñ­»·»ò100ms¶¨Ê±Æ÷ÖĞµ÷ÓÃ£©
 void Watchdog_Monitor(void)
 {
     uint32_t current_tick = HAL_GetTick();
     uint8_t all_alive = 1;
 
-    // if ((current_tick - task_heartbeat[0]) > 1000) // æ£€æŸ¥ä»»åŠ¡1çš„å¿ƒè·³æ˜¯å¦è¶…æ—¶
+    // if ((current_tick - task_heartbeat[0]) > 1000) // ¼ì²éÈÎÎñ1µÄĞÄÌøÊÇ·ñ³¬Ê±
     // {
-    //     all_alive = 0; // å‘ç°ä»»åŠ¡1å¿ƒè·³è¶…æ—¶
+    //     all_alive = 0; // ·¢ÏÖÈÎÎñ1ĞÄÌø³¬Ê±
     // }
-    if ((current_tick - task_heartbeat[1]) > 1000) // æ£€æŸ¥ä»»åŠ¡2çš„å¿ƒè·³æ˜¯å¦è¶…æ—¶
+    if ((current_tick - task_heartbeat[1]) > 1000) // ¼ì²éÈÎÎñ2µÄĞÄÌøÊÇ·ñ³¬Ê±
     {
-        all_alive = 0; // å‘ç°ä»»åŠ¡2å¿ƒè·³è¶…æ—¶
+        all_alive = 0; // ·¢ÏÖÈÎÎñ2ĞÄÌø³¬Ê±
     }
-    // if ((current_tick - task_heartbeat[2]) > 1000) // æ£€æŸ¥ä»»åŠ¡3çš„å¿ƒè·³æ˜¯å¦è¶…æ—¶
+    // if ((current_tick - task_heartbeat[2]) > 1000) // ¼ì²éÈÎÎñ3µÄĞÄÌøÊÇ·ñ³¬Ê±
     // {
-    //     all_alive = 0; // å‘ç°ä»»åŠ¡3å¿ƒè·³è¶…æ—¶
+    //     all_alive = 0; // ·¢ÏÖÈÎÎñ3ĞÄÌø³¬Ê±
     // }
 
-    // /* æ—§ä»»åŠ¡æ£€æµ‹ä»»åŠ¡å¿ƒè·³æ˜¯å¦è¶…æ—¶ï¼ˆä¾‹å¦‚å…è®¸æœ€å¤§1sæœªå“åº”ï¼‰ */
-    // for (int i = 0; i < TASK_COUNT; i++)
-    // {
-    //     if ((current_tick - task_heartbeat[i]) > 1000)
-    //     {
-    //         all_alive = 0;
-    //         break;
-    //     }
-    // }
-
-    // åªæœ‰æ‰€æœ‰ä»»åŠ¡éƒ½æ´»ç€ï¼Œæ‰çœŸæ­£å–‚ç‹—
+    // Ö»ÓĞËùÓĞÈÎÎñ¶¼»î×Å£¬²ÅÕæÕıÎ¹¹·
     if (all_alive)
     {
         feed_watchdog();
@@ -64,52 +63,49 @@ void Watchdog_Monitor(void)
 
 void task1(void *pvParams)
 {
-    eMBEnable(); /* åŠ è¿™ä¸€è¡Œï¼Œåè®®æ ˆä½¿èƒ½ï¼Œåªè°ƒä¸€æ¬¡ */
+    eMBEnable(); /* ¼ÓÕâÒ»ĞĞ£¬Ğ­ÒéÕ»Ê¹ÄÜ£¬Ö»µ÷Ò»´Î */
     while (1)
     {
-        task_heartbeat[0] = HAL_GetTick(); // æ›´æ–°å¿ƒè·³
+        task_heartbeat[0] = HAL_GetTick(); // ¸üĞÂĞÄÌø
 #if freertos_modbus_rtu
-        /* å‘é€è¶…æ—¶æ•…éšœå¤„ç† */
+        /* ·¢ËÍ³¬Ê±¹ÊÕÏ´¦Àí */
         eMBsend_Error();
-        /* è½®è¯¢Modbusä»ç«™ */
+        /* ÂÖÑ¯Modbus´ÓÕ¾ */
         eMBPoll();
 #endif
 #if freertos_modbus_tcp
+#if LWIP_TCP_KEEPALIVE
+     
+#endif
 #if MB_TCP_ENABLED > 0
         xMBTCPPortPollRequest();
 #endif
-        eMBPoll(); // æ ¸å¿ƒï¼šè½®è¯¢å¤„ç† Modbus TCP è¯·æ±‚å’Œå“åº”
+        eMBPoll(); // ºËĞÄ£ºÂÖÑ¯´¦Àí Modbus TCP ÇëÇóºÍÏìÓ¦
 #endif
 #if freertos_canopen
 
 #endif
 
-        // stack_high_min = uxTaskGetStackHighWaterMark(NULL);// è·å–ä»»åŠ¡æ ˆé«˜æ°´ä½çº¿ï¼Œå•ä½ä¸ºå­—èŠ‚
+        // stack_high_min = uxTaskGetStackHighWaterMark(NULL);// »ñÈ¡ÈÎÎñÕ»¸ßË®Î»Ïß£¬µ¥Î»Îª×Ö½Ú
 
-        vTaskDelay(pdMS_TO_TICKS(10)); // 10msï¼Œè½®è¯¢ä¸€æ¬¡Modbusä»ç«™ï¼Œå¤„ç†æ•°æ®äº¤æ¢
-        // // /*å‘¨æœŸå»¶æ—¶ï¼šä¿è¯ä» xLastWakeTime å¼€å§‹ï¼Œæ¯éš” 1000ms å”¤é†’ä¸€æ¬¡*/
+        vTaskDelay(pdMS_TO_TICKS(10)); // 10ms£¬ÂÖÑ¯Ò»´ÎModbus´ÓÕ¾£¬´¦ÀíÊı¾İ½»»»
+        // // /*ÖÜÆÚÑÓÊ±£º±£Ö¤´Ó xLastWakeTime ¿ªÊ¼£¬Ã¿¸ô 1000ms »½ĞÑÒ»´Î*/
         // vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(1000));
     }
 }
 
-u8 read_val = 0;
-extern u8 led_num;
-extern u8 w5500_ver;
-extern SPI_HandleTypeDef g_w5500_spi;
-extern u16 Count_num;
-char task_info_buffer[30];
-// ä»¥500msé¢‘ç‡é—ªçƒLED2
+// ÒÔ500msÆµÂÊÉÁË¸LED2
 void task2(void *pvParams)
 {
     // BaseType_t ret = 0;
     // uint8_t num = 0;
-    LCD_Clear(BLACK); // æ¸…å±
+    LCD_Clear(BLACK); // ÇåÆÁ
     ADC_DMA_scan();
-    LogQueue_Init(); // åˆå§‹åŒ–æ—¥å¿—é˜Ÿåˆ—
+    LogQueue_Init(); // ³õÊ¼»¯ÈÕÖ¾¶ÓÁĞ
     // R_Flash_WB_tmp = 0xBB;
     while (1)
     {
-        task_heartbeat[1] = HAL_GetTick(); // æ›´æ–°å¿ƒè·³
+        task_heartbeat[1] = HAL_GetTick(); // ¸üĞÂĞÄÌø
 
         if (g_b_task_jtim == 1)
         {
@@ -118,7 +114,7 @@ void task2(void *pvParams)
             {
                 TaskKey();
                 Watchdog_Monitor();
-                feed_watchdog(); // å–‚ç‹—
+                feed_watchdog(); // Î¹¹·
             }
 
             // a = KEY_R_ADD_SUB(&R_key_anxiaOpen, R_SetPower.ints, KEY_ADD, KEY_SUB, MaxPower, MinPower, bujin, 0, R_Key.LongCT);
@@ -128,11 +124,11 @@ void task2(void *pvParams)
             // }
             if (g_b_2s_jtim == 1)
             {
-                // xMBPortEventPost(EV_READY); // å¡å…¥ä¸€ä¸ªå‡äº‹ä»¶
+                // xMBPortEventPost(EV_READY); // ÈûÈëÒ»¸ö¼ÙÊÂ¼ş
                 g_b_2s_jtim = 0;
                 // if (R_Task == 1)
                 {
-                    if (R_DisDuty == 0xFF) // æ›´æ–°æ˜¾ç¤ºä»»åŠ¡
+                    if (R_DisDuty == 0xFF) // ¸üĞÂÏÔÊ¾ÈÎÎñ
                     {
                         R_DisDuty = 0;
                     }
@@ -145,13 +141,11 @@ void task2(void *pvParams)
                         Count_num = 0;
                     BKP_Unlock_Save_CRC();
                     read_val++;
-                    // if (read_val > 10)
-                    // {
-                    //     read_val = 0;
-                    //     Log_Send(LOG_INFO, "BAT:%d", g_bat_v); // å‘é€ç»™ä»»åŠ¡ä¸‰ï¼Œæ‰“å°ç”µæ± ç”µå‹
-                    // }
-
-                    // Log_Printf("g_bat_v:%d\r\n", g_bat_v);// æ‰“å°ç”µæ± ç”µå‹
+                    if (read_val > 10)
+                    {
+                        read_val = 0;
+                        Log_Send(LOG_INFO, "BAT:%d", g_bat_v); // ·¢ËÍ¸øÈÎÎñÈı£¬´òÓ¡µç³ØµçÑ¹
+                    }
                 }
                 // if (R_Task == 2)
                 {
@@ -175,7 +169,7 @@ void task2(void *pvParams)
                 led_num = 1;
             }
 
-            if (R_Task < 0xF0) // ä»»åŠ¡å¾ªç¯
+            if (R_Task < 0xF0) // ÈÎÎñÑ­»·
                 R_Task++;
             key_value1 = 0;
         }
@@ -190,7 +184,7 @@ void task3(void *pvParams)
 {
 #if DEBUG_UART_ENABLE
     TaskStatus_t info;
-    TickType_t lastWakeTime = xTaskGetTickCount(); /* è®°å½•èµ·ç‚¹ */
+    TickType_t lastWakeTime = xTaskGetTickCount(); /* ¼ÇÂ¼Æğµã */
 
 #endif
     LogMsg_t msg;
@@ -198,45 +192,45 @@ void task3(void *pvParams)
 
     while (1)
     {
-        task_heartbeat[2] = HAL_GetTick(); // æ›´æ–°å¿ƒè·³
+        task_heartbeat[2] = HAL_GetTick(); // ¸üĞÂĞÄÌø
 
 #if Flash_ENABLE == 0
         if (xQueueReceive(eepromQueue, &temp_params, pdMS_TO_TICKS(5)) == pdTRUE)
         {
             if (AT24C64_WriteBuffer(0x0000, (uint8_t *)&temp_params, sizeof(SaveParams_t)))
             {
-                // å†™å…¥æˆåŠŸï¼ˆå¯é€‰ï¼šåŠ ä¸ªæ‰“å°ï¼Œä½†ä¸å»ºè®®å¤ªé¢‘ç¹ï¼‰
+                // Ğ´Èë³É¹¦£¨¿ÉÑ¡£º¼Ó¸ö´òÓ¡£¬µ«²»½¨ÒéÌ«Æµ·±£©
             }
             else
             {
-                // å†™å…¥å¤±è´¥ï¼ˆå¤„ç†é”™è¯¯ï¼‰
-                // æ³¨æ„ï¼šå¤±è´¥æ—¶æ•°æ®å·²ç»å‡ºé˜Ÿäº†ï¼Œå¦‚æœè¦é‡è¯•ï¼Œéœ€è¦é‡æ–°å…¥é˜Ÿ
+                // Ğ´ÈëÊ§°Ü£¨´¦Àí´íÎó£©
+                // ×¢Òâ£ºÊ§°ÜÊ±Êı¾İÒÑ¾­³ö¶ÓÁË£¬Èç¹ûÒªÖØÊÔ£¬ĞèÒªÖØĞÂÈë¶Ó
             }
-            continue; // å¤„ç†å®Œ EEPROMï¼Œç›´æ¥è¿›å…¥ä¸‹ä¸€è½®å¾ªç¯ï¼Œé¿å…å½±å“åç»­æ‰“å°
+            continue; // ´¦ÀíÍê EEPROM£¬Ö±½Ó½øÈëÏÂÒ»ÂÖÑ­»·£¬±ÜÃâÓ°ÏìºóĞø´òÓ¡
         }
 #endif
 
 #if DEBUG_UART_ENABLE
-        vTaskDelay(pdMS_TO_TICKS(500)); /* 500msï¼ŒæŸ¥ä¸€ä¸‹Modbusä»»åŠ¡çš„çŠ¶æ€å’Œæ ˆæ°´ä½ */
+        vTaskDelay(pdMS_TO_TICKS(500)); /* 500ms£¬²éÒ»ÏÂModbusÈÎÎñµÄ×´Ì¬ºÍÕ»Ë®Î» */
 
-        /* æŸ¥ Modbus ä»»åŠ¡çš„çŠ¶æ€å’Œæ ˆæ°´ä½ */
+        /* ²é Modbus ÈÎÎñµÄ×´Ì¬ºÍÕ»Ë®Î» */
         vTaskGetInfo(task1_handle, &info, pdTRUE, eInvalid);
 
         Log_Printf("[DBG] Modbus: state=%s prio=%lu words\r\n",
                    task_state_str(info.eCurrentState),
                    (unsigned long)info.uxCurrentPriority);
 
-        /* æŸ¥ç³»ç»Ÿå‰©ä½™å †ï¼Œä»ªè¡¨è·‘ä¹…äº†æœ€æ€•å †æ³„æ¼ */
+        /* ²éÏµÍ³Ê£Óà¶Ñ£¬ÒÇ±íÅÜ¾ÃÁË×îÅÂ¶ÑĞ¹Â© */
         Log_Printf("[DBG] free_heap=%u bytes\r\n",
                    (unsigned)xPortGetFreeHeapSize());
 #endif
 
 #if DEBUG_UART_LOG_ENABLE
-        // ä»æ—¥å¿—é˜Ÿåˆ—ä¸­è·å–æ—¥å¿—æ¶ˆæ¯ï¼Œæ­»ç­‰500ms // ä¼šå¯¼è‡´é€šè®¯å¼‚å¸¸ï¼Œä¸åˆé€‚
+        // ´ÓÈÕÖ¾¶ÓÁĞÖĞ»ñÈ¡ÈÕÖ¾ÏûÏ¢£¬ËÀµÈ500ms // »áµ¼ÖÂÍ¨Ñ¶Òì³££¬²»ºÏÊÊ
         // if (xQueueReceive(logQueue, &msg, pdMS_TO_TICKS(TASK_WAIT_TIMEOUT_MS)) == pdTRUE)
-        if (xQueueReceive(logQueue, &msg, portMAX_DELAY) == pdPASS) // ä»é˜Ÿåˆ—ä¸­è·å–æ—¥å¿—æ¶ˆæ¯
+        if (xQueueReceive(logQueue, &msg, portMAX_DELAY) == pdPASS) // ´Ó¶ÓÁĞÖĞ»ñÈ¡ÈÕÖ¾ÏûÏ¢
         {
-#if DEBUG_UART_TaskGetTick_ENABLE // æ‰“å°æ—¶é—´æˆ³
+#if DEBUG_UART_TaskGetTick_ENABLE // ´òÓ¡Ê±¼ä´Á
             Log_Printf("[%lu][%s] %s\r\n",
                        msg.tick_count, level_str[msg.level], msg.msg);
 #else
@@ -253,54 +247,54 @@ void task3(void *pvParams)
 
 void vHeartbeatTask(void *pvParameters)
 {
-    /* ä»»åŠ¡å†…éƒ¨å˜é‡ */
+    /* ÈÎÎñÄÚ²¿±äÁ¿ */
     TickType_t xLastWakeTime;
 
-    /* åˆå§‹åŒ–æœ€åä¸€æ¬¡å”¤é†’æ—¶é—´ï¼Œç¡®ä¿å‘¨æœŸå‡†ç¡® */
+    /* ³õÊ¼»¯×îºóÒ»´Î»½ĞÑÊ±¼ä£¬È·±£ÖÜÆÚ×¼È· */
     xLastWakeTime = xTaskGetTickCount();
 
     for (;;)
     {
 
-        Watchdog_Monitor(); // ç›‘æ§çœ‹é—¨ç‹—çŠ¶æ€
+        Watchdog_Monitor(); // ¼à¿Ø¿´ÃÅ¹·×´Ì¬
 
-        /* 3. é˜»å¡å»¶æ—¶ 500msï¼Œè®©å‡º CPU ç»™å…¶ä»–ä»»åŠ¡
-              ä½¿ç”¨ vTaskDelayUntil å¯ä»¥ä¿è¯ä¸¥æ ¼çš„ 500ms å‘¨æœŸï¼Œ
-              ä¸ä¼šå› ä¸ºä»»åŠ¡æ‰§è¡Œæ—¶é—´çš„æ³¢åŠ¨è€Œç´¯ç§¯è¯¯å·® */
+        /* 3. ×èÈûÑÓÊ± 500ms£¬ÈÃ³ö CPU ¸øÆäËûÈÎÎñ
+              Ê¹ÓÃ vTaskDelayUntil ¿ÉÒÔ±£Ö¤ÑÏ¸ñµÄ 500ms ÖÜÆÚ£¬
+              ²»»áÒòÎªÈÎÎñÖ´ĞĞÊ±¼äµÄ²¨¶¯¶øÀÛ»ıÎó²î */
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(500));
     }
 }
 
 void freertos_test(void)
 {
-    // queue = xQueueCreate(1, sizeof(ADC_Msg_t)); /* é•¿åº¦å¿…é¡»æ˜¯ 1 */
-    // xQueueOverwrite(queue, &msg);               /* è¦†ç›–æ—§å€¼ï¼Œæ°¸ä¸å¤±è´¥ */
-    // queue = xQueueCreate(3, sizeof(uint8_t));   // åˆ›å»ºæ¶ˆæ¯é˜Ÿåˆ—queue
+    // queue = xQueueCreate(1, sizeof(ADC_Msg_t)); /* ³¤¶È±ØĞëÊÇ 1 */
+    // xQueueOverwrite(queue, &msg);               /* ¸²¸Ç¾ÉÖµ£¬ÓÀ²»Ê§°Ü */
+    // queue = xQueueCreate(3, sizeof(uint8_t));   // ´´½¨ÏûÏ¢¶ÓÁĞqueue
     // if (queue != NULL)
-    //     debug_printf("æ¶ˆæ¯é˜Ÿåˆ—queueåˆ›å»ºæˆåŠŸï¼\r\n");
+    //     debug_printf("ÏûÏ¢¶ÓÁĞqueue´´½¨³É¹¦£¡\r\n");
     // else
-    //     debug_printf("æ¶ˆæ¯é˜Ÿåˆ—queueåˆ›å»ºå¤±è´¥ï¼\r\n");
+    //     debug_printf("ÏûÏ¢¶ÓÁĞqueue´´½¨Ê§°Ü£¡\r\n");
 
-    xTaskCreate(task1,          // ä»»åŠ¡å‡½æ•°æŒ‡é’ˆ
-                "task1",        // ä»»åŠ¡åç§°
-                128 * 6,        // ä»»åŠ¡å †æ ˆå¤§å°
-                NULL,           // ä¼ å…¥ä»»åŠ¡å‡½æ•°çš„å‚æ•°
-                4,              // ä»»åŠ¡ä¼˜å…ˆçº§
-                &task1_handle); // ä»»åŠ¡å¥æŸ„
+    xTaskCreate(task1,          // ÈÎÎñº¯ÊıÖ¸Õë
+                "task1",        // ÈÎÎñÃû³Æ
+                128 * 6,        // ÈÎÎñ¶ÑÕ»´óĞ¡
+                NULL,           // ´«ÈëÈÎÎñº¯ÊıµÄ²ÎÊı
+                4,              // ÈÎÎñÓÅÏÈ¼¶
+                &task1_handle); // ÈÎÎñ¾ä±ú
 
-    xTaskCreate(task2,          // ä»»åŠ¡å‡½æ•°æŒ‡é’ˆ
-                "task2",        // ä»»åŠ¡åç§°
-                128 * 4,        // ä»»åŠ¡å †æ ˆå¤§å°
-                NULL,           // ä¼ å…¥ä»»åŠ¡å‡½æ•°çš„å‚æ•°
-                3,              // ä»»åŠ¡ä¼˜å…ˆçº§
-                &task2_handle); // ä»»åŠ¡å¥æŸ„
+    xTaskCreate(task2,          // ÈÎÎñº¯ÊıÖ¸Õë
+                "task2",        // ÈÎÎñÃû³Æ
+                128 * 4,        // ÈÎÎñ¶ÑÕ»´óĞ¡
+                NULL,           // ´«ÈëÈÎÎñº¯ÊıµÄ²ÎÊı
+                3,              // ÈÎÎñÓÅÏÈ¼¶
+                &task2_handle); // ÈÎÎñ¾ä±ú
 
-    xTaskCreate(task3,          // ä»»åŠ¡å‡½æ•°æŒ‡é’ˆ
-                "task3",        // ä»»åŠ¡åç§°
-                128 * 4,        // ä»»åŠ¡å †æ ˆå¤§å°
-                NULL,           // ä¼ å…¥ä»»åŠ¡å‡½æ•°çš„å‚æ•°
-                2,              // ä»»åŠ¡ä¼˜å…ˆçº§
-                &task3_handle); // ä»»åŠ¡å¥æŸ„
+    xTaskCreate(task3,          // ÈÎÎñº¯ÊıÖ¸Õë
+                "task3",        // ÈÎÎñÃû³Æ
+                128 * 4,        // ÈÎÎñ¶ÑÕ»´óĞ¡
+                NULL,           // ´«ÈëÈÎÎñº¯ÊıµÄ²ÎÊı
+                2,              // ÈÎÎñÓÅÏÈ¼¶
+                &task3_handle); // ÈÎÎñ¾ä±ú
 
     xTaskCreate(vHeartbeatTask,
                 "HeartbeatTask",

@@ -76,3 +76,5 @@
 ..\..\output\porttcp.o: ..\..\software\bsp\bsp_w5500\types.h
 ..\..\output\porttcp.o: ..\..\Users\usertype.h
 ..\..\output\porttcp.o: ..\..\software\bsp\bsp_w5500\w5500.h
+..\..\output\porttcp.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
+..\..\output\porttcp.o: ..\..\software\bsp\bsp_w5500\socket.h

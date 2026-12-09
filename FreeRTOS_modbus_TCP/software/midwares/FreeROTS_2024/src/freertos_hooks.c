@@ -1,5 +1,6 @@
 #include "FreeRTOS.h"
 #include "task.h"
+#include <string.h>   // strncpy 
 
 #if configUSE_MALLOC_FAILED_HOOK
 void vApplicationMallocFailedHook(void)

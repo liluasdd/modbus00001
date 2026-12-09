@@ -35,6 +35,9 @@
         "queue.h": "c",
         "log_queue.h": "c",
         "oled.h": "c",
-        "mbfunc.h": "c"
+        "mbfunc.h": "c",
+        "w5500_conf.h": "c",
+        "porttcp.h": "c",
+        "w5500.h": "c"
     }
 }
