@@ -23,6 +23,7 @@
 #include "w5500.h"
 #include "bsp_spi.h"
 #include "dhcp.h"
+#include "gpio.h"
 
 #ifndef MB_TCP_SOCKET
 #define MB_TCP_SOCKET 0 // 使用 Socket 0
@@ -177,45 +178,37 @@ void set_w5500_mac(void)
 void gpio_for_w5500_config(void)
 {
   GPIO_InitTypeDef gpio_initstruct = {0};
-
   /* 1. 开时钟 */
   WIZ_SPI_CLK_ENABLE();         /* SPI2 时钟 */
   __HAL_RCC_GPIOB_CLK_ENABLE(); /* PB 口时钟 */
   // __HAL_RCC_AFIO_CLK_ENABLE(); /* AFIO 时钟 */
-
   /* 2. 释放 JTAG（保险，PB13/14/15 本身不是 JTAG，但 PB3/4/PA15 是） */
   __HAL_AFIO_REMAP_SWJ_NOJTAG();
-
   /* 3. SPI2 引脚：PB13=SCK, PB14=MISO, PB15=MOSI */
   gpio_initstruct.Pin = WIZ_SPI_SCLK_PIN | WIZ_SPI_MOSI_PIN; // GPIO_PIN_13 | GPIO_PIN_15; /* SCK, MOSI 复用推挽 */
   gpio_initstruct.Mode = GPIO_MODE_AF_PP;
   gpio_initstruct.Pull = GPIO_NOPULL;
   gpio_initstruct.Speed = GPIO_SPEED_FREQ_HIGH;
   HAL_GPIO_Init(GPIOB, &gpio_initstruct);
-
   gpio_initstruct.Pin = WIZ_SPI_MISO_PIN; // GPIO_PIN_14;      /* MISO 复用输入 */
   gpio_initstruct.Mode = GPIO_MODE_INPUT; /* 或 GPIO_MODE_AF_INPUT */
   gpio_initstruct.Pull = GPIO_PULLUP;     /* 上拉，避免浮空 */
   HAL_GPIO_Init(GPIOB, &gpio_initstruct);
-
   /* 4. CS：PB12 推挽输出，空闲高 */
   gpio_initstruct.Pin = WIZ_CS_PIN; // GPIO_PIN_12;
   gpio_initstruct.Mode = GPIO_MODE_OUTPUT_PP;
   gpio_initstruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(GPIOB, &gpio_initstruct);
   HAL_GPIO_WritePin(GPIOB, WIZ_CS_PIN, GPIO_PIN_SET); /* CS 高 */
-
   /* 5. RST：PB10 推挽输出，空闲高 */
   gpio_initstruct.Pin = WIZ_RST_PIN; // GPIO_PIN_10;
   HAL_GPIO_Init(GPIOB, &gpio_initstruct);
   HAL_GPIO_WritePin(GPIOB, WIZ_RST_PIN, GPIO_PIN_SET); /* RST 高 */
-
   /* PB11：W5500 INT 输入，上拉，下降沿触发 */
-  gpio_initstruct.Pin = WIZ_INT_PIN; // GPIO_PIN_11;
+  gpio_initstruct.Pin = WIZ_INT_PIN;           // GPIO_PIN_11;
   gpio_initstruct.Mode = GPIO_MODE_IT_FALLING; /* 中断模式，下降沿触发 */
   gpio_initstruct.Pull = GPIO_PULLUP;          /* 上拉，W5500 开漏输出需要 */
   HAL_GPIO_Init(GPIOB, &gpio_initstruct);
-
   WIZ_CS_HIGH;
   WIZ_RST_HIGH;
 
@@ -239,6 +232,59 @@ void gpio_for_w5500_config(void)
     while (1)
       ;
   __HAL_SPI_ENABLE(&g_w5500_spi);
+}
+
+void HAL_SPI_MspInit(SPI_HandleTypeDef *hspi)
+{
+  GPIO_InitTypeDef gpio_initstruct = {0};
+  if (hspi->Instance == SPI1 && WIZ_SPI == SPI2)
+  {
+    // 打开时钟
+    __HAL_RCC_GPIOA_CLK_ENABLE(); // 使能GPIOA时钟
+    __HAL_RCC_SPI1_CLK_ENABLE();
+
+    // 调用GPIO初始化函数
+    gpio_initstruct.Pin = GPIO_PIN_4;
+    gpio_initstruct.Mode = GPIO_MODE_OUTPUT_PP;
+    gpio_initstruct.Pull = GPIO_PULLUP;
+    gpio_initstruct.Speed = GPIO_SPEED_FREQ_HIGH;
+    HAL_GPIO_Init(GPIOA, &gpio_initstruct);
+
+    gpio_initstruct.Pin = GPIO_PIN_5 | GPIO_PIN_7;
+    gpio_initstruct.Mode = GPIO_MODE_AF_PP;
+    HAL_GPIO_Init(GPIOA, &gpio_initstruct);
+
+    gpio_initstruct.Pin = GPIO_PIN_6;
+    gpio_initstruct.Mode = GPIO_MODE_INPUT;
+    HAL_GPIO_Init(GPIOA, &gpio_initstruct);
+  }
+
+  if (hspi->Instance == SPI2 && WIZ_SPI == SPI1)
+  {
+    // 打开时钟
+    __HAL_RCC_GPIOB_CLK_ENABLE(); // 使能GPIOB时钟
+    __HAL_RCC_SPI2_CLK_ENABLE();
+
+    /*  PB12 -> CS 片选，软件控制，推挽输出 */
+    gpio_initstruct.Pin = GPIO_PIN_12;
+    gpio_initstruct.Mode = GPIO_MODE_OUTPUT_PP;
+    gpio_initstruct.Pull = GPIO_PULLUP;
+    gpio_initstruct.Speed = GPIO_SPEED_FREQ_HIGH;
+    HAL_GPIO_Init(GPIOB, &gpio_initstruct);
+
+    /*  PB13(SCK) + PB15(MOSI) -> 复用推挽输出 */
+    gpio_initstruct.Pin = GPIO_PIN_13 | GPIO_PIN_15;
+    gpio_initstruct.Mode = GPIO_MODE_AF_PP;
+    gpio_initstruct.Pull = GPIO_NOPULL;
+    gpio_initstruct.Speed = GPIO_SPEED_FREQ_HIGH;
+    HAL_GPIO_Init(GPIOB, &gpio_initstruct);
+
+    /*  PB14(MISO) -> 复用输入（F1 上 MISO 配成输入即可） */
+    gpio_initstruct.Pin = GPIO_PIN_14;
+    gpio_initstruct.Mode = GPIO_MODE_AF_INPUT; // 或 GPIO_MODE_INPUT
+    gpio_initstruct.Pull = GPIO_NOPULL;
+    HAL_GPIO_Init(GPIOB, &gpio_initstruct);
+  }
 }
 
 /**
@@ -321,8 +367,8 @@ u16 wiz_read_buf(u32 addrbsb, u8 *buf, u16 len)
 
 void W5500_PHY_Check(void)
 {
-//  u8 ver, phy;
-	u8 ver;
+  //  u8 ver, phy;
+  u8 ver;
 
   /* 1. 先读版本号，验证 SPI 读通路 */
   ver = IINCHIP_READ(VERSIONR); /* VERSIONR 宏，正常 0x04 */
@@ -334,8 +380,8 @@ void W5500_PHY_Check(void)
   }
 
   /* 2. 读 PHYCFGR */
-	 IINCHIP_READ(PHYCFGR);
-//  phy = IINCHIP_READ(PHYCFGR);
+  IINCHIP_READ(PHYCFGR);
+  //  phy = IINCHIP_READ(PHYCFGR);
   // printf("[PHY] PHYCFGR = 0x%02X\r\n", phy);
 
   // if (phy & 0x01)
@@ -351,7 +397,9 @@ void W5500_PHY_Check(void)
 uint8_t W5500_ReadVersion(void)
 {
   uint8_t ver = IINCHIP_READ(VERSIONR);
+#if UART_ENABLE
   printf("[SPI] VERSIONR=0x%02X\r\n", ver);
+#endif
   return ver;
   //   uint8_t ver;
   //   /* 1. 硬件复位 W5500 */

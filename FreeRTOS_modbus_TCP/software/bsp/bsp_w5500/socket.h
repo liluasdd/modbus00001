@@ -4,7 +4,6 @@
 
 // #include "stm32f10x.h"
 #include "usertype.h"
-#include "Types.h"
 
 /*Socket 端口选择，可按自己的习惯定义*/
 #define SOCK_TCPS             0

@@ -52,7 +52,13 @@ eMBException    prveMBError2Exception( eMBErrorCode eErrorCode );
 /* ----------------------- Start implementation -----------------------------*/
 
 #if MB_FUNC_READ_COILS_ENABLED > 0
-
+/**
+ * @brief ∂¡»°¿Î…¢ ‰»Î
+ * 
+ * @param pucFrame Modbus frame data
+ * @param usLen Modbus frame length
+ * @return eMBException Modbus exception code
+ */
 eMBException
 eMBFuncReadDiscreteInputs( UCHAR * pucFrame, USHORT * usLen )
 {

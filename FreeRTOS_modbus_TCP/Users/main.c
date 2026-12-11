@@ -3,6 +3,7 @@
 // #include "stm32f1xx.h"
 #include "main.h"
 #include "touch.h"
+#include "w5500_conf.h"
 
 /* Private includes ----------------------------------------------------------*/
 
@@ -25,17 +26,17 @@ extern USHORT usSRegInBuf[S_REG_INPUT_NREGS];
 /* 保持寄存器缓冲区（读写） */
 extern USHORT usSRegHoldBuf[S_REG_HOLDING_NREGS];
 
-int16_t adc_value = 0;
+u8 adc_value = 0;
 u8 w5500_ver = 0;
 CRC_HandleTypeDef hcrc; //
 
-#include "w5500_conf.h"
 extern u8 mac[6];
 extern u8 local_ip[4];
 extern u8 subnet[4];
 extern u8 gateway[4];
 extern u8 dns_server[4];
 extern CONFIG_MSG ConfigMsg;
+u8 data_read = 0;
 
 int main(void)
 {
@@ -63,8 +64,10 @@ int main(void)
 
 #endif
 
+#if UART_ENABLE
     uart_init(194000); // 初始化串口1
-    Log_Init();        // 创建互斥锁
+#endif
+    Log_Init(); // 创建互斥锁
 #if ADC_DMA_OPEN
     adc_dma_init((uint16_t *)&adc_result); // 初始化ADC DMA模式
 #else
@@ -112,8 +115,27 @@ int main(void)
     printf("hello world 小路\r\n"); //  打印 hello world
 #endif
 
-    HAL_Delay(200); //  延时200ms    // delay_ms(3000);
-
+    adc_value = W25Q128_Init();
+#if UART_ENABLE
+    printf("W25Q128_Init: %d\r\n", adc_value);
+#endif
+    HAL_Delay(200);                             //  延时200ms 
+    W25Q128_ReadBuffer(0x000000, &data_read, 1); // 读取数据
+    printf("data_read: %d\r\n", data_read);
+    if (data_read != 192)
+    {
+        W25Q128_WriteBufferNoErase(0x000000, local_ip, 4);
+#if UART_ENABLE
+        printf("local_ip NG\r\n");
+#endif
+    }
+    else
+    {
+#if UART_ENABLE
+        printf("local_ip OK\r\n");
+#endif
+    }
+    HAL_Delay(200);
     freertos_test(); // 初始化FreeRTOS
 
     vTaskStartScheduler(); // 启动任务调度器

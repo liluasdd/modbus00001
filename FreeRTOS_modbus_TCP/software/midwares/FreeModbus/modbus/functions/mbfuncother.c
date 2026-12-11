@@ -76,6 +76,12 @@ eMBSetSlaveID( UCHAR ucSlaveID, BOOL xIsRunning,
     return eStatus;
 }
 
+/**
+ * @brief  ±¨¸æ´ÓÕ¾ID
+ * @param  pucFrame: Modbus frame buffer
+ * @param  usLen: Pointer to the length of the frame buffer
+ * @return MB_EX_NONE
+ */
 eMBException
 eMBFuncReportSlaveID( UCHAR * pucFrame, USHORT * usLen )
 {

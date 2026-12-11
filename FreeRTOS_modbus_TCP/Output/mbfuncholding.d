@@ -74,3 +74,4 @@
 ..\..\output\mbfuncholding.o: ..\..\software\midwares\FreeModbus\modbus\include\mbproto.h
 ..\..\output\mbfuncholding.o: ..\..\software\midwares\FreeModbus\modbus\include\mbframe.h
 ..\..\output\mbfuncholding.o: ..\..\software\midwares\FreeModbus\modbus\include\mbconfig.h
+..\..\output\mbfuncholding.o: ..\..\software\midwares\FreeModbus\modbus\include\modbus_diag.h

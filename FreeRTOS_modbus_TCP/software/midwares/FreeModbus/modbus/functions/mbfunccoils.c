@@ -143,6 +143,13 @@ eMBFuncReadCoils( UCHAR * pucFrame, USHORT * usLen )// 读取线圈
 }
 
 #if MB_FUNC_WRITE_COIL_ENABLED > 0
+/**
+ * @brief 写入线圈
+ * 
+ * @param pucFrame Modbus frame data
+ * @param usLen Modbus frame length
+ * @return eMBException Modbus exception code
+ */
 eMBException
 eMBFuncWriteCoil( UCHAR * pucFrame, USHORT * usLen )
 {
@@ -197,6 +204,13 @@ eMBFuncWriteCoil( UCHAR * pucFrame, USHORT * usLen )
 #endif
 
 #if MB_FUNC_WRITE_MULTIPLE_COILS_ENABLED > 0
+/**
+ * @brief 写入多个线圈
+ * 
+ * @param pucFrame Modbus frame data
+ * @param usLen Modbus frame length
+ * @return eMBException Modbus exception code
+ */
 eMBException
 eMBFuncWriteMultipleCoils( UCHAR * pucFrame, USHORT * usLen )
 {

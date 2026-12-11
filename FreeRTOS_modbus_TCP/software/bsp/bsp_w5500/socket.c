@@ -2,6 +2,7 @@
 #include "W5500_conf.h"
 #include "stdio.h"
 #include "w5500.h"
+#include "gpio.h"
 
 /**
 *@brief   This Socket function initialize the channel in perticular mode,
@@ -217,13 +218,17 @@ u16 send(u8 s, const u8 *buf, u16 len)
       status = IINCHIP_READ(Sn_SR(s));
       if ((status != SOCK_ESTABLISHED) && (status != SOCK_CLOSE_WAIT))
       {
+#if UART_ENABLE
         printf("SEND_OK Problem!!\r\n");
+#endif
         close(s);
         return 0;
       }
       if (++t > 5000)
       {
+#if UART_ENABLE
         printf("SEND_OK Timeout!!\r\n");
+#endif
         close(s);
         return 0;
       }
@@ -394,7 +399,9 @@ u16 recvfrom(u8 s, u8 *buf, u16 len, u8 *addr, u16 *port)
       data_len = (data_len << 8) + head[1] - 2;
       if (data_len > 1514)
       {
+#if UART_ENABLE
         printf("data_len over 1514\r\n");
+#endif
         while (1)
           ;
       }
@@ -496,8 +503,10 @@ u16 macraw_recv(u8 *buf, u16 len)
 
     if (data_len > 1514)
     {
+#if UART_ENABLE
       printf("data_len over 1514\r\n");
       printf("\r\nptr: %X, data_len: %X", ptr, data_len);
+#endif
 
       /** recommand : close and open **/
       close(sock_num);                                  // Close the 0-th socket

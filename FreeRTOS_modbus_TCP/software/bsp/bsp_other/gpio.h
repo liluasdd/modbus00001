@@ -8,13 +8,14 @@ extern "C"
 
 /* USER CODE END Private defines */
 #include "main.h"
-#define ADC_DMA_OPEN 1                  /* 1 å¼€å¯ADC DMAæ¨¡å¼ï¼?0å…³é—­ */
-#define DEBUG_UART_ENABLE 0             // 1 å¼€å?è°ƒè¯•ä¸²å£æ‰“å°ï¼?0å…³é—­
-#define DEBUG_UART_TaskGetTick_ENABLE 0 // æ—¶é—´æˆ?
-#define DEBUG_UART_LOG_ENABLE 1         // ä¸²å£æ—¥å¿—
-#define CONFIG_NEED_MESSAGESMG 0        // 1 å¼€å?æ¶ˆæ¯ç®¡ç†ï¼?0å…³é—­
-#define CONFIG_NEED_PWM 0               // 1 å¼€å¯PWMï¼?0å…³é—­
-#define Flash_ENABLE 1             // 1 å¼€å¯Flashï¼?0å…³é—­
+#define ADC_DMA_OPEN 1                  /* 1 ¿ªÆôADC DMAÄ£Ê½ */
+#define DEBUG_UART_ENABLE 0             // 1 ¿ªÆôµ÷ÊÔ´®¿Ú´òÓ¡¹Ø±Õ
+#define UART_ENABLE 1                 // 1 ¿ªÆô´®¿Ú¹Ø±Õ
+#define DEBUG_UART_TaskGetTick_ENABLE 0 // Ê±¼ä´Á¹Ø±Õ
+#define DEBUG_UART_LOG_ENABLE 1         // ´®¿ÚÈÕÖ¾¹Ø±Õ
+#define CONFIG_NEED_MESSAGESMG 0        // 1 ¿ªÆôÏûÏ¢¹ÜÀí¹Ø±Õ
+#define CONFIG_NEED_PWM 0               // 1 ¿ªÆôPWM¹Ø±Õ
+#define Flash_ENABLE 1             // 1 ¿ªÆôFlash¹Ø±Õ
 #define adc_dma_max 12
 #define freertos_modbus 1
 #define freertos_modbus_rtu 0
@@ -32,7 +33,7 @@ extern "C"
 #define ADC_BUF_LEN (2 * ADC_GROUP_PER_HALF * ADC_CH_NUM)
     // extern volatile uint16_t adc_result[2 * ADC_GROUP_PER_HALF * ADC_CH_NUM];
     extern volatile uint16_t adc_result[2 * ADC_GROUP_PER_HALF][ADC_CH_NUM];
-    // å‡½æ•°å£°æ˜Ž
+    // º¯ÊýÉùÃ÷
     extern void APPGPIO_INIT(void);
     extern void SWDIO_INIT(void);
 
@@ -41,35 +42,36 @@ extern "C"
 
 #define Led1_pin GPIO_PIN_8
 #define Led1_port GPIOB
-// LED1 æ“ä½œå®å®šä¹‰ï¼ˆç›´æŽ¥æ“ä½œå¯„å­˜å™?ï¼?
-#define Led1_on Led1_port->BRR = Led1_pin      // æ‹‰ä½Žå¼•è„šï¼ˆä½Žç”µå¹³ç‚¹äº®ï¼?
-#define Led1_off Led1_port->BSRR = Led1_pin    // æ‹‰é«˜å¼•è„š
-#define Led1_toggle Led1_port->ODR ^= Led1_pin // ç¿»è½¬å¼•è„šçŠ¶æ€?
-#define Led1_state (Led1_port->IDR & Led1_pin) // è¯»å–å¼•è„šçŠ¶æ€?
-// LED1 ä¸Šæ‹‰/ä¸‹æ‹‰é…ç½®å®ï¼ˆç›´æŽ¥æ“ä½œPUPDRå¯„å­˜å™?ï¼?
-/*led1_pin = GPIO_PIN_8, PUPDR[17:16]æŽ§åˆ¶å¼•è„š8
-ä½Žä½ä¸?2n,é«˜ä½ä¸?2n+1
-00 æ— ä¸Šæ‹‰ä¸‹æ‹?
-01 ä¸Šæ‹‰
-10 ä¸‹æ‹‰
-11 ä¿ç•™ï¼ˆæœªä½¿ç”¨ï¼?*/
+// LED1 ²Ù×÷ºê¶¨Òå£¨Ö±½Ó²Ù×÷¼Ä´æÆ÷£©
+#define Led1_on Led1_port->BRR = Led1_pin      // À­µÍÒý½Å£¨µÍµçÆ½µãÁÁ£©
+#define Led1_off Led1_port->BSRR = Led1_pin    // À­¸ßÒý½Å
+#define Led1_toggle Led1_port->ODR ^= Led1_pin // ·­×ªÒý½Å×´Ì¬
+#define Led1_state (Led1_port->IDR & Led1_pin) // ¶ÁÈ¡Òý½Å×´Ì¬
+// LED1 ÉÏÀ­/ÏÂÀ­ÅäÖÃºê£¨Ö±½Ó²Ù×÷PUPDR¼Ä´æÆ÷£©
+/*led1_pin = GPIO_PIN_8, PUPDR[17:16]¿ØÖÆÒý½Å8
+µÍÎ»??2n,¸ßÎ»??2n+1
+00 ÎÞÉÏÀ­ÏÂÀ­
+01 ÉÏÀ­
+10 ÏÂÀ­
+11 ±£Áô£¨Î´Ê¹ÓÃ£©
+*/
 #define LED1_PULL_UP                    \
     {                                   \
         led1_port->PUPDR &= ~(1 << 17); \
         led1_port->PUPDR |= (1 << 16);  \
-    } // ä¸Šæ‹‰
+    } // ÉÏÀ­
 #define LED1_PULL_DOWN                  \
     {                                   \
         led1_port->PUPDR |= (1 << 17);  \
         led1_port->PUPDR &= ~(1 << 16); \
-    } // ä¸‹æ‹‰
+    } // ÏÂÀ­
 #define LED1_PULL_NONE                  \
     {                                   \
         led1_port->PUPDR &= ~(1 << 17); \
         led1_port->PUPDR &= ~(1 << 16); \
-    } // æ— ä¸Šæ‹‰ä¸‹æ‹?
+    } // ÎÞÉÏÀ­ÏÂ??
 
-// LED1 HALåº“æ¨¡å¼é…ç½?å®? - è¾“å…¥æ¨¡å¼
+// LED1 HAL¿âÄ£Ê½Åä???? - ÊäÈëÄ£Ê½
 #define LED1_T_Int                                  \
     {                                               \
         GPIO_InitTypeDef GPIO_InitStruct = {0};     \
@@ -78,7 +80,7 @@ extern "C"
         GPIO_InitStruct.Pull = GPIO_NOPULL;         \
         HAL_GPIO_Init(Led1_port, &GPIO_InitStruct); \
     }
-// LED1 HALåº“æ¨¡å¼é…ç½?å®? - æ¨¡æ‹Ÿæ¨¡å¼
+// LED1 HAL¿âÄ£Ê½Åä???? - Ä£ÄâÄ£Ê½
 #define LED1_T_Ang                                  \
     {                                               \
         GPIO_InitTypeDef GPIO_InitStruct = {0};     \
@@ -86,7 +88,7 @@ extern "C"
         GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;    \
         HAL_GPIO_Init(Led1_port, &GPIO_InitStruct); \
     }
-// LED1 HALåº“æ¨¡å¼é…ç½?å®? - æŽ¨æŒ½è¾“å‡º
+// LED1 HAL¿âÄ£Ê½Åä???? - ÍÆÍìÊä³ö
 #define LED1_T_Out                                    \
     {                                                 \
         GPIO_InitTypeDef GPIO_InitStruct = {0};       \
@@ -99,25 +101,25 @@ extern "C"
 
 #define Led2_pin GPIO_PIN_9
 #define Led2_port GPIOB
-// LED2 æ“ä½œå®å®šä¹‰ï¼ˆç›´æŽ¥æ“ä½œå¯„å­˜å™?ï¼?
-#define Led2_on Led2_port->BRR = Led2_pin      // æ‹‰ä½Žå¼•è„šï¼ˆä½Žç”µå¹³ç‚¹äº®ï¼?
-#define Led2_off Led2_port->BSRR = Led2_pin    // æ‹‰é«˜å¼•è„š
-#define Led2_toggle Led2_port->ODR ^= Led2_pin // ç¿»è½¬å¼•è„šçŠ¶æ€?
-#define Led2_state (Led2_port->IDR & Led2_pin) // è¯»å–å¼•è„šçŠ¶æ€?
-    // LED2 ä¸Šæ‹‰/ä¸‹æ‹‰é…ç½®å®ï¼ˆç›´æŽ¥æ“ä½œPUPDRå¯„å­˜å™?ï¼?
-    // Led2_pin = GPIO_PIN_9, PUPDR[19:18]æŽ§åˆ¶å¼•è„š9   ä½Žä½ä¸?2n,é«˜ä½ä¸?2n+1
+// LED2 ²Ù×÷ºê¶¨Òå£¨Ö±½Ó²Ù×÷¼Ä´æ????
+#define Led2_on Led2_port->BRR = Led2_pin      // À­µÍÒý½Å£¨µÍµçÆ½µãÁÁ??
+#define Led2_off Led2_port->BSRR = Led2_pin    // À­¸ßÒý½Å
+#define Led2_toggle Led2_port->ODR ^= Led2_pin // ·­×ªÒý½Å×´??
+#define Led2_state (Led2_port->IDR & Led2_pin) // ¶ÁÈ¡Òý½Å×´??
+    // LED2 ÉÏÀ­/ÏÂÀ­ÅäÖÃºê£¨Ö±½Ó²Ù×÷PUPDR¼Ä´æ????
+    // Led2_pin = GPIO_PIN_9, PUPDR[19:18]¿ØÖÆÒý½Å9   µÍÎ»??2n,¸ßÎ»??2n+1
 
 #define key1_pin GPIO_PIN_0
 #define key1_port GPIOA
-// KEY1 è¯»å–å®?
+// KEY1 ¶ÁÈ¡??
 #define READ_KEY1_STATE (key1_port->IDR & key1_pin)
-#define KEY1_PRESSED (!READ_KEY1_STATE) // å‡è?¾æŒ‰é”?æŒ‰ä¸‹ä¸ºä½Žç”µå¹³
+#define KEY1_PRESSED (!READ_KEY1_STATE) // ¼Ù???°´??°´ÏÂÎªµÍµçÆ½
 
 #define key2_pin GPIO_PIN_1
 #define key2_port GPIOA
-// KEY2 è¯»å–å®?
+// KEY2 ¶ÁÈ¡??
 #define READ_KEY2_STATE (key2_port->IDR & key2_pin)
-#define KEY2_PRESSED (!READ_KEY2_STATE) // å‡è?¾æŒ‰é”?æŒ‰ä¸‹ä¸ºä½Žç”µå¹³
+#define KEY2_PRESSED (!READ_KEY2_STATE) // ¼Ù???°´??°´ÏÂÎªµÍµçÆ½
 
 #define USART1_TX_pin GPIO_PIN_9
 #define USART1_TX_port GPIOA
@@ -129,11 +131,11 @@ extern "C"
 #define USART2_RX_pin GPIO_PIN_3
 #define USART2_RX_port GPIOA
 
-#define RS485_DE_pin GPIO_PIN_7 // Modbus 485æ”¶å‘æŽ§åˆ¶è„?
+#define RS485_DE_pin GPIO_PIN_7 // Modbus 485ÊÕ·¢¿ØÖÆ??
 #define RS485_DE_port GPIOB
-#define RS485_DE_HIGH_ON RS485_DE_port->BSRR = RS485_DE_pin // å‘é€æ¨¡å¼? (DE/RE é«˜ç”µå¹³ä½¿èƒ½å‘é€?)
-#define RS485_DE_LOW_OFF RS485_DE_port->BRR = RS485_DE_pin  // æŽ¥æ”¶æ¨¡å¼ (DE/RE ä½Žç”µå¹³ä½¿èƒ½æŽ¥æ”?)
-#define RS485_DE_state (RS485_DE_port->IDR & RS485_DE_pin)  // è¯»å–å¼•è„šçŠ¶æ€?
+#define RS485_DE_HIGH_ON RS485_DE_port->BSRR = RS485_DE_pin // ·¢ËÍÄ£?? (DE/RE ¸ßµçÆ½Ê¹ÄÜ·¢??)
+#define RS485_DE_LOW_OFF RS485_DE_port->BRR = RS485_DE_pin  // ½ÓÊÕÄ£Ê½ (DE/RE µÍµçÆ½Ê¹ÄÜ½Ó??)
+#define RS485_DE_state (RS485_DE_port->IDR & RS485_DE_pin)  // ¶ÁÈ¡Òý½Å×´??
 
 #define PT10_ADC_pin GPIO_PIN_0
 #define PT10_ADC_port GPIOB
@@ -153,128 +155,136 @@ extern "C"
 #if 1
 #define I2C_SCL_PORT GPIOA
 #define I2C_SCL_PIN GPIO_PIN_6
-#define scl_high I2C_SCL_PORT->BSRR = I2C_SCL_PIN // é«˜ç”µå¹?
-#define scl_low I2C_SCL_PORT->BRR = I2C_SCL_PIN  // ä½Žç”µå¹?
-#define scl_state (I2C_SCL_PORT->IDR & I2C_SCL_PIN)  // è¯»å–å¼•è„šçŠ¶æ€?
+#define scl_high I2C_SCL_PORT->BSRR = I2C_SCL_PIN // ¸ßµç??
+#define scl_low I2C_SCL_PORT->BRR = I2C_SCL_PIN  // µÍµç??
+#define scl_state (I2C_SCL_PORT->IDR & I2C_SCL_PIN)  // ¶ÁÈ¡Òý½Å×´??
 #define I2C_SDA_PORT GPIOA
 #define I2C_SDA_PIN GPIO_PIN_7
-#define sda_high I2C_SDA_PORT->BSRR = I2C_SDA_PIN // é«˜ç”µå¹?
-#define sda_low I2C_SDA_PORT->BRR = I2C_SDA_PIN  // ä½Žç”µå¹?
-#define sda_state (I2C_SDA_PORT->IDR & I2C_SDA_PIN)  // è¯»å–å¼•è„šçŠ¶æ€?
+#define sda_high I2C_SDA_PORT->BSRR = I2C_SDA_PIN // ¸ßµç??
+#define sda_low I2C_SDA_PORT->BRR = I2C_SDA_PIN  // µÍµç??
+#define sda_state (I2C_SDA_PORT->IDR & I2C_SDA_PIN)  // ¶ÁÈ¡Òý½Å×´??
 // #define sda_state ((I2C_SDA_PORT->IDR & I2C_SDA_PIN) ? 1 : 0)
 // #define scl_state ((I2C_SCL_PORT->IDR & I2C_SCL_PIN) ? 1 : 0)
 
 #endif
 
-#if 1 //////å±å¹• ç”µå?¹å±
-////////////*å±å¹• ç”µå?¹å± 13è„? ä¸æŽ¥ *///en
-// #define SPI_cs_pin GPIO_PIN_12 // è„?1  CS
+/* Íâ²¿flash Æ¬Ñ¡Òý½Å¶¨Òå */
+#define w25q128_CS_pin GPIO_PIN_4
+#define w25q128_CS_port GPIOA
+#define w25q128_CS_low w25q128_CS_port->BRR = w25q128_CS_pin      // À­µÍ
+#define w25q128_CS_high w25q128_CS_port->BSRR = w25q128_CS_pin    // À­¸ß
+#define w25q128_CS_high_toggle w25q128_CS_port->ODR ^= w25q128_CS_pin // ·­×ªÒý½Å×´Ì¬
+#define w25q128_CS_state (w25q128_CS_port->IDR & w25q128_CS_pin) // ¶ÁÈ¡Òý½Å×´Ì¬
+
+#if 1 //////ÆÁÄ» µç???ÆÁ
+////////////*ÆÁÄ» µç???ÆÁ 13?? ²»½Ó *///en
+// #define SPI_cs_pin GPIO_PIN_12 // ??1  CS
 // #define SPI_cs_port GPIOB
-#define SPI_cs_pin GPIO_PIN_8 // è„?1  CS
+#define SPI_cs_pin GPIO_PIN_8 // ??1  CS
 #define SPI_cs_port GPIOA
 #define SPI_cs_HIGH_ON SPI_cs_port->BSRR = SPI_cs_pin //
 #define SPI_cs_LOW_OFF SPI_cs_port->BRR = SPI_cs_pin  //
 
-// #define SPI_reset_pin GPIO_PIN_13 // è„?2  RESET
+// #define SPI_reset_pin GPIO_PIN_13 // ??2  RESET
 // #define SPI_reset_port GPIOB
-#define SPI_reset_pin GPIO_PIN_11 // è„?2  RESET
+#define SPI_reset_pin GPIO_PIN_11 // ??2  RESET
 #define SPI_reset_port GPIOA
 #define SPI_reset_HIGH_ON SPI_reset_port->BSRR = SPI_reset_pin //
 #define SPI_reset_LOW_OFF SPI_reset_port->BRR = SPI_reset_pin  //
 
-// #define SPI_dc_pin GPIO_PIN_4 // è„?3  DC
-#define SPI_dc_pin GPIO_PIN_12 // è„?3  DC
+// #define SPI_dc_pin GPIO_PIN_4 // ??3  DC
+#define SPI_dc_pin GPIO_PIN_12 // ??3  DC
 #define SPI_dc_port GPIOA
 #define SPI_dc_HIGH_ON SPI_dc_port->BSRR = SPI_dc_pin //
 #define SPI_dc_LOW_OFF SPI_dc_port->BRR = SPI_dc_pin  //
 
-#define SPI_sdi_pin GPIO_PIN_15 // B1 è„?4 SDI_MOSI
+#define SPI_sdi_pin GPIO_PIN_15 // B1 ??4 SDI_MOSI
 #define SPI_sdi_port GPIOA
 #define SPI_sdi_HIGH_ON SPI_sdi_port->BSRR = SPI_sdi_pin //
 #define SPI_sdi_LOW_OFF SPI_sdi_port->BRR = SPI_sdi_pin  //
-#define SPI_sdi_state (SPI_sdi_port->IDR & SPI_sdi_pin)  // è¯»å–å¼•è„šçŠ¶æ€?
+#define SPI_sdi_state (SPI_sdi_port->IDR & SPI_sdi_pin)  // ¶ÁÈ¡Òý½Å×´??
 
-// #define SPI_scK_pin GPIO_PIN_12 // è„?5  SCK
+// #define SPI_scK_pin GPIO_PIN_12 // ??5  SCK
 // #define SPI_scK_port GPIOB
-#define SPI_scK_pin GPIO_PIN_3 // è„?5  SCK
+#define SPI_scK_pin GPIO_PIN_3 // ??5  SCK
 #define SPI_scK_port GPIOB
 #define SPI_scK_HIGH_ON SPI_scK_port->BSRR = SPI_scK_pin //
 #define SPI_scK_LOW_OFF SPI_scK_port->BRR = SPI_scK_pin  //
 
-// #define SPI_led_pin GPIO_PIN_13 // B13 è„?6  LED èƒŒå…‰
+// #define SPI_led_pin GPIO_PIN_13 // B13 ??6  LED ±³¹â
 // #define SPI_led_port GPIOB
-#define SPI_led_pin GPIO_PIN_4 // B13 è„?6  LED èƒŒå…‰
+#define SPI_led_pin GPIO_PIN_4 // B13 ??6  LED ±³¹â
 #define SPI_led_port GPIOB
-#define SPI_led_HIGH_ON SPI_led_port->BSRR = SPI_led_pin // äº?èƒŒå…‰
-#define SPI_led_LOW_OFF SPI_led_port->BRR = SPI_led_pin  // ç†„èƒŒå…?
+#define SPI_led_HIGH_ON SPI_led_port->BSRR = SPI_led_pin // ??±³¹â
+#define SPI_led_LOW_OFF SPI_led_port->BRR = SPI_led_pin  // Ï¨±³??
 
-// #define SPI_sdo_pin GPIO_PIN_14 // B14 è„?7  SDO_MISO
+// #define SPI_sdo_pin GPIO_PIN_14 // B14 ??7  SDO_MISO
 // #define SPI_sdo_port GPIOB
-#define SPI_sdo_pin GPIO_PIN_5 // B14 è„?7  SDO_MISO
+#define SPI_sdo_pin GPIO_PIN_5 // B14 ??7  SDO_MISO
 #define SPI_sdo_port GPIOB
-#define SPI_sdo_HIGH_ON SPI_sdo_port->BSRR = SPI_sdo_pin // å‘é€æ¨¡å¼? (DE/RE é«˜ç”µå¹³ä½¿èƒ½å‘é€?)
-#define SPI_sdo_LOW_OFF SPI_sdo_port->BRR = SPI_sdo_pin  // æŽ¥æ”¶æ¨¡å¼ (DE/RE ä½Žç”µå¹³ä½¿èƒ½æŽ¥æ”?)
-#define SPI_sdo_state (SPI_sdo_port->IDR & SPI_sdo_pin)  // è¯»å–å¼•è„šçŠ¶æ€?
+#define SPI_sdo_HIGH_ON SPI_sdo_port->BSRR = SPI_sdo_pin // ·¢ËÍÄ£?? (DE/RE ¸ßµçÆ½Ê¹ÄÜ·¢??)
+#define SPI_sdo_LOW_OFF SPI_sdo_port->BRR = SPI_sdo_pin  // ½ÓÊÕÄ£Ê½ (DE/RE µÍµçÆ½Ê¹ÄÜ½Ó??)
+#define SPI_sdo_state (SPI_sdo_port->IDR & SPI_sdo_pin)  // ¶ÁÈ¡Òý½Å×´??
 
 #define OLED_chumo_bufen 0   
-////////ç”µå?¹å±ç”µå?¹è§¦æ‘¸éƒ¨åˆ?  ç›?å‰ä¸ç”?
-// #define T_CLK_pin GPIO_PIN_10 // è„?8  T_CLK
-#define T_CLK_pin GPIO_PIN_11 // è„?8  T_CLK
+////////µç???ÆÁµç???´¥Ãþ²¿??  ??Ç°²»??
+// #define T_CLK_pin GPIO_PIN_10 // ??8  T_CLK
+#define T_CLK_pin GPIO_PIN_11 // ??8  T_CLK
 #define T_CLK_port GPIOB
 #define T_CLK_HIGH_ON T_CLK_port->BSRR = T_CLK_pin //
 #define T_CLK_LOW_OFF T_CLK_port->BRR = T_CLK_pin  //
 
-// #define T_CS_pin GPIO_PIN_12 // è„?9  T_CS
+// #define T_CS_pin GPIO_PIN_12 // ??9  T_CS
 // #define T_CS_port GPIOB
-#define T_CS_pin GPIO_PIN_8 // è„?9  T_CS
+#define T_CS_pin GPIO_PIN_8 // ??9  T_CS
 #define T_CS_port GPIOA
 #define T_CS_HIGH_ON T_CS_port->BSRR = T_CS_pin //
 #define T_CS_LOW_OFF T_CS_port->BRR = T_CS_pin  //
 
-// #define T_SDI_pin GPIO_PIN_11 // è„?10  T_SDI_MOSI
-#define T_SDI_pin GPIO_PIN_13 // è„?10  T_SDI_MOSI
+// #define T_SDI_pin GPIO_PIN_11 // ??10  T_SDI_MOSI
+#define T_SDI_pin GPIO_PIN_13 // ??10  T_SDI_MOSI
 #define T_SDI_port GPIOB
 #define T_SDI_HIGH_ON T_SDI_port->BSRR = T_SDI_pin //
 #define T_SDI_LOW_OFF T_SDI_port->BRR = T_SDI_pin  //
-#define T_SDI_state (T_SDI_port->IDR & T_SDI_pin)  // è¯»å–å¼•è„šçŠ¶æ€?
+#define T_SDI_state (T_SDI_port->IDR & T_SDI_pin)  // ¶ÁÈ¡Òý½Å×´??
 #define T_SDA_IN()                                       \
     {                                                    \
         GPIO_InitTypeDef GPIO_InitStruct = {0};          \
         GPIO_InitStruct.Pin = T_SDI_pin;                 \
         GPIO_InitStruct.Mode = GPIO_MODE_INPUT;          \
-        GPIO_InitStruct.Pull = GPIO_NOPULL; /*æµ?ç©ºè¾“å…?*/ \
+        GPIO_InitStruct.Pull = GPIO_NOPULL; /*??¿ÕÊä??*/ \
         HAL_GPIO_Init(T_SDI_port, &GPIO_InitStruct);     \
     }
 #define T_SDA_OUT()                                              \
     {                                                            \
         GPIO_InitTypeDef GPIO_InitStruct = {0};                  \
         GPIO_InitStruct.Pin = T_SDI_pin;                         \
-        GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP; /*æŽ¨æŒ½è¾“å‡º*/ \
+        GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP; /*ÍÆÍìÊä³ö*/ \
         GPIO_InitStruct.Pull = GPIO_NOPULL;                      \
         GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;             \
         HAL_GPIO_Init(T_SDI_port, &GPIO_InitStruct);             \
     }
 
-#define T_SDO_pin GPIO_PIN_13 // è„?11  //ç”µå?¹å±ï¼Œä¸æŽ¥æ?¤è„š
+#define T_SDO_pin GPIO_PIN_13 // ??11  //µç???ÆÁ£¬²»½Ó???½Å
 #define T_SDO_port GPIOB
 #define T_SDO_HIGH_ON T_SDO_port->BSRR = T_SDO_pin //
 #define T_SDO_LOW_OFF T_SDO_port->BRR = T_SDO_pin  //
-#define T_SDO_state (T_SDO_port->IDR & T_SDO_pin)  // è¯»å–å¼•è„šçŠ¶æ€?
+#define T_SDO_state (T_SDO_port->IDR & T_SDO_pin)  // ¶ÁÈ¡Òý½Å×´??
 
-#define T_IRQ_pin GPIO_PIN_14 // è„?12  T_IRQ
+#define T_IRQ_pin GPIO_PIN_14 // ??12  T_IRQ
 #define T_IRQ_port GPIOB
 #define T_IRQ_HIGH_ON T_IRQ_port->BSRR = T_IRQ_pin //
 #define T_IRQ_LOW_OFF T_IRQ_port->BRR = T_IRQ_pin  //
-#define T_IRQ_state (T_IRQ_port->IDR & T_IRQ_pin)  // è¯»å–å¼•è„šçŠ¶æ€?
+#define T_IRQ_state (T_IRQ_port->IDR & T_IRQ_pin)  // ¶ÁÈ¡Òý½Å×´??
 
 #endif
 
-// // Modbus 485æ”¶å‘æŽ§åˆ¶è„?
+// // Modbus 485ÊÕ·¢¿ØÖÆ??
 // #define RS485_EN_PIN GPIO_PIN_4
 // #define RS485_EN_PORT GPIOA
 // #define RS485_TX_EN RS485_EN_PORT->BSRR = RS485_EN_PIN
 // #define RS485_RX_EN RS485_EN_PORT->BRR = RS485_EN_PIN
-// // 485æŽ¨æŒ½è¾“å‡ºåˆå?‹åŒ–å®?
+// // 485ÍÆÍìÊä³ö³õ???»¯??
 // #define RS485_EN_OUT_INIT                               \
 //     {                                                   \
 //         GPIO_InitTypeDef GPIO_InitStruct = {0};         \
@@ -285,9 +295,9 @@ extern "C"
 //         HAL_GPIO_Init(RS485_EN_PORT, &GPIO_InitStruct); \
 //     }
 
-// ADCé€šé“å®šä¹‰ï¼ˆHALåº“é?Žæ ¼ï¼?- STM32F103C8T6
-#define AP_CHN_VBAT ADC_CHANNEL_VREFINT    // å†…éƒ¨å‚è€ƒç”µåŽ‹é€šé“
-#define AP_CHN_TEMP ADC_CHANNEL_TEMPSENSOR // å†…éƒ¨æ¸©åº¦ä¼ æ„Ÿå™¨é€šé“
+// ADCÍ¨µÀ¶¨Òå£¨HAL¿â???¸ñ??- STM32F103C8T6
+#define AP_CHN_VBAT ADC_CHANNEL_VREFINT    // ÄÚ²¿²Î¿¼µçÑ¹Í¨µÀ
+#define AP_CHN_TEMP ADC_CHANNEL_TEMPSENSOR // ÄÚ²¿ÎÂ¶È´«¸ÐÆ÷Í¨µÀ
 #define USB_ADC ADC_CHANNEL_5              // PA5
 #define PT10_ADC ADC_CHANNEL_8             // PA4
 #define PT100_ADC ADC_CHANNEL_9            // PA5
@@ -295,10 +305,10 @@ extern "C"
 #define AP_CIRCUIT2 ADC_CHANNEL_7          // PA7
 #define ADC_CHANNEL_BATT ADC_CHANNEL_VREFINT
 
-// // æ ‡å‡†åº“å®Œæ•´é…ç½?
+// // ±ê×¼¿âÍêÕûÅä??
 // #define led1_pin GPIO_Pin_8
 // #define led1_port GPIOB
-// //// æ¨¡å¼é…ç½®å®?
+// //// Ä£Ê½ÅäÖÃ??
 // // #def ine  LED1_T_Int                                            \
 // //    {                                                         \
 // //        GPIO_InitTypeDef GPIO_InitStructure;                  \
@@ -314,7 +324,7 @@ extern "C"
 // //        GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz; \
 // //        GPIO_Init(led1_port, &GPIO_InitStructure);        \
 // //    }
-// //  æ“ä½œå®?
+// //  ²Ù×÷??
 // #define LED1_ON GPIO_ResetBits(led1_port, led1_pin)
 // #define LED1_OFF GPIO_SetBits(led1_port, led1_pin)
 // #define LED1_TOGGLE GPIO_WriteBit(led1_port, led1_pin, \

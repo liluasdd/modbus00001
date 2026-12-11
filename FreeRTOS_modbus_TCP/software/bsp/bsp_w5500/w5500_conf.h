@@ -4,7 +4,6 @@
 // #include "stm32f10x.h"
 #include "stm32f1xx_hal.h"
 #include "stdio.h"
-#include "types.h"
 #include "usertype.h"
 
 #define __GNUC__

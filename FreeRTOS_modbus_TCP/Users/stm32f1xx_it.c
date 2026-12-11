@@ -66,7 +66,7 @@ u8 s_tim_20ms = 0;
 // u16 s_tim_100ms = 1;
 u8 s_tim_100ms = 1;
 u8 s_tim_500ms = 1;
-u8 s_tim_2s = 0;
+u8 s_tim_1s = 0;
 volatile u8 g_485_send_tim = 0;
 
 extern ADC_HandleTypeDef adc_handle; // ADCï¿½ï¿½ï¿?
@@ -227,7 +227,7 @@ void TIM2_IRQHandler(void)
     {
       s_tim_100ms = 0;
       s_tim_500ms++;
-      s_tim_2s++;
+      s_tim_1s++;
 
       g_b_100ms_jtim = 1;
       if (s_tim_500ms >= 5)
@@ -235,10 +235,10 @@ void TIM2_IRQHandler(void)
         s_tim_500ms = 0;
         g_b_500ms_jtim = 1;
       }
-      if (s_tim_2s >= 10)
+      if (s_tim_1s >= 10)
       {
-        s_tim_2s = 0;
-        g_b_2s_jtim = 1;
+        s_tim_1s = 0;
+        g_b_1s_jtim = 1;
       }
     }
     KEY_Filter_processing();

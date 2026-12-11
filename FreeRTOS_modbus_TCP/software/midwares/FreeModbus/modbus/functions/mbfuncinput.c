@@ -54,6 +54,12 @@ eMBException    prveMBError2Exception( eMBErrorCode eErrorCode );
 /* ----------------------- Start implementation -----------------------------*/
 #if MB_FUNC_READ_INPUT_ENABLED > 0
 
+/**
+ * @brief  ∂¡»° ‰»Îºƒ¥Ê∆˜
+ * @param  pucFrame: Modbus frame buffer
+ * @param  usLen: Pointer to the length of the frame buffer
+ * @return MB_EX_NONE
+ */
 eMBException
 eMBFuncReadInputRegister( UCHAR * pucFrame, USHORT * usLen )
 {

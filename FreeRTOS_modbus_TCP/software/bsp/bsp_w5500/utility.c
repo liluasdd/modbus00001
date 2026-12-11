@@ -15,6 +15,7 @@
 #include <string.h>
 #include <stdarg.h>
 #include "usertype.h"
+#include "gpio.h"
 
 // static u8  fac_us=0;																										/*us延时倍乘数*/
 // static u16 fac_ms=0;																										/*ms延时倍乘数*/
@@ -274,7 +275,9 @@ char *inet_ntoa_pad(unsigned long addr)
 {
     static char addr_str[16];
     memset(addr_str, 0, 16);
+#if UART_ENABLE
     printf(addr_str, "%03d.%03d.%03d.%03d", (int)(addr >> 24 & 0xFF), (int)(addr >> 16 & 0xFF), (int)(addr >> 8 & 0xFF), (int)(addr & 0xFF));
+#endif
     return addr_str;
 }
 

@@ -11,7 +11,6 @@
 #ifndef  _W5500_H_
 #define  _W5500_H_
 // #include "stm32f10x.h"
-#include "Types.h"
 #include "usertype.h"
 
 #define	MAX_SOCK_NUM		8	/**< Maxmium number of socket  */

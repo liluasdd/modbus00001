@@ -43,6 +43,8 @@
 #include "mbframe.h"
 #include "mbproto.h"
 #include "mbfunc.h"
+/* ----------------------- added content 新加 ----------------------------------*/
+#include "modbus_diag.h"
 
 #include "mbport.h"
 #if MB_RTU_ENABLED == 1
@@ -98,34 +100,34 @@ BOOL (*pxMBFrameCBTransmitFSMCur)(void);
  */
 static xMBFunctionHandler xFuncHandlers[MB_FUNC_HANDLERS_MAX] = {
 #if MB_FUNC_OTHER_REP_SLAVEID_ENABLED > 0
-    {MB_FUNC_OTHER_REPORT_SLAVEID, eMBFuncReportSlaveID},
+    {MB_FUNC_OTHER_REPORT_SLAVEID, eMBFuncReportSlaveID}, /*17,报告从站ID*/
 #endif
 #if MB_FUNC_READ_INPUT_ENABLED > 0
-    {MB_FUNC_READ_INPUT_REGISTER, eMBFuncReadInputRegister},
+    {MB_FUNC_READ_INPUT_REGISTER, eMBFuncReadInputRegister}, /*04,读取输入寄存器*/
 #endif
 #if MB_FUNC_READ_HOLDING_ENABLED > 0
-    {MB_FUNC_READ_HOLDING_REGISTER, eMBFuncReadHoldingRegister},
+    {MB_FUNC_READ_HOLDING_REGISTER, eMBFuncReadHoldingRegister}, /*03,读取保持寄存器*/
 #endif
 #if MB_FUNC_WRITE_MULTIPLE_HOLDING_ENABLED > 0
-    {MB_FUNC_WRITE_MULTIPLE_REGISTERS, eMBFuncWriteMultipleHoldingRegister},
+    {MB_FUNC_WRITE_MULTIPLE_REGISTERS, eMBFuncWriteMultipleHoldingRegister}, /*16,写入多个保持寄存器*/
 #endif
 #if MB_FUNC_WRITE_HOLDING_ENABLED > 0
-    {MB_FUNC_WRITE_REGISTER, eMBFuncWriteHoldingRegister},
+    {MB_FUNC_WRITE_REGISTER, eMBFuncWriteHoldingRegister}, /*06,写入保持寄存器*/
 #endif
 #if MB_FUNC_READWRITE_HOLDING_ENABLED > 0
-    {MB_FUNC_READWRITE_MULTIPLE_REGISTERS, eMBFuncReadWriteMultipleHoldingRegister},
+    {MB_FUNC_READWRITE_MULTIPLE_REGISTERS, eMBFuncReadWriteMultipleHoldingRegister}, /*23,读取多个保持寄存器*/
 #endif
 #if MB_FUNC_READ_COILS_ENABLED > 0
-    {MB_FUNC_READ_COILS, eMBFuncReadCoils},
+    {MB_FUNC_READ_COILS, eMBFuncReadCoils}, /*01,读取线圈*/
 #endif
 #if MB_FUNC_WRITE_COIL_ENABLED > 0
-    {MB_FUNC_WRITE_SINGLE_COIL, eMBFuncWriteCoil},
+    {MB_FUNC_WRITE_SINGLE_COIL, eMBFuncWriteCoil}, /*05,写入线圈*/
 #endif
 #if MB_FUNC_WRITE_MULTIPLE_COILS_ENABLED > 0
-    {MB_FUNC_WRITE_MULTIPLE_COILS, eMBFuncWriteMultipleCoils},
+    {MB_FUNC_WRITE_MULTIPLE_COILS, eMBFuncWriteMultipleCoils}, /*15,写入多个线圈*/
 #endif
 #if MB_FUNC_READ_DISCRETE_INPUTS_ENABLED > 0
-    {MB_FUNC_READ_DISCRETE_INPUTS, eMBFuncReadDiscreteInputs},
+    {MB_FUNC_READ_DISCRETE_INPUTS, eMBFuncReadDiscreteInputs}, /*02,读取离散输入*/
 #endif
 };
 
@@ -407,6 +409,12 @@ eMBPoll(void)
                     eException = xFuncHandlers[i].pxHandler(ucMBFrame, &usLength);
                     break;
                 }
+            }
+            /* added content 非法功能码打点  */
+            if (eException == MB_EX_ILLEGAL_FUNCTION)
+            {
+                diag_inc(DIAG_ILLEGAL_FUNC);                 // 非法功能码计数 +1
+                diag_set(DIAG_LAST_ERRCODE, ucFunctionCode); // 记下是哪个功能码
             }
 
             /* If the request was not sent to the broadcast address we

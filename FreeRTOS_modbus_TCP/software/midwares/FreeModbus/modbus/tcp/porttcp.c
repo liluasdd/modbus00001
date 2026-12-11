@@ -5,6 +5,9 @@
 #include "socket.h"
 // #include "wizchip_conf.h" // W5500 配置头文件
 // #include "socket.h"       // W5500 Socket 头文件
+/* ----------------------- added content 新加 ----------------------------------*/
+#include "modbus_diag.h"
+#include "gpio.h"
 
 // 交给协议栈的单帧缓冲区
 static UCHAR aucTCPBuf[MB_TCP_BUF_SIZE];
@@ -19,11 +22,14 @@ static USHORT usStageLen = 0;
  */
 BOOL xMBTCPPortInit(USHORT usTCPPort)
 {
-    // 1. 初始化 Socket：模式为 TCP Server，端口为 usTCPPort
-    // 参数：Socket号, 模式, 端口号, 标志位
+    /*1. 初始化 Socket：模式为 TCP Server，端口为 usTCPPort
+    参数：Socket号, 模式, 端口号, 标志位*/
     socket(MB_TCP_SOCKET, Sn_MR_TCP, usTCPPort, 0x00);
 
-    // 2. 开启监听（进入 LISTEN 状态）
+    /* 配心跳 */
+    IINCHIP_WRITE(Sn_KPALVTR(MB_TCP_SOCKET), 2);
+
+    /** 开启监听（进入 LISTEN 状态） */
     listen(MB_TCP_SOCKET);
 
     /* 开启心跳包 */
@@ -122,11 +128,14 @@ BOOL xMBTCPPortPollRequest(void)
     u8 link_up = (IINCHIP_READ(PHYCFGR) & 0x01) ? 1 : 0;
     if (link_up != last_link)
     {
+#if UART_ENABLE
         printf("== [PHY] 链路%s (LINK=%d)\r\n",
                link_up ? "接通" : "断开(网线拔出?)", link_up);
+#endif
         last_link = link_up;
         if (!link_up)
         {
+            diag_inc(DIAG_CONN_DISCONNECT); // added content 断线一次
             close(MB_TCP_SOCKET);
             // 等待芯片真正关闭完成，否则下面 socket() 会被忽略
             uint32_t t0 = xTaskGetTickCount();
@@ -139,6 +148,7 @@ BOOL xMBTCPPortPollRequest(void)
             socket(MB_TCP_SOCKET, Sn_MR_TCP, 502, 0x00);
             IINCHIP_WRITE(Sn_KPALVTR(MB_TCP_SOCKET), 2); // 2. 配心跳
             listen(MB_TCP_SOCKET);
+            last_reconnect_tick = xTaskGetTickCount(); // 记录上次重连时间
             last_status = 0xFF;
             return FALSE;
         }
@@ -150,26 +160,50 @@ BOOL xMBTCPPortPollRequest(void)
         switch (sr)
         {
         case SOCK_LISTEN:
+#if UART_ENABLE
             printf(">> [W5500] 状态: 监听中 (LISTEN), 等待客户端连接...\r\n");
+#endif
             break;
         case SOCK_ESTABLISHED:
+        { /*调用函数获取 Socket MB_TCP_SOCKET 的本端和远端IP*/
             // 定义一个数组来存储 IP
+            //             uint8_t peer_ip[4];
+            //             getSn_DIPR(MB_TCP_SOCKET, peer_ip); // 获取本端 IP 地址
+            // #if UART_ENABLE
+            //             printf(">> [W5500] 状态: 连接成功 (ESTABLISHED)! 本端IP: %d.%d.%d.%d\r\n",
+            //                    peer_ip[0], peer_ip[1], peer_ip[2], peer_ip[3]);
+            // #endif
             uint8_t remote_ip[4];
-            uint8_t peer_ip[4];
-            // 调用函数获取 Socket MB_TCP_SOCKET 的远端 IP
-            getSn_DIPR(MB_TCP_SOCKET, remote_ip);
-            getSn_DIPR(MB_TCP_SOCKET, peer_ip);
+            getSn_DIPR(MB_TCP_SOCKET, remote_ip); // 获取远端 IP 地址
+#if UART_ENABLE
             printf(">> [W5500] 状态: 连接成功 (ESTABLISHED)! 远端IP: %d.%d.%d.%d\r\n",
                    remote_ip[0], remote_ip[1], remote_ip[2], remote_ip[3]);
+#endif
             break;
+        }
         case SOCK_CLOSE_WAIT:
+#if UART_ENABLE
             printf("!! [W5500] 状态: 对方请求关闭 (CLOSE_WAIT), 准备断开...\r\n");
+#endif
             break;
         case SOCK_CLOSED:
+        {
+            socket(MB_TCP_SOCKET, Sn_MR_TCP, 502, 0x00); // 1. 开 Socket
+            IINCHIP_WRITE(Sn_KPALVTR(MB_TCP_SOCKET), 2); // 2. 配心跳
+            listen(MB_TCP_SOCKET);                       // 3. 进 LISTEN
+#if UART_ENABLE
             printf("!! [W5500] 状态: 连接已关闭 (CLOSED)\r\n");
-            break;
+#endif
+
+            IINCHIP_WRITE(Sn_KPALVTR(MB_TCP_SOCKET), 2); // 2. 配心跳
+            last_reconnect_tick = xTaskGetTickCount();
+            // last_reconnect_tick = now;
+        }
+        break;
         default:
+#if UART_ENABLE
             printf("-- [W5500] 状态: 0x%02X\r\n", sr);
+#endif
             break;
         }
         last_status = sr; // 更新记录
@@ -199,8 +233,10 @@ BOOL xMBTCPPortPollRequest(void)
     // 防抖机制：距离上次重连必须超过 2 秒，防止网络故障时 CPU 100% 空转
     if ((now - last_reconnect_tick) > reconnect_interval)
     {
-        // 打印日志（可选，方便调试）
+        
+#if UART_ENABLE // 打印日志（可选，方便调试）
         // printf("Socket Error (SR=0x%02X), Reconnecting...\r\n", sr);
+#endif
 
         // 彻底关闭旧 Socket，释放 W5500 内部资源
         close(MB_TCP_SOCKET);

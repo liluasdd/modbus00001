@@ -9,6 +9,8 @@
 #include <string.h> // ← 提供 strlen
 #include "touch.h"
 #include "APP_FLASH.h"
+/* ----------------------- added content 新加 ----------------------------------*/
+#include "modbus_diag.h"
 
 extern BOOL xMBTCPPortPollRequest(void);
 extern UART_HandleTypeDef huart1;
@@ -75,7 +77,7 @@ void task1(void *pvParams)
 #endif
 #if freertos_modbus_tcp
 #if LWIP_TCP_KEEPALIVE
-     
+
 #endif
 #if MB_TCP_ENABLED > 0
         xMBTCPPortPollRequest();
@@ -122,10 +124,10 @@ void task2(void *pvParams)
             // {
             //     R_SetPower.ints = a;
             // }
-            if (g_b_2s_jtim == 1)
+            if (g_b_1s_jtim == 1)
             {
                 // xMBPortEventPost(EV_READY); // 塞入一个假事件
-                g_b_2s_jtim = 0;
+                g_b_1s_jtim = 0;
                 // if (R_Task == 1)
                 {
                     if (R_DisDuty == 0xFF) // 更新显示任务
@@ -158,6 +160,8 @@ void task2(void *pvParams)
                 {
                     R_DisDuty++;
                 }
+
+                vDiag_Uptime_Update();
             }
 
             if (R_key_anxiaOpen == 1)

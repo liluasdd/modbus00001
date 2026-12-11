@@ -339,7 +339,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32F103xB</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include;..\..\Drivers\STM32F1xx_HAL_Driver\Inc;..\..\Drivers\CMSIS\Include;..\..\software\app;..\..\software\app\app_main;..\..\software\app\app_modubs;..\..\software\app\app_storage;..\..\software\app\app_ui;..\..\software\bsp;..\..\software\bsp\bsp_tft_lcd;..\..\software\bsp\bsp_w5500;..\..\software\bsp\system;..\..\software\midwares\FreeModbus;..\..\software\midwares\FreeModbus\modbus;..\..\software\midwares\FreeModbus\modbus\functions;..\..\software\midwares\FreeModbus\modbus\include;..\..\software\midwares\FreeModbus\modbus\rtu;..\..\software\midwares\FreeModbus\modbus\tcp;..\..\software\midwares\FreeModbus\port;..\..\software\midwares\FreeROTS_2024\inc;..\..\software\midwares\FreeROTS_2024\port;..\..\Users</IncludePath>
+              <IncludePath>..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include;..\..\Drivers\STM32F1xx_HAL_Driver\Inc;..\..\Drivers\CMSIS\Include;..\..\software\app;..\..\software\app\app_main;..\..\software\app\app_modubs;..\..\software\app\app_storage;..\..\software\app\app_ui;..\..\software\bsp;..\..\software\bsp\bsp_tft_lcd;..\..\software\bsp\bsp_w5500;..\..\software\bsp\system;..\..\software\midwares\FreeModbus;..\..\software\midwares\FreeModbus\modbus;..\..\software\midwares\FreeModbus\modbus\functions;..\..\software\midwares\FreeModbus\modbus\include;..\..\software\midwares\FreeModbus\modbus\rtu;..\..\software\midwares\FreeModbus\modbus\tcp;..\..\software\midwares\FreeModbus\port;..\..\software\midwares\FreeROTS_2024\inc;..\..\software\midwares\FreeROTS_2024\port;..\..\Users;..\..\software\bsp\bsp_other;..\..\software\bsp\bsp_storage</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -429,11 +429,6 @@
           <GroupName>APP</GroupName>
           <Files>
             <File>
-              <FileName>APP_FLASH.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\app\APP_FLASH.c</FilePath>
-            </File>
-            <File>
               <FileName>bkp_storage.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\software\app\bkp_storage.c</FilePath>
@@ -463,56 +458,21 @@
               <FileType>1</FileType>
               <FilePath>..\..\software\app\app_modubs\user_mb_app.c</FilePath>
             </File>
+            <File>
+              <FileName>APP_FLASH.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\app\app_storage\APP_FLASH.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_w25q128.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\app\app_storage\app_w25q128.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
           <GroupName>BSP</GroupName>
           <Files>
-            <File>
-              <FileName>adc.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\bsp\adc.c</FilePath>
-            </File>
-            <File>
-              <FileName>bsp_watchdog.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\bsp\bsp_watchdog.c</FilePath>
-            </File>
-            <File>
-              <FileName>gpio.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\bsp\gpio.c</FilePath>
-            </File>
-            <File>
-              <FileName>key.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\bsp\key.c</FilePath>
-            </File>
-            <File>
-              <FileName>led.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\bsp\led.c</FilePath>
-            </File>
-            <File>
-              <FileName>oled.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\bsp\oled.c</FilePath>
-            </File>
-            <File>
-              <FileName>tim.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\bsp\tim.c</FilePath>
-            </File>
-            <File>
-              <FileName>uart.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\bsp\uart.c</FilePath>
-            </File>
-            <File>
-              <FileName>usart.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\bsp\usart.c</FilePath>
-            </File>
             <File>
               <FileName>delay.c</FileName>
               <FileType>1</FileType>
@@ -564,11 +524,6 @@
               <FilePath>..\..\software\bsp\bsp_tft_lcd\touch.c</FilePath>
             </File>
             <File>
-              <FileName>w25qx.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\bsp\w25qx.c</FilePath>
-            </File>
-            <File>
               <FileName>dhcp.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\software\bsp\bsp_w5500\dhcp.c</FilePath>
@@ -582,6 +537,61 @@
               <FileName>w5500_conf.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\software\bsp\bsp_w5500\w5500_conf.c</FilePath>
+            </File>
+            <File>
+              <FileName>w25q128.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_storage\w25q128.c</FilePath>
+            </File>
+            <File>
+              <FileName>w25qx.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_storage\w25qx.c</FilePath>
+            </File>
+            <File>
+              <FileName>adc.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_other\adc.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_watchdog.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_other\bsp_watchdog.c</FilePath>
+            </File>
+            <File>
+              <FileName>gpio.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_other\gpio.c</FilePath>
+            </File>
+            <File>
+              <FileName>key.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_other\key.c</FilePath>
+            </File>
+            <File>
+              <FileName>led.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_other\led.c</FilePath>
+            </File>
+            <File>
+              <FileName>oled.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_other\oled.c</FilePath>
+            </File>
+            <File>
+              <FileName>tim.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_other\tim.c</FilePath>
+            </File>
+            <File>
+              <FileName>uart.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_other\uart.c</FilePath>
+            </File>
+            <File>
+              <FileName>usart.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_other\usart.c</FilePath>
             </File>
           </Files>
         </Group>

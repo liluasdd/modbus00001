@@ -38,6 +38,11 @@
         "mbfunc.h": "c",
         "w5500_conf.h": "c",
         "porttcp.h": "c",
-        "w5500.h": "c"
+        "w5500.h": "c",
+        "app_w25q128.h": "c",
+        "modbus_diag.h": "c",
+        "mbconfig.h": "c",
+        "w25q128.h": "c",
+        "app_flash.h": "c"
     }
 }

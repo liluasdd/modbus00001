@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <string.h>
 #include "usart.h" // 你的串口
+#include "gpio.h"
+
 
 #if SYS_MONITOR_ENABLE
 
@@ -128,13 +130,16 @@ void sys_monitor_dump_task_list(void)
 {
     static char task_list_buf[512];
     vTaskList(task_list_buf);
+#if UART_ENABLE
     printf("==== Task List ====\r\n%s\r\n", task_list_buf);
+#endif
 }
 #endif
 
 // ── 串口打印：全量系统信息 ──
 void sys_monitor_dump_all(void)
 {
+#if UART_ENABLE
     printf("==== System Monitor ====\r\n");
     printf("Task1 stack min: %lu words (%lu bytes)\r\n",
            stack_high_min_task1, stack_high_min_task1 * 4);
@@ -142,6 +147,8 @@ void sys_monitor_dump_all(void)
            stack_high_min_task2, stack_high_min_task2 * 4);
     printf("Heap min free: %d bytes\r\n", heap_min_free);
     printf("========================\r\n");
+#endif
+
 // #if (configUSE_TRACE_FACILITY == 1)
 #if (configUSE_TRACE_FACILITY == 1 && configUSE_STATS_FORMATTING_FUNCTIONS == 1)
     sys_monitor_dump_task_list();

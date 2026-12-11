@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "w5500_conf.h"
+#include "gpio.h"
 #include "w5500.h"
 #include "socket.h"
 #ifdef __DEF_IINCHIP_PPP__
@@ -317,7 +318,9 @@ void send_data_processing(u8 s, u8 *data, u16 len)
   u32 addrbsb = 0;
   if (len == 0)
   {
+#if UART_ENABLE
     printf("CH: %d Unexpected1 length 0\r\n", s);
+#endif
     return;
   }
 
@@ -349,7 +352,9 @@ void recv_data_processing(u8 s, u8 *data, u16 len)
 
   if (len == 0)
   {
+#if UART_ENABLE
     printf("CH: %d Unexpected2 length 0\r\n", s);
+#endif
     return;
   }
 

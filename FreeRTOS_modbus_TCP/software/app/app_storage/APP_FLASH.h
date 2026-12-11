@@ -3,20 +3,23 @@
 #include	"main.h"
 #include <stdbool.h>
 #include <stdint.h>
+#include	"main.h"
 
 
-// typedef union
-// {
-// 	volatile	u8	R_Flash8[1024];
-// 	volatile	u16	R_Flash16[512];
-// 	volatile	u32	R_Flash32[256];
-//     volatile	u64	R_Flash64[128];
-// }FLASH_Power_typedef;
+typedef union
+{
+	volatile	u8	R_Flash8[1024];
+	volatile	u16	R_Flash16[512];
+	volatile	u32	R_Flash32[256];
+    volatile	u64	R_Flash64[128];
+}FLASH_Power_typedef;
 
-// //Flash	数据区
-// #define		d_Flash_Sector									 1024			               //一页FLASH大小
-// #define 	FLASH_Power_down_save_ADDR   	                 ((uint32_t)0x800F000)   	/* 掉电保存区域 1024*/
-  	
+
+
+//Flash	数据区
+#define		d_Flash_Sector									 1024			               //一页FLASH大小
+#define 	FLASH_Power_down_save_ADDR   	                 ((uint32_t)0x800F000)   	/* 掉电保存区域 1024*/
+  	 	
 /* ================= EEPROM 配置 ================= */
 #define EEPROM_START_ADDR   0x0000  // 起始地址
 #define EEPROM_MAGIC_CODE   0x5A5A  // 魔数：用于判断EEPROM是否被初始化过
@@ -48,10 +51,9 @@ extern 	u8 R_Flash_WB;
 
 extern void Data_retention(void);
 extern void Rflash(void);
-extern void soft_i2c_init(void);
-extern bool AT24C64_WriteBuffer(uint16_t addr, const uint8_t *data, uint16_t len);
-extern bool AT24C64_ReadBuffer(uint16_t addr, uint8_t *data, uint16_t len);
-extern void EEPROM_Params_Test(void);
+
+
+
 #endif
 
 

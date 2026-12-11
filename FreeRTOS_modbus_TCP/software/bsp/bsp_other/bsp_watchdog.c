@@ -7,18 +7,18 @@ static IWDG_HandleTypeDef hiwdg;
 
 void bsp_iwdgconfig(void)
 {
-  // 鍏堢ǔ瀹歀SI
-  __HAL_RCC_LSI_ENABLE(); // 浣胯兘LSI
-  // 绛夊緟LSI绋冲畾
+  // 先稳定LSI
+  __HAL_RCC_LSI_ENABLE(); // 使能LSI
+  // 等待LSI稳定
   while (__HAL_RCC_GET_FLAG(RCC_FLAG_LSIRDY) == RESET)
     ;
   hiwdg.Instance = IWDG;
-  hiwdg.Init.Prescaler = IWDG_PRESCALER_64; // 64鍒嗛
+  hiwdg.Init.Prescaler = IWDG_PRESCALER_64; // 64分频
   hiwdg.Init.Reload = 4000;                 //
 
   if (HAL_IWDG_Init(&hiwdg) != HAL_OK)
   {
-    // 鍒濆鍖栧け璐ワ紝鍙互姝诲惊鐜垨澶勭悊
+    // 初始化失败，可以死循环或处理
     for (;;)
       ;
   }
@@ -27,7 +27,7 @@ void bsp_iwdgconfig(void)
 void feed_watchdog(void)
 {
   HAL_IWDG_Refresh(&hiwdg);
-  // IWDG->KR = 0xAAAA; // 閲嶈杞借鏁板櫒
+  // IWDG->KR = 0xAAAA; // 重装载计数器
 }
 
 // void watchdog_on(void)

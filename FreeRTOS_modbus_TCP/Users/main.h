@@ -1,15 +1,18 @@
 #ifndef __MAIN_H__
 #define __MAIN_H__
 
+#ifdef __cplusplus
+extern "C"
+{
+#endif
 #include "stm32f1xx.h"
 #include "stm32f1xx_hal.h"
-#include "stdint.h"/* 包含标准整数类型 */
+#include "stdint.h" /* 包含标准整数类型 */
 
 #include "usertype.h"
 
-
 ///* 包含用户bus应用头文件 */
-#include "sys_monitor.h"/* 系统监控头文件 */
+#include "sys_monitor.h" /* 系统监控头文件 */
 #include "user_mb_app.h"
 ///*打印头文件 */
 #include <stdio.h>
@@ -49,29 +52,30 @@
 
 #include "w5500_conf.h"
 #include "bsp_spi.h"
+#include "app_w25q128.h"
 
-// #include "font.h"
+    extern TIM_HandleTypeDef htim4;
+    extern UART_HandleTypeDef huart2;
+    extern uint8_t R_Task;
+    extern uint8_t R_DisDuty;
+    extern QueueHandle_t queue;
 
-extern TIM_HandleTypeDef htim4;
-extern UART_HandleTypeDef huart2;
-extern uint8_t R_Task;
-extern uint8_t R_DisDuty;
-extern QueueHandle_t queue;
+    extern u16 g_bat_v;
 
-extern u16 g_bat_v;
+    extern void prvvUARTTxReadyISR(void);
+    extern void prvvUARTRxISR(void);
+    extern void prvvTIMERExpiredISR(void);
 
-extern void prvvUARTTxReadyISR(void);
-extern void prvvUARTRxISR(void);
-extern void prvvTIMERExpiredISR(void);
+    extern void freertos_test(void);
+    // static void SystemClock_Config(void);
+    void Error_Handler(void);
 
-extern void freertos_test(void);
-// static void SystemClock_Config(void);
-void Error_Handler(void);
-
-
-extern void stack_overflow_flag(void);// 栈溢出标志函数
+    extern void stack_overflow_flag(void); // 栈溢出标志函数
 
 /* 测试功能参数 */
 #define MB_SAMPLE_TEST_SLAVE_ADDR 1 // 从机设???地址
 
+#ifdef __cplusplus
+}
+#endif
 #endif
