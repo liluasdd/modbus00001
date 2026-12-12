@@ -62,13 +62,14 @@ extern volatile bit_flag flag1, flag2, flag3, flag4, flag5, flag6, flag7, flag8,
 #define g_b_100ms_jtim flag1.bits.bit1
 #define g_b_500ms_jtim flag1.bits.bit2
 #define g_b_1s_jtim flag1.bits.bit3
-#define g_b_485_send_tick flag1.bits.bit4
-#define g_b_485_send_Error flag1.bits.bit5
-#define g_b_485_receive_Error flag1.bits.bit6
-#define g_b_Bat_Check flag1.bits.bit7
+#define g_b_flash_yes flag1.bits.bit4
 
 #define g_b_power_onoff flag2.bits.bit0       /*电源开关*/
 #define g_b_lock_machine flag2.bits.bit1      /*锁机*/
 #define g_b_machine_tim_error flag2.bits.bit2 /*机器输超时错误*/
 #define g_b_machine_outputtim_error flag2.bits.bit3 /*机器输出超时错误*/
+#define g_b_485_send_tick flag2.bits.bit4
+#define g_b_485_send_Error flag2.bits.bit5
+#define g_b_485_receive_Error flag2.bits.bit6
+#define g_b_Bat_Check flag2.bits.bit7
 #endif

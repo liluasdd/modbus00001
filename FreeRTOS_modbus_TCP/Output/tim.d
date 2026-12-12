@@ -90,6 +90,7 @@
 ..\..\output\tim.o: ..\..\software\bsp\bsp_other\usart.h
 ..\..\output\tim.o: ..\..\software\bsp\bsp_other\adc.h
 ..\..\output\tim.o: ..\..\software\bsp\bsp_other\key.h
+..\..\output\tim.o: ..\..\software\app\app_other\app_time.h
 ..\..\output\tim.o: ..\..\software\bsp\bsp_other\tim.h
 ..\..\output\tim.o: ..\..\software\midwares\FreeModbus\modbus\rtu\mbrtu.h
 ..\..\output\tim.o: ..\..\software\app\app_modubs\APP_modbus.h
@@ -98,7 +99,7 @@
 ..\..\output\tim.o: ..\..\software\bsp\bsp_other\led.h
 ..\..\output\tim.o: ..\..\software\bsp\bsp_other\oled.h
 ..\..\output\tim.o: ..\..\software\app\log_queue.h
-..\..\output\tim.o: ..\..\software\app\bkp_storage.h
+..\..\output\tim.o: ..\..\software\bsp\bsp_storage\bkp_storage.h
 ..\..\output\tim.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
 ..\..\output\tim.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\tim.o: ..\..\software\app\app_storage\app_w25q128.h

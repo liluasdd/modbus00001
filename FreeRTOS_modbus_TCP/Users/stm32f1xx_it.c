@@ -241,6 +241,7 @@ void TIM2_IRQHandler(void)
         g_b_1s_jtim = 1;
       }
     }
+    app_time(); // 时间更新
     KEY_Filter_processing();
   }
 }

@@ -1,5 +1,5 @@
-..\..\output\bkp_storage.o: ..\..\software\app\bkp_storage.c
-..\..\output\bkp_storage.o: ..\..\software\app\bkp_storage.h
+..\..\output\bkp_storage.o: ..\..\software\bsp\bsp_storage\bkp_storage.c
+..\..\output\bkp_storage.o: ..\..\software\bsp\bsp_storage\bkp_storage.h
 ..\..\output\bkp_storage.o: ..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal.h
 ..\..\output\bkp_storage.o: ..\..\Users\stm32f1xx_hal_conf.h
 ..\..\output\bkp_storage.o: ..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_rcc.h

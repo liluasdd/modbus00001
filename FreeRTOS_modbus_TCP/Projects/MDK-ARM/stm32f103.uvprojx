@@ -339,7 +339,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32F103xB</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include;..\..\Drivers\STM32F1xx_HAL_Driver\Inc;..\..\Drivers\CMSIS\Include;..\..\software\app;..\..\software\app\app_main;..\..\software\app\app_modubs;..\..\software\app\app_storage;..\..\software\app\app_ui;..\..\software\bsp;..\..\software\bsp\bsp_tft_lcd;..\..\software\bsp\bsp_w5500;..\..\software\bsp\system;..\..\software\midwares\FreeModbus;..\..\software\midwares\FreeModbus\modbus;..\..\software\midwares\FreeModbus\modbus\functions;..\..\software\midwares\FreeModbus\modbus\include;..\..\software\midwares\FreeModbus\modbus\rtu;..\..\software\midwares\FreeModbus\modbus\tcp;..\..\software\midwares\FreeModbus\port;..\..\software\midwares\FreeROTS_2024\inc;..\..\software\midwares\FreeROTS_2024\port;..\..\Users;..\..\software\bsp\bsp_other;..\..\software\bsp\bsp_storage</IncludePath>
+              <IncludePath>..\..\Drivers\CMSIS\Device\ST\STM32F1xx\Include;..\..\Drivers\STM32F1xx_HAL_Driver\Inc;..\..\Drivers\CMSIS\Include;..\..\software\app;..\..\software\app\app_main;..\..\software\app\app_modubs;..\..\software\app\app_storage;..\..\software\app\app_other;..\..\software\app\app_ui;..\..\software\bsp;..\..\software\bsp\bsp_tft_lcd;..\..\software\bsp\bsp_w5500;..\..\software\bsp\system;..\..\software\midwares\FreeModbus;..\..\software\midwares\FreeModbus\modbus;..\..\software\midwares\FreeModbus\modbus\functions;..\..\software\midwares\FreeModbus\modbus\include;..\..\software\midwares\FreeModbus\modbus\rtu;..\..\software\midwares\FreeModbus\modbus\tcp;..\..\software\midwares\FreeModbus\port;..\..\software\midwares\FreeROTS_2024\inc;..\..\software\midwares\FreeROTS_2024\port;..\..\Users;..\..\software\bsp\bsp_other;..\..\software\bsp\bsp_storage</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -429,11 +429,6 @@
           <GroupName>APP</GroupName>
           <Files>
             <File>
-              <FileName>bkp_storage.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\app\bkp_storage.c</FilePath>
-            </File>
-            <File>
               <FileName>log_queue.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\software\app\log_queue.c</FilePath>
@@ -467,6 +462,11 @@
               <FileName>app_w25q128.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\software\app\app_storage\app_w25q128.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_time.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\app\app_other\app_time.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -579,11 +579,6 @@
               <FilePath>..\..\software\bsp\bsp_other\oled.c</FilePath>
             </File>
             <File>
-              <FileName>tim.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\bsp\bsp_other\tim.c</FilePath>
-            </File>
-            <File>
               <FileName>uart.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\software\bsp\bsp_other\uart.c</FilePath>
@@ -592,6 +587,16 @@
               <FileName>usart.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\software\bsp\bsp_other\usart.c</FilePath>
+            </File>
+            <File>
+              <FileName>bkp_storage.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_storage\bkp_storage.c</FilePath>
+            </File>
+            <File>
+              <FileName>htim.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\bsp\bsp_other\htim.c</FilePath>
             </File>
           </Files>
         </Group>

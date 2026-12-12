@@ -21,6 +21,9 @@ extern "C"
 #include <stdio.h>  // 提供 vprintf
 #include <string.h> // 提供 memset
 
+#include <string.h>
+#include <stdbool.h> //
+
 #include "uart.h"
 
 #include "sys.h"
@@ -32,7 +35,8 @@ extern "C"
 #include "adc.h"
 #include "key.h"
 
-#include "tim.h"
+#include "htim.h"
+#include "app_time.h"
 
 #include "mb.h"
 #include "mbport.h"
@@ -52,7 +56,10 @@ extern "C"
 
 #include "w5500_conf.h"
 #include "bsp_spi.h"
-#include "app_w25q128.h"
+#include "APP_FLASH.h"
+// #include "app_w25q128.h"
+
+#define g_d_Magic 0xA5A5 
 
     extern TIM_HandleTypeDef htim4;
     extern UART_HandleTypeDef huart2;

@@ -17,8 +17,8 @@
  ******************************************************************************
  */
 /* Define to prevent recursive inclusion -------------------------------------*/
-#ifndef __tim_H
-#define __tim_H
+#ifndef __htim_H
+#define __htim_H
 #ifdef __cplusplus
 extern "C"
 {

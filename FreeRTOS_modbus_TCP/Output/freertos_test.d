@@ -82,6 +82,7 @@
 ..\..\output\freertos_test.o: ..\..\software\midwares\FreeROTS_2024\inc\queue.h
 ..\..\output\freertos_test.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h
 ..\..\output\freertos_test.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
+..\..\output\freertos_test.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_other\uart.h
 ..\..\output\freertos_test.o: ..\..\software\bsp\system\delay.h
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_other\gpio.h
@@ -89,7 +90,8 @@
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_other\usart.h
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_other\adc.h
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_other\key.h
-..\..\output\freertos_test.o: ..\..\software\bsp\bsp_other\tim.h
+..\..\output\freertos_test.o: ..\..\software\bsp\bsp_other\htim.h
+..\..\output\freertos_test.o: ..\..\software\app\app_other\app_time.h
 ..\..\output\freertos_test.o: ..\..\software\midwares\FreeModbus\modbus\rtu\mbrtu.h
 ..\..\output\freertos_test.o: ..\..\software\app\app_modubs\APP_modbus.h
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_other\bsp_watchdog.h
@@ -97,15 +99,13 @@
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_other\led.h
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_other\oled.h
 ..\..\output\freertos_test.o: ..\..\software\app\log_queue.h
-..\..\output\freertos_test.o: ..\..\software\app\bkp_storage.h
+..\..\output\freertos_test.o: ..\..\software\bsp\bsp_storage\bkp_storage.h
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
-..\..\output\freertos_test.o: ..\..\software\app\app_storage\app_w25q128.h
 ..\..\output\freertos_test.o: ..\..\software\app\app_storage\APP_FLASH.h
-..\..\output\freertos_test.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h
-..\..\output\freertos_test.o: ..\..\software\bsp\bsp_storage\w25q128.h
 ..\..\output\freertos_test.o: ..\..\software\app\app_main\freertos_test.h
 ..\..\output\freertos_test.o: ..\..\software\midwares\FreeModbus\modbus\include\porttcp.h
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_tft_lcd\touch.h
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_tft_lcd\CTP.h
+..\..\output\freertos_test.o: ..\..\software\app\app_storage\APP_FLASH.h
 ..\..\output\freertos_test.o: ..\..\software\midwares\FreeModbus\modbus\include\modbus_diag.h

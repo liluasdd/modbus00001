@@ -131,8 +131,8 @@ extern "C"
 #define USART2_RX_pin GPIO_PIN_3
 #define USART2_RX_port GPIOA
 
-#define RS485_DE_pin GPIO_PIN_7 // Modbus 485收发控制??
-#define RS485_DE_port GPIOB
+#define RS485_DE_pin GPIO_PIN_8 // Modbus 485收发控制??
+#define RS485_DE_port GPIOA
 #define RS485_DE_HIGH_ON RS485_DE_port->BSRR = RS485_DE_pin // 发送模?? (DE/RE 高电平使能发??)
 #define RS485_DE_LOW_OFF RS485_DE_port->BRR = RS485_DE_pin  // 接收模式 (DE/RE 低电平使能接??)
 #define RS485_DE_state (RS485_DE_port->IDR & RS485_DE_pin)  // 读取引脚状??
@@ -180,48 +180,48 @@ extern "C"
 ////////////*屏幕 电???屏 13?? 不接 *///en
 // #define SPI_cs_pin GPIO_PIN_12 // ??1  CS
 // #define SPI_cs_port GPIOB
-#define SPI_cs_pin GPIO_PIN_8 // ??1  CS
+#define SPI_cs_pin GPIO_PIN_15 // ??1  CS
 #define SPI_cs_port GPIOA
 #define SPI_cs_HIGH_ON SPI_cs_port->BSRR = SPI_cs_pin //
 #define SPI_cs_LOW_OFF SPI_cs_port->BRR = SPI_cs_pin  //
 
 // #define SPI_reset_pin GPIO_PIN_13 // ??2  RESET
 // #define SPI_reset_port GPIOB
-#define SPI_reset_pin GPIO_PIN_11 // ??2  RESET
-#define SPI_reset_port GPIOA
+#define SPI_reset_pin GPIO_PIN_3 // ??2  RESET
+#define SPI_reset_port GPIOB
 #define SPI_reset_HIGH_ON SPI_reset_port->BSRR = SPI_reset_pin //
 #define SPI_reset_LOW_OFF SPI_reset_port->BRR = SPI_reset_pin  //
 
 // #define SPI_dc_pin GPIO_PIN_4 // ??3  DC
-#define SPI_dc_pin GPIO_PIN_12 // ??3  DC
-#define SPI_dc_port GPIOA
+#define SPI_dc_pin GPIO_PIN_4 // ??3  DC
+#define SPI_dc_port GPIOB
 #define SPI_dc_HIGH_ON SPI_dc_port->BSRR = SPI_dc_pin //
 #define SPI_dc_LOW_OFF SPI_dc_port->BRR = SPI_dc_pin  //
 
-#define SPI_sdi_pin GPIO_PIN_15 // B1 ??4 SDI_MOSI
-#define SPI_sdi_port GPIOA
+#define SPI_sdi_pin GPIO_PIN_5 // B1 ??4 SDI_MOSI
+#define SPI_sdi_port GPIOB
 #define SPI_sdi_HIGH_ON SPI_sdi_port->BSRR = SPI_sdi_pin //
 #define SPI_sdi_LOW_OFF SPI_sdi_port->BRR = SPI_sdi_pin  //
 #define SPI_sdi_state (SPI_sdi_port->IDR & SPI_sdi_pin)  // 读取引脚状??
 
 // #define SPI_scK_pin GPIO_PIN_12 // ??5  SCK
 // #define SPI_scK_port GPIOB
-#define SPI_scK_pin GPIO_PIN_3 // ??5  SCK
+#define SPI_scK_pin GPIO_PIN_6 // ??5  SCK
 #define SPI_scK_port GPIOB
 #define SPI_scK_HIGH_ON SPI_scK_port->BSRR = SPI_scK_pin //
 #define SPI_scK_LOW_OFF SPI_scK_port->BRR = SPI_scK_pin  //
 
 // #define SPI_led_pin GPIO_PIN_13 // B13 ??6  LED 背光
 // #define SPI_led_port GPIOB
-#define SPI_led_pin GPIO_PIN_4 // B13 ??6  LED 背光
+#define SPI_led_pin GPIO_PIN_7 // B13 ??6  LED 背光
 #define SPI_led_port GPIOB
 #define SPI_led_HIGH_ON SPI_led_port->BSRR = SPI_led_pin // ??背光
 #define SPI_led_LOW_OFF SPI_led_port->BRR = SPI_led_pin  // 熄背??
 
 // #define SPI_sdo_pin GPIO_PIN_14 // B14 ??7  SDO_MISO
 // #define SPI_sdo_port GPIOB
-#define SPI_sdo_pin GPIO_PIN_5 // B14 ??7  SDO_MISO
-#define SPI_sdo_port GPIOB
+#define SPI_sdo_pin GPIO_PIN_13 // B14 ??7  SDO_MISO
+#define SPI_sdo_port GPIOC
 #define SPI_sdo_HIGH_ON SPI_sdo_port->BSRR = SPI_sdo_pin // 发送模?? (DE/RE 高电平使能发??)
 #define SPI_sdo_LOW_OFF SPI_sdo_port->BRR = SPI_sdo_pin  // 接收模式 (DE/RE 低电平使能接??)
 #define SPI_sdo_state (SPI_sdo_port->IDR & SPI_sdo_pin)  // 读取引脚状??

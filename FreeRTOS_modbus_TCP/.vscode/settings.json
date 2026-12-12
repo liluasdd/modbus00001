@@ -43,6 +43,9 @@
         "modbus_diag.h": "c",
         "mbconfig.h": "c",
         "w25q128.h": "c",
-        "app_flash.h": "c"
+        "app_flash.h": "c",
+        "app_time.h": "c",
+        "htim.h": "c",
+        "bsp_spi.h": "c"
     }
 }

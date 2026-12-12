@@ -58,7 +58,7 @@ eMBTCPDoInit(USHORT ucTCPPort) /* 初始化Modbus_TCP从站 */
     return eStatus;
 }
 
-void eMBTCPStart(void)
+void eMBTCPStart(void)// 启动Modbus_TCP从站
 {
 }
 

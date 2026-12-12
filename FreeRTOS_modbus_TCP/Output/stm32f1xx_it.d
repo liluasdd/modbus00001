@@ -82,6 +82,7 @@
 ..\..\output\stm32f1xx_it.o: ..\..\software\midwares\FreeROTS_2024\inc\queue.h
 ..\..\output\stm32f1xx_it.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h
 ..\..\output\stm32f1xx_it.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
+..\..\output\stm32f1xx_it.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h
 ..\..\output\stm32f1xx_it.o: ..\..\software\bsp\bsp_other\uart.h
 ..\..\output\stm32f1xx_it.o: ..\..\software\bsp\system\delay.h
 ..\..\output\stm32f1xx_it.o: ..\..\software\bsp\bsp_other\gpio.h
@@ -89,7 +90,8 @@
 ..\..\output\stm32f1xx_it.o: ..\..\software\bsp\bsp_other\usart.h
 ..\..\output\stm32f1xx_it.o: ..\..\software\bsp\bsp_other\adc.h
 ..\..\output\stm32f1xx_it.o: ..\..\software\bsp\bsp_other\key.h
-..\..\output\stm32f1xx_it.o: ..\..\software\bsp\bsp_other\tim.h
+..\..\output\stm32f1xx_it.o: ..\..\software\bsp\bsp_other\htim.h
+..\..\output\stm32f1xx_it.o: ..\..\software\app\app_other\app_time.h
 ..\..\output\stm32f1xx_it.o: ..\..\software\midwares\FreeModbus\modbus\rtu\mbrtu.h
 ..\..\output\stm32f1xx_it.o: ..\..\software\app\app_modubs\APP_modbus.h
 ..\..\output\stm32f1xx_it.o: ..\..\software\bsp\bsp_other\bsp_watchdog.h
@@ -97,11 +99,8 @@
 ..\..\output\stm32f1xx_it.o: ..\..\software\bsp\bsp_other\led.h
 ..\..\output\stm32f1xx_it.o: ..\..\software\bsp\bsp_other\oled.h
 ..\..\output\stm32f1xx_it.o: ..\..\software\app\log_queue.h
-..\..\output\stm32f1xx_it.o: ..\..\software\app\bkp_storage.h
+..\..\output\stm32f1xx_it.o: ..\..\software\bsp\bsp_storage\bkp_storage.h
 ..\..\output\stm32f1xx_it.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
 ..\..\output\stm32f1xx_it.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
-..\..\output\stm32f1xx_it.o: ..\..\software\app\app_storage\app_w25q128.h
 ..\..\output\stm32f1xx_it.o: ..\..\software\app\app_storage\APP_FLASH.h
-..\..\output\stm32f1xx_it.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h
-..\..\output\stm32f1xx_it.o: ..\..\software\bsp\bsp_storage\w25q128.h
 ..\..\output\stm32f1xx_it.o: ..\..\Users\stm32f1xx_it.h

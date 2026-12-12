@@ -214,18 +214,18 @@ void gpio_for_w5500_config(void)
 
   /* 初始化 SPI 外设 */
   g_w5500_spi.Instance = WIZ_SPI;
-  g_w5500_spi.Init.Mode = SPI_MODE_MASTER;
-  g_w5500_spi.Init.Direction = SPI_DIRECTION_2LINES;
-  g_w5500_spi.Init.DataSize = SPI_DATASIZE_8BIT;
-  g_w5500_spi.Init.CLKPolarity = SPI_POLARITY_LOW; // Mode 0
-  g_w5500_spi.Init.CLKPhase = SPI_PHASE_1EDGE;     // Mode 0
-  g_w5500_spi.Init.NSS = SPI_NSS_SOFT;
+  g_w5500_spi.Init.Mode = SPI_MODE_MASTER;           // 主模式
+  g_w5500_spi.Init.Direction = SPI_DIRECTION_2LINES; // 2线模式
+  g_w5500_spi.Init.DataSize = SPI_DATASIZE_8BIT;     // 8位数据
+  g_w5500_spi.Init.CLKPolarity = SPI_POLARITY_LOW;   // 低电平有效
+  g_w5500_spi.Init.CLKPhase = SPI_PHASE_1EDGE;       // 第一个边沿有效
+  g_w5500_spi.Init.NSS = SPI_NSS_SOFT;               // 软件控制
   // g_w5500_spi.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_128;
   // g_w5500_spi.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_32; // 36MHz/32 = 1.MHz
   g_w5500_spi.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16; // 36MHz/16 = 2.25MHz
-  g_w5500_spi.Init.FirstBit = SPI_FIRSTBIT_MSB;
-  g_w5500_spi.Init.TIMode = SPI_TIMODE_DISABLE;
-  g_w5500_spi.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+  g_w5500_spi.Init.FirstBit = SPI_FIRSTBIT_MSB; // 最高位先发送
+  g_w5500_spi.Init.TIMode = SPI_TIMODE_DISABLE; // 禁用TIM模式
+  g_w5500_spi.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE; // 禁用CRC校验
   g_w5500_spi.Init.CRCPolynomial = 7; // 即使关闭了CRC，也建议写上默认值，保持结构体完整
 
   if (HAL_SPI_Init(&g_w5500_spi) != HAL_OK)

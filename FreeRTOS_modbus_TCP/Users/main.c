@@ -4,6 +4,7 @@
 #include "main.h"
 #include "touch.h"
 #include "w5500_conf.h"
+#include "app_w25q128.h"
 
 /* Private includes ----------------------------------------------------------*/
 
@@ -53,13 +54,11 @@ int main(void)
     CRC_Reg_Init();
     if (BKP_Unlock_Read_CRC())
     {
-        BKP_Unlock_OK();
-        // 校验通过，不解锁备份域
+        BKP_Unlock_OK();// 校验通过，不解锁备份域
     }
     else
     {
-        BKP_Unlock_moren();
-        // 校验失败或首次运行，解锁备份域
+        BKP_Unlock_moren();// 校验失败或首次运行，解锁备份域
     }
 
 #endif
@@ -114,12 +113,12 @@ int main(void)
 #if DEBUG_UART_ENABLE
     printf("hello world 小路\r\n"); //  打印 hello world
 #endif
-
+    CRC_CompareTest();
     adc_value = W25Q128_Init();
 #if UART_ENABLE
     printf("W25Q128_Init: %d\r\n", adc_value);
 #endif
-    HAL_Delay(200);                             //  延时200ms 
+    HAL_Delay(200);                              //  延时200ms
     W25Q128_ReadBuffer(0x000000, &data_read, 1); // 读取数据
     printf("data_read: %d\r\n", data_read);
     if (data_read != 192)

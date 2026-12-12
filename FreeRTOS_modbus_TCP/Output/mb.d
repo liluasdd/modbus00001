@@ -83,6 +83,7 @@
 ..\..\output\mb.o: ..\..\software\midwares\FreeROTS_2024\inc\queue.h
 ..\..\output\mb.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h
 ..\..\output\mb.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
+..\..\output\mb.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h
 ..\..\output\mb.o: ..\..\software\bsp\bsp_other\uart.h
 ..\..\output\mb.o: ..\..\software\bsp\system\delay.h
 ..\..\output\mb.o: ..\..\software\bsp\bsp_other\gpio.h
@@ -90,7 +91,8 @@
 ..\..\output\mb.o: ..\..\Users\main.h
 ..\..\output\mb.o: ..\..\software\bsp\bsp_other\adc.h
 ..\..\output\mb.o: ..\..\software\bsp\bsp_other\key.h
-..\..\output\mb.o: ..\..\software\bsp\bsp_other\tim.h
+..\..\output\mb.o: ..\..\software\bsp\bsp_other\htim.h
+..\..\output\mb.o: ..\..\software\app\app_other\app_time.h
 ..\..\output\mb.o: ..\..\software\midwares\FreeModbus\modbus\rtu\mbrtu.h
 ..\..\output\mb.o: ..\..\software\app\app_modubs\APP_modbus.h
 ..\..\output\mb.o: ..\..\software\bsp\bsp_other\bsp_watchdog.h
@@ -98,13 +100,10 @@
 ..\..\output\mb.o: ..\..\software\bsp\bsp_other\led.h
 ..\..\output\mb.o: ..\..\software\bsp\bsp_other\oled.h
 ..\..\output\mb.o: ..\..\software\app\log_queue.h
-..\..\output\mb.o: ..\..\software\app\bkp_storage.h
+..\..\output\mb.o: ..\..\software\bsp\bsp_storage\bkp_storage.h
 ..\..\output\mb.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
 ..\..\output\mb.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
-..\..\output\mb.o: ..\..\software\app\app_storage\app_w25q128.h
 ..\..\output\mb.o: ..\..\software\app\app_storage\APP_FLASH.h
-..\..\output\mb.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h
-..\..\output\mb.o: ..\..\software\bsp\bsp_storage\w25q128.h
 ..\..\output\mb.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
 ..\..\output\mb.o: ..\..\software\midwares\FreeModbus\modbus\include\mbfunc.h
 ..\..\output\mb.o: ..\..\software\midwares\FreeModbus\modbus\include\modbus_diag.h

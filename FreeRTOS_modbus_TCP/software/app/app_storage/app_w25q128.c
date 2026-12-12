@@ -1,4 +1,9 @@
 #include "app_w25q128.h"
+#include "APP_FLASH.h"
+#include "stm32f1xx.h"
+#include <string.h>
+#include <stdio.h>
+#include "main.h"
 
 #define W25Q_PAGE_SIZE 256u
 #define W25Q_SECTOR_SIZE 4096u
@@ -177,15 +182,34 @@ bool W25Q128_ReadBuffer(uint32_t addr, uint8_t *data, uint16_t len)
 /* 对结构体 crc 字段之前的内容计算 CRC（硬件 CRC，标准 CRC-32） */
 static uint32_t params_calc_crc(const SaveParams_t *p)
 {
-    CRC->CR |= CRC_CR_RESET;
-    const uint8_t *buf = (const uint8_t *)p;
-    size_t crc_len = offsetof(SaveParams_t, crc); /* 计算 CRC 长度 */
-    for (size_t i = 0; i < crc_len; i++)
+    // uint32_t len = offsetof(SaveParams_t, crc);
+    // uint32_t buf[(sizeof(SaveParams_t) + 3) / 4];
+    // memset(buf, 0, sizeof(buf));
+    // memcpy(buf, p, len);
+    // CRC->CR |= CRC_CR_RESET;
+    // uint32_t words = (len + 3) / 4;
+    // for (uint32_t i = 0; i < words; i++)
+    //     CRC->DR = buf[i]; // ? 写 32 位 word
+    // return CRC->DR;
+    enum
     {
-        CRC->DR = buf[i];
-    }
+        LEN = offsetof(SaveParams_t, crc)
+    }; /* 45，编译期常量 */
+    enum
+    {
+        WORDS = (LEN + 3) / 4
+    }; /* 12，向上取整到 word */
+
+    uint32_t buf[WORDS] = {0}; /* 栈上，全清 0，尾部 3 字节天然补 0 */
+    memcpy(buf, p, LEN);       /* 只拷 45 字节有效数据，尾部保持 0 */
+
+    CRC->CR |= CRC_CR_RESET; /* 每次计算前复位 */
+    for (unsigned i = 0; i < WORDS; i++)
+        CRC->DR = buf[i]; /* 按 32 位 word 喂硬件 */
+
     return CRC->DR;
 }
+
 /**
  * @brief 保存参数
  *
@@ -196,10 +220,10 @@ static uint32_t params_calc_crc(const SaveParams_t *p)
 bool W25Q128_SaveParams(const SaveParams_t *p)
 {
     SaveParams_t tmp = *p;
-    tmp.magic = EEPROM_MAGIC_CODE;
+    tmp.magic = g_d_Magic;
     tmp.crc = params_calc_crc(&tmp);
     /* 写入参数 */
-    return W25Q128_WriteBuffer(EEPROM_START_ADDR, (const uint8_t *)&tmp, sizeof(SaveParams_t));
+    return W25Q128_WriteBuffer(g_d_Magic, (const uint8_t *)&tmp, sizeof(SaveParams_t));
 }
 /**
  * @brief 读取参数
@@ -212,7 +236,7 @@ bool W25Q128_LoadParams(SaveParams_t *p)
 {
     uint8_t raw[sizeof(SaveParams_t)];
 
-    if (!W25Q128_ReadBuffer(EEPROM_START_ADDR, raw, sizeof(SaveParams_t)))
+    if (!W25Q128_ReadBuffer(g_d_Magic, raw, sizeof(SaveParams_t)))
     {
         return false;
     }
@@ -220,7 +244,7 @@ bool W25Q128_LoadParams(SaveParams_t *p)
     SaveParams_t tmp;
     memcpy(&tmp, raw, sizeof(SaveParams_t));
 
-    if (tmp.magic != EEPROM_MAGIC_CODE)
+    if (tmp.magic != g_d_Magic)
     {
         return false;
     }
@@ -257,48 +281,122 @@ void W25Q128_SaveAlarmLog(uint8_t *new_log)
     log_addr += W25Q_LOG_RECORD;
 }
 
-/* ================= 自测 ================= */
-/**
- * @brief 参数读写验证
- *
- * @return true 验证通过
- * @return false 验证失败
- */
-void W25Q128_Params_Test(void)
+/* ============ 公共：计算有效数据长度（crc 字段之前） ============ */
+static inline uint32_t param_len(const SaveParams_t *p)
 {
-    debug_printf("===== W25Q128 参数读写验证 =====\r\n");
+    // return (uint32_t)(&p->crc - (const uint32_t *)p);
+    return (uint32_t)offsetof(SaveParams_t, crc); // ? 45
+}
 
-    SaveParams_t wp = {0};
-    wp.temperature = 250;
-    wp.slave_addr = 5;
-    wp.baudrate = 9600;
+/* ============================================================
+ *  版本一：软件 CRC32（查表法，IEEE802.3，多项式 0xEDB88320）
+ * ============================================================ */
+// static uint32_t g_crc32_table[256];
+// static uint8_t g_table_ready = 0;
 
-    if (!W25Q128_SaveParams(&wp))
+// static void crc32_sw_init_table(void)
+// {
+//     for (uint32_t i = 0; i < 256; i++)
+//     {
+//         uint32_t crc = i;
+//         for (int j = 0; j < 8; j++)
+//             crc = (crc & 1) ? (0xEDB88320UL ^ (crc >> 1)) : (crc >> 1);
+//         g_crc32_table[i] = crc;
+//     }
+// }
+
+/* ============ 软件版：匹配 STM32F1 硬件 CRC（非反射 0x04C11DB7，无最终异或） ============ */
+// static void crc32_n_init_table(void)
+// {
+//     for (uint32_t i = 0; i < 256; i++)
+//     {
+//         uint32_t crc = i << 24;
+//         for (int j = 0; j < 8; j++)
+//             crc = (crc & 0x80000000UL) ? (0x04C11DB7UL ^ (crc << 1)) : (crc << 1);
+//         g_crc32_table[i] = crc;
+//     }
+// }
+// /* 按 word 喂，模拟硬件行为 */
+// uint32_t crc32_software(const SaveParams_t *p)
+// {
+//     // if (!g_table_n_ready) { crc32_n_init_table(); g_table_n_ready = 1; }
+//     crc32_n_init_table();
+//     uint32_t len = offsetof(SaveParams_t, crc);
+//     uint32_t buf[(sizeof(SaveParams_t) + 3) / 4];
+//     memset(buf, 0, sizeof(buf));
+//     memcpy(buf, p, len);
+//     uint32_t words = (len + 3) / 4;
+//     uint32_t crc = 0xFFFFFFFFUL;
+//     for (uint32_t i = 0; i < words; i++)
+//     {
+//         uint32_t w = buf[i];
+//         crc = (crc << 8) ^ g_crc32_table[((crc >> 24) ^ ((w >> 24) & 0xFF)) & 0xFF];
+//         crc = (crc << 8) ^ g_crc32_table[((crc >> 24) ^ ((w >> 16) & 0xFF)) & 0xFF];
+//         crc = (crc << 8) ^ g_crc32_table[((crc >> 24) ^ ((w >> 8)  & 0xFF)) & 0xFF];
+//         crc = (crc << 8) ^ g_crc32_table[((crc >> 24) ^ ( w        & 0xFF)) & 0xFF];
+//     }
+//     return crc;   // 不异或，和硬件一致
+// }
+
+/* ============================================================
+ *  版本二：硬件 CRC32（STM32F103 内置 CRC 外设）
+ * ============================================================ */
+void CRC_HW_Init(void)
+{
+    RCC->AHBENR |= RCC_AHBENR_CRCEN; // 开 CRC 时钟(AHB)
+    CRC->CR |= CRC_CR_RESET;         // 复位，初值 0xFFFFFFFF
+}
+
+uint32_t crc32_hardware(const SaveParams_t *p)
+{
+    // CRC_HW_Init();
+    uint32_t len = param_len(p);
+
+    /* 拷贝到 4 字节对齐缓冲区，尾部补 0 到 word 整数倍 */
+    uint32_t buf[(sizeof(SaveParams_t) + 3) / 4];
+    memset(buf, 0, sizeof(buf));
+    memcpy(buf, p, len);
+
+    uint32_t word_cnt = (len + 3) / 4; // 向上取整
+
+    CRC->CR |= CRC_CR_RESET; // ★ 每次计算前先复位
+    for (uint32_t i = 0; i < word_cnt; i++)
     {
-        debug_printf("[写入失败] 检查 SPI 接线/CS/供电\r\n");
-        return;
+        CRC->DR = buf[i]; // 逐 word 喂硬件
     }
-    debug_printf("[写入成功] 温度=%d 地址=%d 波特率=%lu\r\n",
-                 wp.temperature, wp.slave_addr, wp.baudrate);
+    // printf("硬件CRC32 = 0x%08lX\r\n", CRC->DR);
+    return CRC->DR; // 硬件结果已是标准 CRC32，无需再 XOR
+}
 
-    SaveParams_t rp = {0};
-    if (!W25Q128_LoadParams(&rp))
-    {
-        debug_printf("[FAIL] 读取或校验失败（magic/CRC 不匹配）\r\n");
-        return;
-    }
+/* ============================================================
+ *  对比测试：在 main 初始化后调用一次
+ * ============================================================ */
+void CRC_CompareTest(void)
+{
+    SaveParams_t test;
+    memset(&test, 0, sizeof(test));
 
-    debug_printf("[读取+校验成功] 温度=%d 地址=%d 波特率=%lu\r\n",
-                 rp.temperature, rp.slave_addr, rp.baudrate);
+    /* 填一组固定的假数据，保证两次算的是同一份内容 */
+    test.magic = 0xA55A;
+    test.version = 1;
+    test.temperature = 2500;
+    test.rtu_slave_addr = 1;
+    test.rtu_parity = 0;
+    test.rtu_baudrate = 9600;
+    test.tcp_port = 502;
+    // 其余字段保持 0 即可，重点是两次算同样的数据
 
-    if (rp.temperature == wp.temperature &&
-        rp.slave_addr == wp.slave_addr &&
-        rp.baudrate == wp.baudrate)
-    {
-        debug_printf("[PASS] 读写数据完全一致，驱动验证通过\r\n");
-    }
-    else
-    {
-        debug_printf("[FAIL] 数据不一致\r\n");
-    }
+    CRC_HW_Init(); // 用硬件前先初始化一次
+
+    // uint32_t sw = crc32_software(&test);// 软件版最后要取反
+    uint32_t hw = crc32_hardware(&test);// 硬件版最后要取反
+
+    // printf("数据长度(不含crc) = %lu 字节\r\n", param_len(&test));
+    // printf("软件CRC32 = 0x%08lX\r\n", sw);
+    printf("硬件CRC32 = 0x%08lX\r\n", hw);
+
+    // if (sw == hw)
+    //     printf("结果: ? 一致，可以放心用硬件CRC\r\n");
+    // else
+    //     printf("结果: ? 不一致，检查对齐/补0/复位\r\n");
 }
