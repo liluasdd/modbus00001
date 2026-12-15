@@ -136,6 +136,8 @@ uint8_t W5500_ReadVersion(void);
 
 uint8_t SPI_SendByte(uint8_t byte);
 void w5500_init(void);
+/* 用新参数重配 W5500：更新全局 IP/掩码/网关/MAC 后重新初始化（复位 + 重设网络 + 重开 socket + listen） */
+void w5500_apply_params(const u8 *ip, const u8 *sub, const u8 *gw, const u8 *mac_addr);
 
 
 #endif

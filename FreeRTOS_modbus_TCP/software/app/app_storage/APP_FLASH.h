@@ -170,6 +170,10 @@ typedef enum
 
 void PS_Init(void);
 void PS_LoadDefaults(SaveParams_t *p);
+/* 恢复出厂：擦除参数主备两区并写入默认值；成功返回 true */
+bool Params_FactoryReset(void);
+/* 周期调用：g_b_factory_reset_req 为 1 时执行恢复出厂并清零 */
+void Params_PollFactoryReset(void);
 
 /* 自动轮换（推荐用法） */
 PS_Result PS_Save(const SaveParams_t *params);

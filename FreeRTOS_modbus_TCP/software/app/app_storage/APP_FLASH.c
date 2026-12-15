@@ -4,6 +4,8 @@
 #include "app_w25q128.h"
 #include "w25q128.h"
 #include "main.h"
+#include "usertype.h" /* g_b_factory_reset_req */
+#include "w5500_conf.h" /* w5500_apply_params */
 
 /* 全局参数变量，平时业务代码只操作这个 RAM 变量 */
 SaveParams_t g_save_params;
@@ -473,6 +475,52 @@ PS_Result PS_EraseAll(void)
     }
     s_ps_base = PS_BASE_ADDR;
     return PS_OK;
+}
+
+/* ============================================================
+ *  恢复出厂设置
+ *  - Params_FactoryReset()     : 擦除参数主备两区，重新写入出厂默认值
+ *  - Params_PollFactoryReset() : 周期调用，检测 g_b_factory_reset_req，
+ *                                为 1 时执行一次恢复出厂并自动清零
+ * ============================================================ */
+bool Params_FactoryReset(void)
+{
+    if (PS_EraseAll() != PS_OK)
+        return false;
+
+    PS_LoadDefaults(&g_save_params);
+
+    /* 写回一份默认值；失败不致命：下次上电读不到有效记录时会自动用默认值 */
+    (void)PS_Save(&g_save_params);
+
+    /* 立即用默认参数重配 W5500，无需重启设备 */
+    w5500_apply_params(g_save_params.tcp_ip, g_save_params.subnet_mask,
+                       g_save_params.gateway, g_save_params.mac_addr);
+    return true;
+}
+
+void Params_PollFactoryReset(void)
+{
+    if (!g_b_factory_reset_req)
+        return;
+
+    g_b_factory_reset_req = 0; /* 先清零，避免擦写期间被重复触发 */
+
+    if (Params_FactoryReset())
+    {
+#if UART_ENABLE
+        printf("factory reset done: IP=%d.%d.%d.%d port=%d\r\n",
+               (int)g_save_params.tcp_ip[0], (int)g_save_params.tcp_ip[1],
+               (int)g_save_params.tcp_ip[2], (int)g_save_params.tcp_ip[3],
+               (int)g_save_params.tcp_port);
+#endif
+    }
+    else
+    {
+#if UART_ENABLE
+        printf("factory reset failed\r\n");
+#endif
+    }
 }
 
 void Params_LoadAtPowerOn(void)

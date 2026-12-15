@@ -115,22 +115,9 @@ int main(void)
 #endif
     PS_Init(); // 初始化PS
 
-    HAL_Delay(200);                              //  延时200ms
-    W25Q128_ReadBuffer(0x000000, &data_read, 1); // 读取数据
-    printf("data_read: %d\r\n", data_read);
-    if (data_read != 192)
-    {
-        W25Q128_WriteBufferNoErase(0x000000, local_ip, 4);
-#if UART_ENABLE
-        printf("local_ip NG\r\n");
-#endif
-    }
-    else
-    {
-#if UART_ENABLE
-        printf("local_ip OK\r\n");
-#endif
-    }
+    /* 用 Flash 中保存的参数重配 W5500：让持久化的 IP/掩码/网关/MAC 真正生效 */
+    w5500_apply_params(g_save_params.tcp_ip, g_save_params.subnet_mask,
+                       g_save_params.gateway, g_save_params.mac_addr);
     HAL_Delay(200);
     freertos_test(); // 初始化FreeRTOS
 

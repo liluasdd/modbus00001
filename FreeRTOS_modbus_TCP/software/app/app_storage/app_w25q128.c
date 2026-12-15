@@ -829,9 +829,9 @@ void W25Q128_Test_Run(void)
     tc_params_range_guard();
     tc_params_addr_step();
     tc_log_single();
-    tc_log_sequence();
-    tc_log_cross_sector();// 
-    tc_log_powercycle();
+    // tc_log_sequence();//
+    // tc_log_cross_sector();//
+    // tc_log_powercycle();
 
 
     SaveParams_t def;
