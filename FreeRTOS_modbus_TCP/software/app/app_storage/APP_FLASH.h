@@ -11,7 +11,7 @@
 typedef struct __attribute__((packed))
 {
     /* ===== 公共头部 ===== */
-    uint16_t magic;   // 0xA55A，上电校验用
+    uint16_t magic;   // 
     uint16_t version; // 参数版本号，升级兼容用
 
     /* ===== 采集参数 ===== */
@@ -98,28 +98,34 @@ typedef struct __attribute__((packed))
 #define W25Q_SECTOR_SIZE 4096u
 #define W25Q_MEM_TOTAL_SIZE (16u * 1024u * 1024u) /* W25Q128 总容量 */
 
-/* ---------- 参数区：2 扇区追加式，每条记录 68B（16B 头 + 49B 载荷，对齐到 4）---------- */
-#define PS_SECTOR_COUNT 2u                                          /* 2 个扇区交替，任一时刻至少一份有效 */
+/* ---------- 参数区：主区(第1、2扇区) + 备份区(第3、4扇区)，各 2 扇区追加式 ---------- */
+#define PS_SECTOR_COUNT 2u                                          /* 每区 2 个扇区，追加式写入 */
 #define PS_RECORD_SIZE 68u                                          /* sizeof(PS_Header)=16 + sizeof(SaveParams_t)=49 */
-#define PS_RECORDS_PER_SECTOR (W25Q_SECTOR_SIZE / PS_RECORD_SIZE)   /* 60 条/扇区（末 16B 弃用） */
-#define PS_TOTAL_RECORDS (PS_SECTOR_COUNT * PS_RECORDS_PER_SECTOR)  /* 共 120 条历史 */
-#define d_BASE_ADDR 0x00040000u /* 参数区起点：必须紧跟在 OTA 元数据主备区(0x30000/0x31000)之后 */
+#define PS_RECORDS_PER_SECTOR (W25Q_SECTOR_SIZE / PS_RECORD_SIZE)   /* 60 条/扇区 */
+#define PS_TOTAL_RECORDS (PS_SECTOR_COUNT * PS_RECORDS_PER_SECTOR)  /* 每区 120 条历史 */
+
+#define PS_SECTOR0_RESERVED 0x00000000u  /* 第 0 扇区（0x0000~0x0FFF）保留，不做任何分配 */
+#define d_BASE_ADDR 0x00001000u          /* 参数区主：第 1、2 扇区（0x1000~0x2FFF） */
 #define PS_TOTAL_SIZE (PS_SECTOR_COUNT * W25Q_SECTOR_SIZE)
-#define PS_END_ADDR (d_BASE_ADDR + PS_TOTAL_SIZE)
+#define PS_END_ADDR (d_BASE_ADDR + PS_TOTAL_SIZE)   /* 0x3000 */
+
+#define PS_BACKUP_ADDR 0x00003000u       /* 参数备份区：第 3、4 扇区（0x3000~0x4FFF） */
+#define PS_BACKUP_END_ADDR (PS_BACKUP_ADDR + PS_TOTAL_SIZE) /* 0x5000 */
+
 typedef char _ps_record_fits[(PS_RECORD_SIZE * PS_RECORDS_PER_SECTOR <= W25Q_SECTOR_SIZE) ? 1 : -1];
 
-/* ---------- 告警日志区（多扇区环形，磨损均衡）：0x44000 ~ 0x48000 ---------- */
-#define LOG_SECTOR_COUNT 4u /* 可按需增大，寿命 ∝ 扇区数 */
+/* ---------- 告警日志区（多扇区环形，磨损均衡）：第 5~8 扇区 ---------- */
+#define LOG_SECTOR_COUNT 4u /* 可按需增大，寿命与扇区数成正比 */
 #define LOG_RECORD_SIZE 10u                                       /* = sizeof(AlarmLogRec_t) */
-#define LOG_RECORDS_PER_SEC (W25Q_SECTOR_SIZE / LOG_RECORD_SIZE) /* 409 条/扇区（末 6 字节弃用） */
+#define LOG_RECORDS_PER_SEC (W25Q_SECTOR_SIZE / LOG_RECORD_SIZE) /* 409 条/扇区 */
 typedef char _alarm_rec_size[(sizeof(AlarmLogRec_t) == LOG_RECORD_SIZE) ? 1 : -1];
-#define LOG_START PS_END_ADDR                                    /* 紧跟参数区，不与 OTA 区重叠 */
+#define LOG_START PS_BACKUP_END_ADDR                             /* 紧跟参数备份区，不与 OTA 区重叠 */
 #define LOG_TOTAL_SIZE (LOG_SECTOR_COUNT * W25Q_SECTOR_SIZE)
 #define LOG_END (LOG_START + LOG_TOTAL_SIZE)
 
-/* ---------- 旧版日志区（app_w25q128.c 遗留实现专用）：0x1000 ~ 0x9000 ---------- */
-#define LEGACY_LOG_START 0x00001000u
-#define LEGACY_LOG_SECTOR_COUNT 8u
+/* ---------- 旧版日志区（app_w25q128.c 遗留实现专用）：挪到日志区之后 ---------- */
+#define LEGACY_LOG_START 0x00009000u
+#define LEGACY_LOG_SECTOR_COUNT 1u
 #define LEGACY_LOG_END (LEGACY_LOG_START + LEGACY_LOG_SECTOR_COUNT * W25Q_SECTOR_SIZE)
 
 #define d_VERSION 0x0100u /* 参数版本号：必须 ≤ 0xFFFF（PS_Header.version / SaveParams_t.version 都是 uint16_t），改结构体字段就 +1 */
@@ -127,17 +133,21 @@ typedef char _alarm_rec_size[(sizeof(AlarmLogRec_t) == LOG_RECORD_SIZE) ? 1 : -1
 
 /* ============================================================
  *  分区隔离编译期断言：任一断言不成立即编译失败，
- *  从源头杜绝参数区/日志区/OTA 区互相写花。
+ *  从源头杜绝参数区/备份区/日志区/OTA 区互相写花。
  * ============================================================ */
-/* 1. 参数区必须落在 OTA 元数据主备区之后 */
-typedef char _ps_after_ota[(d_BASE_ADDR >= (EXT_META_BAK_ADDR + 0x1000u)) ? 1 : -1];
-/* 2. 参数区与日志区不得重叠 */
-typedef char _log_after_ps[(LOG_START >= PS_END_ADDR) ? 1 : -1];
-/* 3. 日志区不得越过 Flash 容量 */
+/* 1. 第 0 扇区必须留空：参数区起点不得早于第 1 扇区 */
+typedef char _sector0_reserved[(d_BASE_ADDR >= W25Q_SECTOR_SIZE) ? 1 : -1];
+/* 2. 备份区必须紧跟主区之后 */
+typedef char _ps_backup_after_ps[(PS_BACKUP_ADDR >= PS_END_ADDR) ? 1 : -1];
+/* 3. 参数区（含备份）不得进入 OTA A 槽 */
+typedef char _ps_before_ota[(PS_BACKUP_END_ADDR <= EXT_SLOT_A_ADDR) ? 1 : -1];
+/* 4. 日志区必须在备份区之后 */
+typedef char _log_after_ps[(LOG_START >= PS_BACKUP_END_ADDR) ? 1 : -1];
+/* 5. 日志区不得越过 Flash 容量 */
 typedef char _log_in_flash[(LOG_END <= W25Q_MEM_TOTAL_SIZE) ? 1 : -1];
-/* 4. 旧版日志区必须整段落在 OTA A 槽之前，且不与参数区重叠 */
-typedef char _legacy_log_isolated[(LEGACY_LOG_END <= EXT_SLOT_A_ADDR) ? 1 : -1];
-/* 5. OTA 三个区彼此不得重叠 */
+/* 6. 旧版日志区必须在日志区之后，且不进入 OTA A 槽 */
+typedef char _legacy_log_isolated[(LEGACY_LOG_START >= LOG_END && LEGACY_LOG_END <= EXT_SLOT_A_ADDR) ? 1 : -1];
+/* 7. OTA 三个区彼此不得重叠 */
 typedef char _ota_a_b_isolated[(EXT_SLOT_B_ADDR >= (EXT_SLOT_A_ADDR + EXT_SLOT_SIZE)) ? 1 : -1];
 typedef char _ota_b_meta_isolated[(EXT_META_ADDR >= (EXT_SLOT_B_ADDR + EXT_SLOT_SIZE)) ? 1 : -1];
 typedef char _ota_meta_bak_isolated[(EXT_META_BAK_ADDR >= (EXT_META_ADDR + 0x1000u)) ? 1 : -1];

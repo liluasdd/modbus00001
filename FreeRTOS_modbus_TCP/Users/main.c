@@ -113,7 +113,6 @@ int main(void)
 #if DEBUG_UART_ENABLE
     printf("hello world 小路\r\n"); //  打印 hello world
 #endif
-    CRC_CompareTest();
     PS_Init(); // 初始化PS
 
     HAL_Delay(200);                              //  延时200ms
