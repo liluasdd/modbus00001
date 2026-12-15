@@ -511,6 +511,22 @@ void ntp_timer_init(void)
 //   Jump_To_Application();
 // }
 
+/* 用新参数重配 W5500
+ * 恢复出厂、参数下发后调用，让新 IP/掩码/网关/MAC 立即生效，无需重启设备。
+ * 注意：内部会复位 W5500 并重开 socket，当前 TCP 连接会被断开。 */
+void w5500_apply_params(const u8 *ip, const u8 *sub, const u8 *gw, const u8 *mac_addr)
+{
+    if (ip != 0 && sub != 0 && gw != 0 && mac_addr != 0)
+    {
+        memcpy(local_ip, ip, 4);
+        memcpy(subnet, sub, 4);
+        memcpy(gateway, gw, 4);
+        memcpy(mac, mac_addr, 6);
+    }
+
+    w5500_init(); /* 复位芯片 + 重设 MAC/IP + 分配缓冲 + 重开 socket + listen */
+}
+
 void w5500_init(void)
 {
 #if 1

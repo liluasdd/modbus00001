@@ -5,6 +5,7 @@
 #include "touch.h"
 #include "w5500_conf.h"
 #include "app_w25q128.h"
+#include "APP_FLASH.h" /* g_save_params / PS_Init */
 
 /* Private includes ----------------------------------------------------------*/
 
@@ -74,7 +75,10 @@ int main(void)
 #endif
 
 #if 1
-    w5500_init();
+    PS_Init(); /* 先读 Flash 参数（内部完成 W25Q128 初始化） */
+    /* 用 Flash 中保存的参数初始化 W5500：持久化的 IP/掩码/网关/MAC 直接生效 */
+    w5500_apply_params(g_save_params.tcp_ip, g_save_params.subnet_mask,
+                       g_save_params.gateway, g_save_params.mac_addr);
 #endif
 
 /* 定时器4初始化 */
@@ -113,25 +117,6 @@ int main(void)
 #if DEBUG_UART_ENABLE
     printf("hello world 小路\r\n"); //  打印 hello world
 #endif
-    CRC_CompareTest();
-    PS_Init(); // 初始化PS
-
-    HAL_Delay(200);                              //  延时200ms
-    W25Q128_ReadBuffer(0x000000, &data_read, 1); // 读取数据
-    printf("data_read: %d\r\n", data_read);
-    if (data_read != 192)
-    {
-        W25Q128_WriteBufferNoErase(0x000000, local_ip, 4);
-#if UART_ENABLE
-        printf("local_ip NG\r\n");
-#endif
-    }
-    else
-    {
-#if UART_ENABLE
-        printf("local_ip OK\r\n");
-#endif
-    }
     HAL_Delay(200);
     freertos_test(); // 初始化FreeRTOS
 

@@ -174,6 +174,7 @@ void task2(void *pvParams)
                 }
 
                 vDiag_Uptime_Update();
+                Params_PollFactoryReset(); /* 检测恢复出厂请求标志，置 1 时执行并清零 */
             }
 
             if (R_key_anxiaOpen == 1)

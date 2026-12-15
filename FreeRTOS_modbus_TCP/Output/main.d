@@ -109,3 +109,4 @@
 ..\..\output\main.o: ..\..\software\app\app_storage\app_w25q128.h
 ..\..\output\main.o: ..\..\software\bsp\bsp_storage\w25q128.h
 ..\..\output\main.o: ..\..\software\app\app_storage\APP_FLASH.h
+..\..\output\main.o: ..\..\software\app\app_storage\APP_FLASH.h

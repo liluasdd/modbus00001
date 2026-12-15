@@ -7,32 +7,30 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-extern bool W25Q128_Init(void); // 初始化W25Q128存储器
-extern bool W25Q128_EraseSector(uint32_t addr);
+/* ======================= 底层读写 ======================= */
+extern bool W25Q128_Init(void);                    /* 初始化 W25Q128 存储器 */
+extern bool W25Q128_EraseSector(uint32_t addr);    /* 擦除一个扇区（4KB） */
 extern bool W25Q128_WritePage(uint32_t addr, const uint8_t *data, uint16_t len);
-extern bool W25Q128_WriteByte(uint32_t addr, uint8_t data);
 extern bool W25Q128_WriteBufferNoErase(uint32_t addr, const uint8_t *data, uint16_t len);
 extern bool W25Q128_WriteBuffer(uint32_t addr, const uint8_t *data, uint16_t len);
 extern bool W25Q128_ReadBuffer(uint32_t addr, uint8_t *data, uint16_t len);
-extern bool W25Q128_SaveParams(const SaveParams_t *p);
-extern bool W25Q128_LoadParams(SaveParams_t *p);
-// extern void W25Q128_SaveAlarmLog(uint8_t *new_log);
-// extern bool W25Q128_SaveAlarmLog(const uint8_t *new_log);
-extern void W25Q128_Params_Test(void);
-/* 存储层读写测试用例集（7 条 TC，破坏性：会覆盖参数区与日志区） */
-extern void W25Q128_Test_Run(void);
-extern bool W25Q_Bus_EraseSector(uint32_t addr);
 
+/* ======================= 总线互斥与硬件 CRC ======================= */
 extern void W25Q_Bus_Init(void);
-extern bool W25Q_Bus_ReadBuffer(uint32_t addr, uint8_t *data, uint16_t len);
-extern void CRC_CompareTest(void);
-extern uint32_t crc32_hardware(const SaveParams_t *p);
-// extern void W25Q128_LogRecover(void);
-bool W25Q128_LogRecover(void);
 extern void W25Q_Bus_Lock(void);
 extern void W25Q_Bus_Unlock(void);
+extern bool W25Q_Bus_EraseSector(uint32_t addr);
+extern bool W25Q_Bus_ReadBuffer(uint32_t addr, uint8_t *data, uint16_t len);
+extern uint32_t crc32_hardware(const SaveParams_t *p);
 
-/* ======================= 新增/修正宏 ======================= */
+/* ======================= 参数区 / 日志区（实现在 APP_FLASH.c） ======================= */
+bool W25Q128_LogRecover(void);
+
+/* ======================= 存储层自检（破坏性，仅调试用） ======================= */
+/* 8 条 TC，会覆盖参数区与日志区；量产通过 W25Q_ENABLE_SELF_TEST=0 关闭 */
+extern void W25Q128_Test_Run(void);
+
+/* ======================= 分区宏（唯一来源见 APP_FLASH.h） ======================= */
 typedef struct
 {
     uint32_t magic;       /* 槽位有效魔数 */
@@ -48,32 +46,13 @@ typedef struct
 #define W25Q_LOG_START LEGACY_LOG_START
 #define W25Q_LOG_RECORD 10u
 #define PS_START d_BASE_ADDR /* 参数区起点：与 APP_FLASH.c 的 PS_* 实现共用同一分区 */
-/* --- 单扇区版本：日志区严格锁死在一个扇区内，末条不跨扇区 --- */
+
 #define W25Q_LOG_END (W25Q_LOG_START + W25Q_SECTOR_SIZE)  /* 0x2000 上界(不含) */
 #define W25Q_LOG_CAP (W25Q_SECTOR_SIZE / W25Q_LOG_RECORD) /* 单扇区容量 = 409 条 */
 
-/* --- 多扇区磨损均衡版本（推荐量产使用） ---
- * 用连续 N 个扇区轮转写日志，写满一个就擦下一个，
- * 擦写寿命直接放大 W25Q_LOG_SECTOR_COUNT 倍。
- */
 #define W25Q_LOG_SECTOR_COUNT LEGACY_LOG_SECTOR_COUNT                 /* 参与轮转的扇区个数，见 APP_FLASH.h */
-#define W25Q_LOG_AREA_SIZE (W25Q_LOG_SECTOR_COUNT * W25Q_SECTOR_SIZE) /* 多扇区日志区总字节数       */
-#define W25Q_LOG_AREA_END (W25Q_LOG_START + W25Q_LOG_AREA_SIZE)       /* 多扇区区末(不含)           */
-#define W25Q_LOG_PER_SECTOR W25Q_LOG_CAP                              /* 每扇区能放多少条           */
-
-/* ======================= 对外接口 ======================= */
-
-/* 上电初始化：扫描日志区恢复写指针（掉电不丢）。必须在任何写日志前调用。 */
-void W25Q128_LogInit(void);
-
-/* 追加保存一条报警日志（单扇区版，原方案三修正）。
- * new_log 指向长度 W25Q_LOG_RECORD 字节。返回 true 成功。 */
-bool W25Q128_SaveAlarmLog(uint8_t *new_log);
-
-/* 追加保存一条报警日志（多扇区磨损均衡版，推荐量产）。 */
-bool W25Q128_SaveAlarmLog_WS(uint8_t *new_log);
-
-/* 读取最近 n 条日志到 buf（倒序，buf 容量需 >= n*W25Q_LOG_RECORD）。返回实际条数。 */
-uint32_t W25Q128_ReadRecentLogs(uint8_t *buf, uint32_t n);
+#define W25Q_LOG_AREA_SIZE (W25Q_LOG_SECTOR_COUNT * W25Q_SECTOR_SIZE) /* 多扇区日志区总字节数 */
+#define W25Q_LOG_AREA_END (W25Q_LOG_START + W25Q_LOG_AREA_SIZE)       /* 多扇区区末(不含) */
+#define W25Q_LOG_PER_SECTOR W25Q_LOG_CAP                              /* 每扇区能放多少条 */
 
 #endif
