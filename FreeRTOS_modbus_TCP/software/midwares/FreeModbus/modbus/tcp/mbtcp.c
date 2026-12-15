@@ -65,9 +65,16 @@ void eMBTCPStart(void)// 启动Modbus_TCP从站
 void eMBTCPStop(void)
 {
     /* Make sure that no more clients are connected. */
-    vMBTCPPortDisable();
+    vMBTCPPortDisable();// 禁用Modbus_TCP从站端口
 }
-
+/* ----------------------- Modbus TCP --------------------------------------*/
+/**
+ * @brief 接收Modbus_TCP数据
+ * @param pucRcvAddress 接收地址
+ * @param ppucFrame 接收数据指针
+ * @param pusLength 接收数据长度指针
+ * @return eMBErrorCode 状态码
+ */
 eMBErrorCode
 eMBTCPReceive(UCHAR *pucRcvAddress, UCHAR **ppucFrame, USHORT *pusLength)
 {
@@ -102,7 +109,13 @@ eMBTCPReceive(UCHAR *pucRcvAddress, UCHAR **ppucFrame, USHORT *pusLength)
     }
     return eStatus;
 }
-
+/**
+ * @brief 发送Modbus_TCP数据
+ * @param _unused 未使用参数
+ * @param pucFrame 发送数据指针
+ * @param usLength 发送数据长度
+ * @return eMBErrorCode 状态码
+ */
 eMBErrorCode
 eMBTCPSend(UCHAR _unused, const UCHAR *pucFrame, USHORT usLength)
 {

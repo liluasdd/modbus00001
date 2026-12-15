@@ -104,5 +104,6 @@
 ..\..\output\ctp.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
 ..\..\output\ctp.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\ctp.o: ..\..\software\app\app_storage\APP_FLASH.h
+..\..\output\ctp.o: ..\..\software\app\app_storage\ota_layout.h
 ..\..\output\ctp.o: ..\..\software\bsp\bsp_tft_lcd\touch.h
 ..\..\output\ctp.o: ..\..\software\bsp\bsp_tft_lcd\ctiic.h

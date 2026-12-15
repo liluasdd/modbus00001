@@ -103,6 +103,7 @@
 ..\..\output\main.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
 ..\..\output\main.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\main.o: ..\..\software\app\app_storage\APP_FLASH.h
+..\..\output\main.o: ..\..\software\app\app_storage\ota_layout.h
 ..\..\output\main.o: ..\..\software\bsp\bsp_tft_lcd\touch.h
 ..\..\output\main.o: ..\..\software\bsp\bsp_tft_lcd\CTP.h
 ..\..\output\main.o: ..\..\software\app\app_storage\app_w25q128.h

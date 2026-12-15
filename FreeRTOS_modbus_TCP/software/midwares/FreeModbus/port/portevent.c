@@ -37,9 +37,7 @@ static QueueHandle_t xEventQueue = NULL;
 // static eMBEventType eQueuedEvent;
 // static BOOL xEventInQueue;
 #endif
-#if freertos_canopen
 
-#endif
 /* ----------------------- Start implementation -----------------------------*/
 
 // 事件队列初始化
@@ -140,17 +138,9 @@ BOOL xMBPortEventGet(eMBEventType *eEvent)
     return FALSE;
 #endif
 #if freertos_modbus_tcp
-    return (xQueueReceive(xEventQueue, eEvent, 0) == pdPASS) ? TRUE : FALSE;
+    return (xQueueReceive(xEventQueue, eEvent, 0) == pdPASS) ? TRUE : FALSE;// 非阻塞获取事件
     // BOOL xEventHappened = FALSE;
-    // if (xEventInQueue)
-    // {
-    //     *eEvent = eQueuedEvent;
-    //     xEventInQueue = FALSE;
-    //     xEventHappened = TRUE;
-    // }
+    // if (xEventInQueue) { *eEvent = eQueuedEvent; xEventInQueue = FALSE;  xEventHappened = TRUE; }
     // return xEventHappened;
-#endif
-#if freertos_canopen
-
 #endif
 }

@@ -114,6 +114,10 @@ void vMBTCPPortDisable(void)
     close(MB_TCP_SOCKET);
 }
 
+/**
+ * @brief 轮询 Modbus TCP 端口，检查是否有新的请求
+ * @return TRUE 如果有新的请求，FALSE 否则
+ */
 BOOL xMBTCPPortPollRequest(void)
 {
 

@@ -104,6 +104,7 @@
 ..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
 ..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\w5500_conf.o: ..\..\software\app\app_storage\APP_FLASH.h
+..\..\output\w5500_conf.o: ..\..\software\app\app_storage\ota_layout.h
 ..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\w5500.h
 ..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\socket.h
 ..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\utility.h

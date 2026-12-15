@@ -1,9 +1,11 @@
-#if 1 /*外部Flash*/
+#if 1  /*w25q128 外部Flash*/
+
 #ifndef _APP_FLASH_H_
 #define _APP_FLASH_H_
 
 #include "gpio.h"
-
+#include "ota_layout.h" /* OTA 区边界：参数区/日志区必须与它隔离 */
+#include <stdbool.h>
 
 #if freertos_modbus_tcp
 typedef struct __attribute__((packed))
@@ -77,28 +79,84 @@ typedef union
     volatile u64 R_Flash64[128];
 } FLASH_Power_typedef;
 
+/* 精简日志记录：主站 + 从站 + 报错码，全部整数（无浮点，需要显示时再换算）。
+ * 10 字节/条 -> 每个 4KB 扇区可存 409 条，4 扇区共 1636 条。 */
+typedef struct __attribute__((packed))
+{
+    uint32_t seq;   /* 全局递增序号，掉电后靠它找最新一条 */
+    uint16_t err;   /* 报错码：0x0000=无错，0xFFFF=空槽 */
+    uint8_t master; /* 主站地址 */
+    uint8_t slave;  /* 从站地址 */
+    uint16_t crc16; /* 覆盖前 8 字节的 CRC16-CCITT */
+} AlarmLogRec_t;
+
+/* ============================================================
+ *  一、Flash 统一分区表（#5）
+ *  所有区域起止/扇区数只在这一处派生；改大小后编译期断言先报错，
+ *  杜绝到现场把别的区写花。
+ * ============================================================ */
+#define W25Q_SECTOR_SIZE 4096u
+#define W25Q_MEM_TOTAL_SIZE (16u * 1024u * 1024u) /* W25Q128 总容量 */
+
+/* ---------- 参数区：2 扇区追加式，每条记录 68B（16B 头 + 49B 载荷，对齐到 4）---------- */
+#define PS_SECTOR_COUNT 2u                                          /* 2 个扇区交替，任一时刻至少一份有效 */
+#define PS_RECORD_SIZE 68u                                          /* sizeof(PS_Header)=16 + sizeof(SaveParams_t)=49 */
+#define PS_RECORDS_PER_SECTOR (W25Q_SECTOR_SIZE / PS_RECORD_SIZE)   /* 60 条/扇区（末 16B 弃用） */
+#define PS_TOTAL_RECORDS (PS_SECTOR_COUNT * PS_RECORDS_PER_SECTOR)  /* 共 120 条历史 */
+#define d_BASE_ADDR 0x00040000u /* 参数区起点：必须紧跟在 OTA 元数据主备区(0x30000/0x31000)之后 */
+#define PS_TOTAL_SIZE (PS_SECTOR_COUNT * W25Q_SECTOR_SIZE)
+#define PS_END_ADDR (d_BASE_ADDR + PS_TOTAL_SIZE)
+typedef char _ps_record_fits[(PS_RECORD_SIZE * PS_RECORDS_PER_SECTOR <= W25Q_SECTOR_SIZE) ? 1 : -1];
+
+/* ---------- 告警日志区（多扇区环形，磨损均衡）：0x44000 ~ 0x48000 ---------- */
+#define LOG_SECTOR_COUNT 4u /* 可按需增大，寿命 ∝ 扇区数 */
+#define LOG_RECORD_SIZE 10u                                       /* = sizeof(AlarmLogRec_t) */
+#define LOG_RECORDS_PER_SEC (W25Q_SECTOR_SIZE / LOG_RECORD_SIZE) /* 409 条/扇区（末 6 字节弃用） */
+typedef char _alarm_rec_size[(sizeof(AlarmLogRec_t) == LOG_RECORD_SIZE) ? 1 : -1];
+#define LOG_START PS_END_ADDR                                    /* 紧跟参数区，不与 OTA 区重叠 */
+#define LOG_TOTAL_SIZE (LOG_SECTOR_COUNT * W25Q_SECTOR_SIZE)
+#define LOG_END (LOG_START + LOG_TOTAL_SIZE)
+
+/* ---------- 旧版日志区（app_w25q128.c 遗留实现专用）：0x1000 ~ 0x9000 ---------- */
+#define LEGACY_LOG_START 0x00001000u
+#define LEGACY_LOG_SECTOR_COUNT 8u
+#define LEGACY_LOG_END (LEGACY_LOG_START + LEGACY_LOG_SECTOR_COUNT * W25Q_SECTOR_SIZE)
+
 #define d_VERSION 0x0100u /* 参数版本号：必须 ≤ 0xFFFF（PS_Header.version / SaveParams_t.version 都是 uint16_t），改结构体字段就 +1 */
 #define d_HEADER_SIZE 16u
-#define d_BASE_ADDR 0x00010000u /* 参数区起点，与 APP_FLASH.c 的 PS_BASE_ADDR 保持一致 */
+
+/* ============================================================
+ *  分区隔离编译期断言：任一断言不成立即编译失败，
+ *  从源头杜绝参数区/日志区/OTA 区互相写花。
+ * ============================================================ */
+/* 1. 参数区必须落在 OTA 元数据主备区之后 */
+typedef char _ps_after_ota[(d_BASE_ADDR >= (EXT_META_BAK_ADDR + 0x1000u)) ? 1 : -1];
+/* 2. 参数区与日志区不得重叠 */
+typedef char _log_after_ps[(LOG_START >= PS_END_ADDR) ? 1 : -1];
+/* 3. 日志区不得越过 Flash 容量 */
+typedef char _log_in_flash[(LOG_END <= W25Q_MEM_TOTAL_SIZE) ? 1 : -1];
+/* 4. 旧版日志区必须整段落在 OTA A 槽之前，且不与参数区重叠 */
+typedef char _legacy_log_isolated[(LEGACY_LOG_END <= EXT_SLOT_A_ADDR) ? 1 : -1];
+/* 5. OTA 三个区彼此不得重叠 */
+typedef char _ota_a_b_isolated[(EXT_SLOT_B_ADDR >= (EXT_SLOT_A_ADDR + EXT_SLOT_SIZE)) ? 1 : -1];
+typedef char _ota_b_meta_isolated[(EXT_META_ADDR >= (EXT_SLOT_B_ADDR + EXT_SLOT_SIZE)) ? 1 : -1];
+typedef char _ota_meta_bak_isolated[(EXT_META_BAK_ADDR >= (EXT_META_ADDR + 0x1000u)) ? 1 : -1];
 
 /* ---------- 返回码 ---------- */
 typedef enum
 {
-    PS_OK = 0,
-    PS_MIGRATED = 1,
-    PS_ERR_ERASE = -1,
-    PS_ERR_WRITE = -2,
-    PS_ERR_READ = -3,
-    PS_ERR_MAGIC = -4,
-    PS_ERR_CRC = -5,
-    PS_ERR_PARAM = -6,
-    PS_ERR_VERSION = -7, /* 新增：版本/结构体不兼容 */
+    PS_OK = 0,// 成功
+    PS_MIGRATED = 1,// 升级成功
+    PS_ERR_ERASE = -1,// 擦除错误
+    PS_ERR_WRITE = -2,// 写入错误
+    PS_ERR_READ = -3,// 读取错误
+    PS_ERR_MAGIC = -4,// 魔数错误
+    PS_ERR_CRC = -5,// CRC 错误
+    PS_ERR_PARAM = -6,// 参数错误
+    PS_ERR_VERSION = -7,// 新增：版本/结构体不兼容
 } PS_Result;
 
 /* ================= EEPROM 配置 ================= */
-
-
-
 
 void PS_Init(void);
 void PS_LoadDefaults(SaveParams_t *p);
@@ -114,6 +172,11 @@ PS_Result PS_LoadFromSlot(uint8_t slot, SaveParams_t *params);
 /* 擦除所有槽位（恢复出厂 / 结构体大改后强制重来） */
 PS_Result PS_EraseAll(void);
 
+/* ================= 告警日志接口（实现在 APP_FLASH.c） ================= */
+void AL_LogInit(void);
+bool AL_LogAppend(const AlarmLogRec_t *in);
+uint16_t AL_LogReadRecent(AlarmLogRec_t *out, uint16_t n);
+bool AL_LogClear(void);
 
 /*定义数据属性---------------------*/
 

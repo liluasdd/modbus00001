@@ -104,3 +104,4 @@
 ..\..\output\ctiic.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
 ..\..\output\ctiic.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\ctiic.o: ..\..\software\app\app_storage\APP_FLASH.h
+..\..\output\ctiic.o: ..\..\software\app\app_storage\ota_layout.h

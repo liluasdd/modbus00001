@@ -46,6 +46,7 @@
         "app_flash.h": "c",
         "app_time.h": "c",
         "htim.h": "c",
-        "bsp_spi.h": "c"
+        "bsp_spi.h": "c",
+        "semphr.h": "c"
     }
 }

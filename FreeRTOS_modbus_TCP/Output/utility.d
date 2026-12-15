@@ -106,3 +106,4 @@
 ..\..\output\utility.o: ..\..\software\bsp\bsp_storage\bkp_storage.h
 ..\..\output\utility.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\utility.o: ..\..\software\app\app_storage\APP_FLASH.h
+..\..\output\utility.o: ..\..\software\app\app_storage\ota_layout.h

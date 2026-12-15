@@ -104,6 +104,7 @@
 ..\..\output\app_w25q128.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
 ..\..\output\app_w25q128.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\app_w25q128.o: ..\..\software\app\app_storage\APP_FLASH.h
+..\..\output\app_w25q128.o: ..\..\software\app\app_storage\ota_layout.h
 ..\..\output\app_w25q128.o: ..\..\software\bsp\bsp_storage\w25q128.h
 ..\..\output\app_w25q128.o: ..\..\software\app\app_storage\APP_FLASH.h
 ..\..\output\app_w25q128.o: ..\..\software\app\app_storage\APP_FLASH.h

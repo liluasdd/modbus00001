@@ -104,6 +104,7 @@
 ..\..\output\mb.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
 ..\..\output\mb.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\mb.o: ..\..\software\app\app_storage\APP_FLASH.h
+..\..\output\mb.o: ..\..\software\app\app_storage\ota_layout.h
 ..\..\output\mb.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
 ..\..\output\mb.o: ..\..\software\midwares\FreeModbus\modbus\include\mbfunc.h
 ..\..\output\mb.o: ..\..\software\midwares\FreeModbus\modbus\include\modbus_diag.h

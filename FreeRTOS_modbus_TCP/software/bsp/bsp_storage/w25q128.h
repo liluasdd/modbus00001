@@ -18,7 +18,10 @@
 #define FLASH_SectorErase                       0x20    // 擦除扇区指令
 #define FLASH_DummyByte                         0xFF    // 用于擦除时填充的字节
 
-void w25q128_init(void);//初始化W25Q128存储器
+extern u32 g_w25q_spi_err_cnt;
+
+// void w25q128_init(void);//初始化W25Q128存储器
+bool W25Q128_LogRecover(void);
 void w25q128_spi_init(void);//初始化SPI接口
 uint16_t w25q128_read_id(void);//读取W25Q128存储器的制造商ID
 void w25q128_read_data(uint32_t address, uint8_t *data, uint32_t size);//从W25Q128存储器读取数据

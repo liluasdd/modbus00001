@@ -104,3 +104,4 @@
 ..\..\output\app_time.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
 ..\..\output\app_time.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\app_time.o: ..\..\software\app\app_storage\APP_FLASH.h
+..\..\output\app_time.o: ..\..\software\app\app_storage\ota_layout.h

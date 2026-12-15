@@ -1498,7 +1498,13 @@ BaseType_t xQueueGiveFromISR( QueueHandle_t xQueue,
     return xReturn;
 }
 /*-----------------------------------------------------------*/
-
+/**
+ * @brief 从队列接收一个消息
+ * @param xQueue 队列句柄
+ * @param pvBuffer 接收消息的缓冲区指针
+ * @param xTicksToWait 等待时间（单位：任务时钟周期）
+ * @return pdPASS 如果成功接收消息，否则返回 errQUEUE_EMPTY
+ */
 BaseType_t xQueueReceive( QueueHandle_t xQueue,
                           void * const pvBuffer,
                           TickType_t xTicksToWait )

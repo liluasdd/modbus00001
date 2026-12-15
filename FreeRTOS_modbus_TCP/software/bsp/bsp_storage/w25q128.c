@@ -3,20 +3,23 @@
 SPI_HandleTypeDef spi_handle = {0};
 void w25q128_spi_init(void)
 {
-    spi_handle.Instance = SPI1;                                    // SPI1实例
-    spi_handle.Init.Mode = SPI_MODE_MASTER;                        // 主模式
-    spi_handle.Init.Direction = SPI_DIRECTION_2LINES;              // 双线模式
-    spi_handle.Init.DataSize = SPI_DATASIZE_8BIT;                  // 8位数据大小
-    spi_handle.Init.CLKPolarity = SPI_POLARITY_LOW;                /* CPOL = 0 */
-    spi_handle.Init.CLKPhase = SPI_PHASE_1EDGE;                    /* CPHA = 0 */
-    spi_handle.Init.NSS = SPI_NSS_SOFT;                            // 软件控制NSS
-    spi_handle.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_256; // 256分频
-    spi_handle.Init.FirstBit = SPI_FIRSTBIT_MSB;                   // 最高位先发送
-    spi_handle.Init.TIMode = SPI_TIMODE_DISABLE;                   // 禁用TIM模式
-    spi_handle.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;   // 禁用CRC校验
-    spi_handle.Init.CRCPolynomial = 7;                             // CRC多项式
+    spi_handle.Instance = SPI1;                                   // SPI1实例
+    spi_handle.Init.Mode = SPI_MODE_MASTER;                       // 主模式
+    spi_handle.Init.Direction = SPI_DIRECTION_2LINES;             // 双线模式
+    spi_handle.Init.DataSize = SPI_DATASIZE_8BIT;                 // 8位数据大小
+    spi_handle.Init.CLKPolarity = SPI_POLARITY_LOW;               /* CPOL = 0 */
+    spi_handle.Init.CLKPhase = SPI_PHASE_1EDGE;                   /* CPHA = 0 */
+    spi_handle.Init.NSS = SPI_NSS_SOFT;                           // 软件控制NSS
+    spi_handle.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16; // 16分频
+    // spi_handle.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_64; // 64分频
+    // spi_handle.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_256; // 256分频
+    spi_handle.Init.FirstBit = SPI_FIRSTBIT_MSB;                 // 最高位先发送
+    spi_handle.Init.TIMode = SPI_TIMODE_DISABLE;                 // 禁用TIM模式
+    spi_handle.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE; // 禁用CRC校验
+    spi_handle.Init.CRCPolynomial = 7;                           // CRC多项式
     HAL_SPI_Init(&spi_handle);
 }
+u32 g_w25q_spi_err_cnt = 0;
 /**
  * @brief 发送并接收一个字节数据
  *
@@ -25,9 +28,22 @@ void w25q128_spi_init(void)
  */
 uint8_t w25q128_spi_swap_byte(uint8_t data)
 {
-    uint8_t recv_data = 0;
-    HAL_SPI_TransmitReceive(&spi_handle, &data, &recv_data, 1, 1000); /* 发送并接收一个字节数据 */
-    return recv_data;
+    uint8_t recv_data = FLASH_DummyByte;
+    uint32_t retry;
+    for (retry = 0; retry < 3u; retry++)
+    {
+        if (HAL_SPI_TransmitReceive(&spi_handle, &data, &recv_data, 1, 10) == HAL_OK)
+            return recv_data;
+        __HAL_SPI_CLEAR_OVRFLAG(&spi_handle); // 清除溢出标志位
+    }
+
+    g_w25q_spi_err_cnt++;
+
+    return FLASH_DummyByte;
+    // 方案二
+    //  uint8_t recv_data = 0;
+    //  HAL_SPI_TransmitReceive(&spi_handle, &data, &recv_data, 1, 1000); /* 发送并接收一个字节数据 */
+    //  return recv_data;
 }
 
 // void w25q128_init(void)
@@ -90,11 +106,14 @@ void w25q128_wait_busy(void)
         ;
 }
 
+/**
+ * @param address 要发送的地址
+ */
 void w25q128_send_address(uint32_t address)
 {
     w25q128_spi_swap_byte(address >> 16);
     w25q128_spi_swap_byte(address >> 8);
-    w25q128_spi_swap_byte(address);
+    w25q128_spi_swap_byte(address); //
 }
 
 /**

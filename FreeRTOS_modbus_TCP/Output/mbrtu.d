@@ -104,4 +104,5 @@
 ..\..\output\mbrtu.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
 ..\..\output\mbrtu.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\mbrtu.o: ..\..\software\app\app_storage\APP_FLASH.h
+..\..\output\mbrtu.o: ..\..\software\app\app_storage\ota_layout.h
 ..\..\output\mbrtu.o: ..\..\software\midwares\FreeModbus\modbus\rtu\mbcrc.h

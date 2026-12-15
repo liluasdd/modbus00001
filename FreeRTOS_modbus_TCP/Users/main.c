@@ -114,10 +114,8 @@ int main(void)
     printf("hello world 小路\r\n"); //  打印 hello world
 #endif
     CRC_CompareTest();
-    adc_value = W25Q128_Init();
-#if UART_ENABLE
-    printf("W25Q128_Init: %d\r\n", adc_value);
-#endif
+    PS_Init(); // 初始化PS
+
     HAL_Delay(200);                              //  延时200ms
     W25Q128_ReadBuffer(0x000000, &data_read, 1); // 读取数据
     printf("data_read: %d\r\n", data_read);

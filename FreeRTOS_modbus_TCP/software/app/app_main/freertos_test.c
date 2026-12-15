@@ -9,6 +9,8 @@
 #include <string.h> // ← 提供 strlen
 #include "touch.h"
 #include "APP_FLASH.h"
+#include "gpio.h"
+#include "app_w25q128.h"
 /* ----------------------- added content 新加 ----------------------------------*/
 #include "modbus_diag.h"
 
@@ -147,6 +149,16 @@ void task2(void *pvParams)
                     {
                         read_val = 0;
                         Log_Send(LOG_INFO, "BAT:%d", g_bat_v); // 发送给任务三，打印电池电压
+#if W25Q_ENABLE_SELF_TEST
+                        {
+                            static bool s_w25q_tested = false; // 存储测试只跑一次，避免反复擦写
+                            if (!s_w25q_tested)
+                            {
+                                s_w25q_tested = true;
+                                W25Q128_Test_Run(); // TC1~TC7，结果见串口
+                            }
+                        }
+#endif
                     }
                 }
                 // if (R_Task == 2)

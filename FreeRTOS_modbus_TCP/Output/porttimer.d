@@ -104,3 +104,4 @@
 ..\..\output\porttimer.o: ..\..\software\bsp\bsp_w5500\w5500_conf.h
 ..\..\output\porttimer.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\porttimer.o: ..\..\software\app\app_storage\APP_FLASH.h
+..\..\output\porttimer.o: ..\..\software\app\app_storage\ota_layout.h

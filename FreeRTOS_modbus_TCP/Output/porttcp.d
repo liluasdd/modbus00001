@@ -108,3 +108,4 @@
 ..\..\output\porttcp.o: ..\..\software\bsp\bsp_storage\bkp_storage.h
 ..\..\output\porttcp.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\porttcp.o: ..\..\software\app\app_storage\APP_FLASH.h
+..\..\output\porttcp.o: ..\..\software\app\app_storage\ota_layout.h
