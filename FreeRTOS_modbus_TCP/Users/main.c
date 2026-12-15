@@ -117,6 +117,7 @@ int main(void)
 #if DEBUG_UART_ENABLE
     printf("hello world 小路\r\n"); //  打印 hello world
 #endif
+
     HAL_Delay(200);
     freertos_test(); // 初始化FreeRTOS
 
