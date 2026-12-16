@@ -144,10 +144,17 @@ bool W25Q128_EraseSector(uint32_t addr)
     {
         return false;
     }
-
     w25q128_erase_sector(addr & ~(W25Q_SECTOR_SIZE - 1u));
-    // return true;
     return (g_w25q_spi_err_cnt == err_before); /* 擦除期间出现 SPI 错误即判失败 */
+
+    // if (!w25q128_wait_busy(W25Q_WAIT_BUSY_TIMEOUT_ERASE_MS)) /* 先确认空闲 */
+    //     return;                                              /* 未空闲，别发 WREN */
+    // w25q128_writ_enable();                                   /* 空闲了，WREN 必被接受 */
+    // w25q128_CS_low;
+    // w25q128_spi_swap_byte(FLASH_SectorErase);
+    // w25q128_send_address(address);
+    // w25q128_CS_high;
+    // (void)w25q128_wait_busy(W25Q_WAIT_BUSY_TIMEOUT_ERASE_MS);
 }
 /**
  * @brief 写一页（最多 256 字节，不能跨页）
@@ -278,7 +285,7 @@ bool W25Q128_ReadBuffer(uint32_t addr, uint8_t *data, uint16_t len)
     }
 
     u32 err_before = g_w25q_spi_err_cnt;
-    w25q128_read_data(addr, data, len); ///* 读取数据 */
+    w25q128_read_data(addr, data, len);        ///* 读取数据 */
     return (g_w25q_spi_err_cnt == err_before); /* 读取期间出现 SPI 错误即判失败，数据不可信 */
 }
 
@@ -290,7 +297,6 @@ bool W25Q128_ReadBuffer(uint32_t addr, uint8_t *data, uint16_t len)
  */
 
 /* ================= 告警日志 ================= */
-
 
 /* ============ 公共：计算有效数据长度（crc 字段之前） ============ */
 static inline uint32_t param_len(const SaveParams_t *p)
@@ -347,7 +353,6 @@ bool W25Q128_LogRecover(void)
 {
     bool ok = false;
     uint8_t buf[W25Q_LOG_RECORD]; // 读取日志记录缓冲区
-
 
     W25Q_Bus_Lock(); // 加锁
     /* 扫描扇区，找到第一条整条记录全 0xFF 的空槽 */
@@ -425,8 +430,6 @@ out:
 /* ==================== 日志写指针（RAM 镜像，由 LogInit 恢复） ==================== */
 // static uint32_t log_addr = W25Q_LOG_START; /* 单扇区版：下一条写入地址        */
 
-
-
 /* #####################################################################
  *  一次性自检：写入已知数据并读回比对，验证分区与读写正确性
  *
@@ -456,7 +459,7 @@ out:
  *  TC2 参数范围保护
  *  TC3 参数地址步长
  *  TC4 参数校验
- *  TC5 日志写入    
+ *  TC5 日志写入
  *  TC6 日志读取
  *  TC7 日志跨扇区写入
  *  TC8 日志跨扇区读取
@@ -804,7 +807,7 @@ static void tc_params_addr_step(void)
 
 void W25Q128_Test_Run(void)
 {
-    uint32_t t0 = HAL_GetTick();// 测试开始时间
+    uint32_t t0 = HAL_GetTick(); // 测试开始时间
 
     s_tc_pass = 0u;
     s_tc_fail = 0u;
@@ -823,9 +826,8 @@ void W25Q128_Test_Run(void)
     tc_params_range_guard();
     tc_log_single();
     tc_log_sequence();
-    tc_log_cross_sector();// 
+    tc_log_cross_sector(); //
     tc_log_powercycle();
-
 
     SaveParams_t def;
     PS_LoadDefaults(&def);
@@ -845,6 +847,5 @@ void W25Q128_Test_Run(void)
               (unsigned long)s_tc_pass, (unsigned long)s_tc_fail,
               (unsigned long)(HAL_GetTick() - t0));
 }
-
 
 #endif /* 自检用例区 */

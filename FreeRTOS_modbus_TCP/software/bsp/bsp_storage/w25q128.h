@@ -18,6 +18,9 @@
 #define FLASH_SectorErase                       0x20    // 擦除扇区指令
 #define FLASH_DummyByte                         0xFF    // 用于擦除时填充的字节
 
+#define W25Q_WAIT_BUSY_TIMEOUT_PAGE_MS 10u   /* 页编程最大 3ms */
+#define W25Q_WAIT_BUSY_TIMEOUT_ERASE_MS 500u /* 扇区擦除最大 400ms */
+
 extern u32 g_w25q_spi_err_cnt;
 
 // void w25q128_init(void);//初始化W25Q128存储器

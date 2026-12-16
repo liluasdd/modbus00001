@@ -32,24 +32,19 @@ uint8_t w25q128_spi_swap_byte(uint8_t data)
     uint32_t retry;
     for (retry = 0; retry < 3u; retry++)
     {
-        if (HAL_SPI_TransmitReceive(&spi_handle, &data, &recv_data, 1, 10) == HAL_OK)
+        if (HAL_SPI_TransmitReceive(&spi_handle, &data, &recv_data, 1, 2) == HAL_OK)
             return recv_data;
+        if ((spi_handle.ErrorCode & HAL_SPI_ERROR_OVR) == 0u)
+            break; /* MODF / 其它错误，重试无意义，立即退出 */
+
+        // if (HAL_SPI_TransmitReceive(&spi_handle, &data, &recv_data, 1, 10) == HAL_OK)
+        //     return recv_data;
         __HAL_SPI_CLEAR_OVRFLAG(&spi_handle); // 清除溢出标志位
     }
-
     g_w25q_spi_err_cnt++;
 
     return FLASH_DummyByte;
-    // 方案二
-    //  uint8_t recv_data = 0;
-    //  HAL_SPI_TransmitReceive(&spi_handle, &data, &recv_data, 1, 1000); /* 发送并接收一个字节数据 */
-    //  return recv_data;
 }
-
-// void w25q128_init(void)
-// {
-//     w25q128_spi_init();
-// }
 
 uint16_t w25q128_read_id(void)
 {
@@ -63,8 +58,8 @@ uint16_t w25q128_read_id(void)
     device_id = w25q128_spi_swap_byte(FLASH_DummyByte) << 8;
     device_id |= w25q128_spi_swap_byte(FLASH_DummyByte);
 
-    w25q128_CS_high;
     // W25Q128_CS(1);
+    w25q128_CS_high;
     return device_id;
 }
 /**
@@ -96,15 +91,34 @@ uint8_t w25q128_read_sr1(void)
     return recv_data;
 }
 
+
 /**
- * @brief 等待空闲
- *
+ * @brief 等待芯片空闲（WIP 位清零）
+ * @param timeout_ms 最长等待时间(ms)
+ * @return true 已空闲；false 超时或 SPI 通信出错
  */
-void w25q128_wait_busy(void)
+bool w25q128_wait_busy(uint32_t timeout_ms)
 {
-    while ((w25q128_read_sr1() & 0x01) == 0x01)
-        ;
+    uint32_t start = HAL_GetTick();
+    uint32_t err0 = g_w25q_spi_err_cnt;
+
+    while ((w25q128_read_sr1() & 0x01u) == 0x01u)
+    {
+        if (g_w25q_spi_err_cnt != err0) /* SPI 已出错，读回的是假 0xFF，再等没意义 */
+            return false;
+
+        if ((HAL_GetTick() - start) >= timeout_ms) /* 无符号相减，天然处理 49 天回绕 */
+        {
+            g_w25q_spi_err_cnt++; /* 计入失败，上层靠它判错，见下文 */
+            return false;
+        }
+    }
+    return true;
 }
+// void w25q128_wait_busy(void)
+// {
+//     while ((w25q128_read_sr1() & 0x01) == 0x01);
+// }
 
 /**
  * @param address 要发送的地址
@@ -133,6 +147,7 @@ void w25q128_read_data(uint32_t address, uint8_t *data, uint32_t size)
     for (i = 0; i < size; i++)
         data[i] = w25q128_spi_swap_byte(FLASH_DummyByte);
     w25q128_CS_high;
+    // (void)w25q128_wait_busy(W25Q_WAIT_BUSY_TIMEOUT_PAGE_MS);
 }
 
 /**
@@ -156,7 +171,8 @@ void w25q128_write_page(uint32_t address, uint8_t *data, uint16_t size)
 
     w25q128_CS_high;
     // 等待空闲
-    w25q128_wait_busy();
+    // w25q128_wait_busy();
+    (void)w25q128_wait_busy(W25Q_WAIT_BUSY_TIMEOUT_PAGE_MS);
 }
 
 /**
@@ -166,18 +182,29 @@ void w25q128_write_page(uint32_t address, uint8_t *data, uint16_t size)
  */
 void w25q128_erase_sector(uint32_t address)
 {
-    // 写使能
-    w25q128_writ_enable();
-    // 等待空闲
-    w25q128_wait_busy();
-    // 拉低片选
+    if (!w25q128_wait_busy(W25Q_WAIT_BUSY_TIMEOUT_ERASE_MS))   /* 先确认空闲 */
+        return;                                                 /* 未空闲，别发 WREN */
+    w25q128_writ_enable();                                      /* 空闲了，WREN 必被接受 */
     w25q128_CS_low;
-    // 发送扇区擦除指令
     w25q128_spi_swap_byte(FLASH_SectorErase);
-    // 发送地址
     w25q128_send_address(address);
-    // 拉高片选
     w25q128_CS_high;
-    // 等待空闲
-    w25q128_wait_busy();
+    (void)w25q128_wait_busy(W25Q_WAIT_BUSY_TIMEOUT_ERASE_MS);
 }
+// void w25q128_erase_sector(uint32_t address)
+// {
+//     // 写使能
+//     w25q128_writ_enable();
+//     // 等待空闲
+//     w25q128_wait_busy();
+//     // 拉低片选
+//     w25q128_CS_low;
+//     // 发送扇区擦除指令
+//     w25q128_spi_swap_byte(FLASH_SectorErase);
+//     // 发送地址
+//     w25q128_send_address(address);
+//     // 拉高片选
+//     w25q128_CS_high;
+//     // 等待空闲
+//     w25q128_wait_busy();
+// }

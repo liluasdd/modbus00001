@@ -89,43 +89,43 @@ int main(void)
            g_save_params.tcp_ip[2], g_save_params.tcp_ip[3],
            g_save_params.subnet_mask[0], g_save_params.subnet_mask[1],
            g_save_params.subnet_mask[2], g_save_params.subnet_mask[3]);
-    printf("GW  : %d.%d.%d.%d  dhcp=%d\r\n",
-           g_save_params.gateway[0], g_save_params.gateway[1],
-           g_save_params.gateway[2], g_save_params.gateway[3],
-           (int)g_save_params.dhcp_enabled);
-    printf("MAC : %02X:%02X:%02X:%02X:%02X:%02X\r\n",
-           g_save_params.mac_addr[0], g_save_params.mac_addr[1],
-           g_save_params.mac_addr[2], g_save_params.mac_addr[3],
-           g_save_params.mac_addr[4], g_save_params.mac_addr[5]);
-    printf("TCP : port=%d unit=%d mode=%d conn=%d read=%d retry=%d en=%d\r\n",
-           (int)g_save_params.tcp_port, (int)g_save_params.tcp_unit_id,
-           (int)g_save_params.tcp_mode, (int)g_save_params.tcp_connect_timeout,
-           (int)g_save_params.tcp_read_timeout, (int)g_save_params.tcp_retry_times,
-           (int)g_save_params.tcp_enabled);
-    printf("RTU : addr=%d parity=%d baud=%lu\r\n",
-           (int)g_save_params.rtu_slave_addr, (int)g_save_params.rtu_parity,
-           (unsigned long)g_save_params.rtu_baudrate);
-    printf("MISC: temp=%d (x100) ver=0x%04X\r\n",
-           (int)g_save_params.temperature, (unsigned int)g_save_params.version);
-    printf("ADDR: resv=0x%06lX ps=0x%06lX bak=0x%06lX log=0x%06lX\r\n",
-           (unsigned long)PS_SECTOR0_RESERVED, (unsigned long)d_BASE_ADDR,
-           (unsigned long)PS_BACKUP_ADDR, (unsigned long)LOG_START);
-    printf("LAYOUT: ps %lu x %luB x %lu sec, bak same, log %lu sec x %lu rec\r\n",
-           (unsigned long)PS_TOTAL_RECORDS, (unsigned long)PS_RECORD_SIZE,
-           (unsigned long)PS_SECTOR_COUNT, (unsigned long)LOG_SECTOR_COUNT,
-           (unsigned long)LOG_RECORDS_PER_SEC);
-    printf("========================\r\n");
-    {
-        uint32_t ps_addr = 0u, ps_seq = 0u;
-        uint8_t ps_zone = 0u;
-        PS_GetActiveInfo(&ps_addr, &ps_seq, &ps_zone);
-        if (ps_addr != 0u)
-            printf("PS  : addr=0x%06lX seq=%lu zone=%s\r\n",
-                   (unsigned long)ps_addr, (unsigned long)ps_seq,
-                   ps_zone ? "backup" : "primary");
-        else
-            printf("PS  : no valid record, using defaults\r\n");
-    }
+    // printf("GW  : %d.%d.%d.%d  dhcp=%d\r\n",
+    //        g_save_params.gateway[0], g_save_params.gateway[1],
+    //        g_save_params.gateway[2], g_save_params.gateway[3],
+    //        (int)g_save_params.dhcp_enabled);
+    // printf("MAC : %02X:%02X:%02X:%02X:%02X:%02X\r\n",
+    //        g_save_params.mac_addr[0], g_save_params.mac_addr[1],
+    //        g_save_params.mac_addr[2], g_save_params.mac_addr[3],
+    //        g_save_params.mac_addr[4], g_save_params.mac_addr[5]);
+    // printf("TCP : port=%d unit=%d mode=%d conn=%d read=%d retry=%d en=%d\r\n",
+    //        (int)g_save_params.tcp_port, (int)g_save_params.tcp_unit_id,
+    //        (int)g_save_params.tcp_mode, (int)g_save_params.tcp_connect_timeout,
+    //        (int)g_save_params.tcp_read_timeout, (int)g_save_params.tcp_retry_times,
+    //        (int)g_save_params.tcp_enabled);
+    // printf("RTU : addr=%d parity=%d baud=%lu\r\n",
+    //        (int)g_save_params.rtu_slave_addr, (int)g_save_params.rtu_parity,
+    //        (unsigned long)g_save_params.rtu_baudrate);
+    // printf("MISC: temp=%d (x100) ver=0x%04X\r\n",
+    //        (int)g_save_params.temperature, (unsigned int)g_save_params.version);
+    // printf("ADDR: resv=0x%06lX ps=0x%06lX bak=0x%06lX log=0x%06lX\r\n",
+    //        (unsigned long)PS_SECTOR0_RESERVED, (unsigned long)d_BASE_ADDR,
+    //        (unsigned long)PS_BACKUP_ADDR, (unsigned long)LOG_START);
+    // printf("LAYOUT: ps %lu x %luB x %lu sec, bak same, log %lu sec x %lu rec\r\n",
+    //        (unsigned long)PS_TOTAL_RECORDS, (unsigned long)PS_RECORD_SIZE,
+    //        (unsigned long)PS_SECTOR_COUNT, (unsigned long)LOG_SECTOR_COUNT,
+    //        (unsigned long)LOG_RECORDS_PER_SEC);
+    // printf("========================\r\n");
+    // {
+    //     uint32_t ps_addr = 0u, ps_seq = 0u;
+    //     uint8_t ps_zone = 0u;
+    //     PS_GetActiveInfo(&ps_addr, &ps_seq, &ps_zone);
+    //     if (ps_addr != 0u)
+    //         printf("PS  : addr=0x%06lX seq=%lu zone=%s\r\n",
+    //                (unsigned long)ps_addr, (unsigned long)ps_seq,
+    //                ps_zone ? "backup" : "primary");
+    //     else
+    //         printf("PS  : no valid record, using defaults\r\n");
+    // }
 #endif
     /* 用 Flash 中保存的参数初始化 W5500：持久化的 IP/掩码/网关/MAC 直接生效 */
     w5500_apply_params(g_save_params.tcp_ip, g_save_params.subnet_mask,
@@ -165,7 +165,7 @@ int main(void)
     bsp_iwdgconfig(); // 初始化看门狗
     feed_watchdog();  // 刷新看门狗
 
-    stack_overflow_flag();
+    stack_overflow_flag();// 检查栈溢出标志位
 #if DEBUG_UART_ENABLE
     printf("hello world 小路\r\n"); //  打印 hello world
 #endif

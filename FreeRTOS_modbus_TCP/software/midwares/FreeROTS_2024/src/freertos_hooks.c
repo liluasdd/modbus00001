@@ -62,7 +62,7 @@ void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
 
 void stack_overflow_flag(void)
 {
-    if (g_stack_overflow_flag == 0xDEAD)
+    if (g_stack_overflow_flag == 0xDEAD)// 栈溢出标志位被设置
     {
         // 通过 LCD 或 串口 打印出上次是哪个任务溢出了
         // 例如：debug_printf("上次系统因任务 [%s] 栈溢出而重启！\r\n", g_overflow_task_name);
