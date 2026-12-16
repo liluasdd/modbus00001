@@ -28,6 +28,7 @@ char str_stack_high[10] = {0};
 uint32_t task_heartbeat[TASK_COUNT] = {0, 0, 0};
 extern u8 s_tim_500ms;
 u8 read_val = 0;
+u8 Flash_have = 0;
 extern u8 led_num;
 extern u8 w5500_ver;
 extern SPI_HandleTypeDef g_w5500_spi;
@@ -103,6 +104,7 @@ void task2(void *pvParams)
 {
     // BaseType_t ret = 0;
     // uint8_t num = 0;
+    Flash_have = 0;
     LCD_Clear(BLACK); // 清屏
     ADC_DMA_scan();
     LogQueue_Init(); // 初始化日志队列
@@ -143,12 +145,96 @@ void task2(void *pvParams)
                         Count_num++;
                     else
                         Count_num = 0;
-                    BKP_Unlock_Save_CRC();
                     read_val++;
                     if (read_val > 10)
                     {
+                        if (Flash_have && Flash_have < 10)
+                        {
+                            Flash_have++;
+                        }
+                        else
+                        {
+                            Flash_have = 0;
+                        }
                         read_val = 0;
-                        Log_Send(LOG_INFO, "BAT:%d", g_bat_v); // 发送给任务三，打印电池电压
+                        // Log_Send(LOG_INFO, "BAT:%d", g_bat_v); // 发送给任务三，打印电池电压
+                        Log_Send(LOG_INFO, "BAT:%d have:%d", g_bat_v, Flash_have); // 发送给任务三，打印电池电压
+                        BKP_Unlock_Save_CRC();
+                        if (g_b_flash_have_req && !Flash_have)
+                        {
+                            Flash_have = 1;
+                            g_b_flash_have_req = 0;
+                            /*数据保存*/
+                            g_save_params.tcp_ip[0] = 192u;
+                            g_save_params.tcp_ip[1] = 168u;
+                            g_save_params.tcp_ip[2] = 18u;
+                            if (g_save_params.tcp_ip[3] > 10)
+                            {
+                                g_save_params.tcp_ip[3] -= 10u;
+                            }
+                            if (g_save_params.tcp_ip[3] == 66u)
+                            {
+                                g_save_params.tcp_ip[3] = 68u;
+                            }
+                            if (g_save_params.tcp_ip[3] < 10)
+                            {
+                                g_save_params.tcp_ip[3] = 230u;
+                            }
+
+                            W25Q_Bus_Lock();                       /* 与日志、OTA 等 Flash 访问互斥 */
+                            PS_Result r = PS_Save(&g_save_params); /* 整包追加写：主区 + 备份区 */
+                            W25Q_Bus_Unlock();
+
+                            /*打印更新后的数据：从 Flash 回读校验，确认已持久化*/
+                            {
+                                SaveParams_t rb;
+                                PS_Result lr;
+                                W25Q_Bus_Lock();
+                                lr = PS_Load(&rb); /* 读回最新一条记录 */
+                                W25Q_Bus_Unlock();
+
+                                if (lr == PS_OK || lr == PS_MIGRATED)
+                                {
+                                    /* 每次保存后打印一行最新地址，方便直接看出变化 */
+                                    Log_Send(LOG_INFO, ">>> LATEST ADDR: %u.%u.%u.%u <<<",
+                                             (unsigned)rb.tcp_ip[0], (unsigned)rb.tcp_ip[1],
+                                             (unsigned)rb.tcp_ip[2], (unsigned)rb.tcp_ip[3]);
+
+                                    Log_Send(LOG_INFO, "IP  : %u.%u.%u.%u",
+                                             (unsigned)rb.tcp_ip[0], (unsigned)rb.tcp_ip[1],
+                                             (unsigned)rb.tcp_ip[2], (unsigned)rb.tcp_ip[3]);
+                                    Log_Send(LOG_INFO, "MASK: %u.%u.%u.%u GW: %u.%u.%u.%u",
+                                             (unsigned)rb.subnet_mask[0], (unsigned)rb.subnet_mask[1],
+                                             (unsigned)rb.subnet_mask[2], (unsigned)rb.subnet_mask[3],
+                                             (unsigned)rb.gateway[0], (unsigned)rb.gateway[1],
+                                             (unsigned)rb.gateway[2], (unsigned)rb.gateway[3]);
+                                    Log_Send(LOG_INFO, "MAC : %02X:%02X:%02X:%02X:%02X:%02X PORT:%u",
+                                             (unsigned)rb.mac_addr[0], (unsigned)rb.mac_addr[1],
+                                             (unsigned)rb.mac_addr[2], (unsigned)rb.mac_addr[3],
+                                             (unsigned)rb.mac_addr[4], (unsigned)rb.mac_addr[5],
+                                             (unsigned)rb.tcp_port);
+                                }
+                                else
+                                {
+                                    Log_Send(LOG_ERROR, "PS load back FAIL r=%d", (int)lr);
+                                }
+                                /*打印保存结果*/
+                                if (r == PS_OK)
+                                {
+                                    uint32_t addr = 0u, seq = 0u;
+                                    uint8_t zone = 0u;
+                                    PS_GetActiveInfo(&addr, &seq, &zone); // 获取当前活动记录的地址、序号和备份区
+                                    Log_Send(LOG_INFO, "PS save OK seq=%lu zone=%s addr=0x%06lX",
+                                             (unsigned long)seq, zone ? "bak" : "main",
+                                             (unsigned long)addr);
+                                }
+                                else
+                                {
+                                    Log_Send(LOG_ERROR, "PS save FAIL r=%d", (int)r);
+                                }
+                            }
+                        }
+
 #if W25Q_ENABLE_SELF_TEST
                         {
                             static bool s_w25q_tested = false; // 存储测试只跑一次，避免反复擦写

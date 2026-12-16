@@ -39,7 +39,7 @@ void KEY_Filter_processing(void) // 按键滤波处理，1ms一次
   }
 }
 
-void JudgeKey(void) // 按键业务处理，20ms一次
+void JudgeKey(void) // 按键业务处理
 {
   static u8 key_realxvalue = 0; // 按键松开时间计数
   if (key_value == 0x00)        // 所有按键都松开
@@ -155,6 +155,7 @@ void JudgeKey(void) // 按键业务处理，20ms一次
         R_Key.LongCT++;
       if ((R_Key.PressCT == 20) || (R_Key.PressCT == 30))
       {
+        g_b_flash_have_req = 1;
         //  if (R_Key.LongCT > 100)
         //  R_Key.PressCT = 24;
         //  else

@@ -23,35 +23,55 @@ static volatile uint16_t log_tail = 0; // 读指针
 int fputc(int ch, FILE *f)
 {
 #if 1
-    uint16_t next_head;
-    uint16_t current_tail;
-    // 极短的临界区：禁止调度和中断，防止读 tail 时被中断改了
-    taskENTER_CRITICAL();
-    next_head = (log_head + 1) % UART1_RX_BUF_SIZE;
-    current_tail = log_tail;
-    if (next_head == current_tail)
+    if (g_b_freertos_fputc_gonging)
     {
-        taskEXIT_CRITICAL();
-        return ch; // 缓冲区满，丢弃
-    }
-    log_buf[log_head] = (uint8_t)ch;
-    log_head = next_head;
-    taskEXIT_CRITICAL();
-    USART1->CR1 |= USART_CR1_TXEIE;
-    return ch;
-#else
-    uint16_t fputc_num = 0;
-    while ((USART1->SR & 0X40) == 0) /* 等待上一个字符发送完成 */
-    {
-        fputc_num++;
-        if (fputc_num > 65530)
+        uint16_t next_head;
+        uint16_t current_tail;
+        // 极短的临界区：禁止调度和中断，防止读 tail 时被中断改了
+        taskENTER_CRITICAL();
+        next_head = (log_head + 1) % UART1_RX_BUF_SIZE;
+        current_tail = log_tail;
+        if (next_head == current_tail)
         {
-            return ch;
+            taskEXIT_CRITICAL();
+            return ch; // 缓冲区满，丢弃
         }
+        log_buf[log_head] = (uint8_t)ch;
+        log_head = next_head;
+        taskEXIT_CRITICAL();
+        USART1->CR1 |= USART_CR1_TXEIE;
+        return ch;
     }
-    USART1->DR = (uint8_t)ch; /* 将要发送的字符 ch 写入到DR寄存器 */
+    else
+    {
+        uint16_t fputc_num = 65534u;
+
+        USART1->CR1 &= ~USART_CR1_TXEIE; /* 关发送中断，避免 ISR 同时写 DR */
+
+        while ((USART1->SR & USART_SR_TXE) == 0) /* 等发送寄存器空 */
+        {
+            if (--fputc_num == 0u)
+                return ch; /* 超时兜底，绝不死等 */
+        }
+
+        USART1->DR = (uint8_t)ch;
+        return ch;
+    }
+
+#else
+    uint16_t fputc_num = 65534u;
+
+    USART1->CR1 &= ~USART_CR1_TXEIE; /* 关发送中断，避免 ISR 同时写 DR */
+
+    while ((USART1->SR & USART_SR_TXE) == 0) /* 等发送寄存器空 */
+    {
+        if (--fputc_num == 0u)
+            return ch; /* 超时兜底，绝不死等 */
+    }
+
+    USART1->DR = (uint8_t)ch;
     return ch;
- #endif
+#endif
     // while ((USART2->SR & 0X40) == 0) /* 等待上一个字符发送完成 */
     // {fputc_num++;if (fputc_num > 65530){return ch;}}
     // USART2->DR = (uint8_t)ch; /* 将要发送的字符 ch 写入到DR寄存器 */

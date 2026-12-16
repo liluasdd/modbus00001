@@ -9,16 +9,16 @@
 typedef enum { LOG_DEBUG = 0, LOG_INFO, LOG_WARN, LOG_ERROR } LogLevel_t;
 
 typedef struct {
-    LogLevel_t level;// æ—¥å¿—çº§åˆ«
-    char msg[64];// æ—¥å¿—æ¶ˆæ¯ç¼“å†²åŒº
-    uint32_t tick_count;// è®°å½•å‘é€æ—¶é—´æˆ³
+    LogLevel_t level;// ÈÕÖ¾¼¶±ğ
+    char msg[64];// ÈÕÖ¾ÏûÏ¢»º³åÇø
+    uint32_t tick_count;// ¼ÇÂ¼·¢ËÍÊ±¼ä´Á
 } LogMsg_t;
 
 extern QueueHandle_t logQueue;
 extern LogMsg_t logMsg;
 
 void LogQueue_Init(void);
-void Log_Send(LogLevel_t level, const char *format, ...);  // â† æ”¹åï¼
+void Log_Send(LogLevel_t level, const char *format, ...);  // ¡û ¸ÄÃû£¡
 
 #endif
 

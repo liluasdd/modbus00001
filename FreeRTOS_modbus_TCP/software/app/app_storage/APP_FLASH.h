@@ -168,7 +168,7 @@ typedef enum
 
 /* ================= EEPROM 配置 ================= */
 
-void PS_Init(void);
+extern void PS_Init(void);
 /* 全局参数（RAM 副本），上电由 PS_Load 填充，业务代码只操作它 */
 extern SaveParams_t g_save_params;
 void PS_LoadDefaults(SaveParams_t *p);

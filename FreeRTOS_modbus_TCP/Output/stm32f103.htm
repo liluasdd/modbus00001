@@ -3,11 +3,11 @@
 <title>Static Call Graph - [..\..\Output\stm32f103.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image ..\..\Output\stm32f103.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060750: Last Updated: Tue Dec 15 17:57:27 2026
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060750: Last Updated: Wed Dec 16 14:59:21 2026
 <BR><P>
-<H3>Maximum Stack Usage =        480 bytes + Unknown(Cycles, Untraceable Function Pointers)</H3><H3>
+<H3>Maximum Stack Usage =        512 bytes + Unknown(Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
-main &rArr; PS_Init &rArr; Params_LoadAtPowerOn &rArr; PS_Load &rArr; ps_load_zone &rArr; ps_load_rec &rArr; ps_rec_read &rArr; W25Q128_ReadBuffer &rArr; w25q128_read_data &rArr; w25q128_send_address &rArr; w25q128_spi_swap_byte &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
+task2 &rArr; PS_Load &rArr; ps_load_zone &rArr; ps_load_rec &rArr; ps_rec_read &rArr; W25Q128_ReadBuffer &rArr; w25q128_read_data &rArr; w25q128_send_address &rArr; w25q128_spi_swap_byte &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 <P>
 <H3>
 Mutually Recursive functions
@@ -1131,7 +1131,7 @@ Global Symbols
 <LI><a href="#[115]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;close
 </UL>
 
-<P><STRONG><a name="[f1]"></a>JudgeKey</STRONG> (Thumb, 582 bytes, Stack size 0 bytes, key.o(i.JudgeKey))
+<P><STRONG><a name="[f1]"></a>JudgeKey</STRONG> (Thumb, 596 bytes, Stack size 0 bytes, key.o(i.JudgeKey))
 <BR><BR>[Called By]<UL><LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;TaskKey
 </UL>
 
@@ -1319,6 +1319,7 @@ Global Symbols
 
 <P><STRONG><a name="[140]"></a>PS_GetActiveInfo</STRONG> (Thumb, 26 bytes, Stack size 0 bytes, app_flash.o(i.PS_GetActiveInfo))
 <BR><BR>[Called By]<UL><LI><a href="#[39]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
+<LI><a href="#[47]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task2
 </UL>
 
 <P><STRONG><a name="[d9]"></a>PS_Init</STRONG> (Thumb, 58 bytes, Stack size 8 bytes, app_flash.o(i.PS_Init))
@@ -1340,6 +1341,7 @@ Global Symbols
 <BR>[Calls]<UL><LI><a href="#[df]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;ps_load_zone
 </UL>
 <BR>[Called By]<UL><LI><a href="#[dd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Params_LoadAtPowerOn
+<LI><a href="#[47]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task2
 </UL>
 
 <P><STRONG><a name="[e0]"></a>PS_LoadDefaults</STRONG> (Thumb, 144 bytes, Stack size 8 bytes, app_flash.o(i.PS_LoadDefaults))
@@ -1360,6 +1362,7 @@ Global Symbols
 </UL>
 <BR>[Called By]<UL><LI><a href="#[dd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Params_LoadAtPowerOn
 <LI><a href="#[e4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Params_FactoryReset
+<LI><a href="#[47]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task2
 </UL>
 
 <P><STRONG><a name="[e4]"></a>Params_FactoryReset</STRONG> (Thumb, 60 bytes, Stack size 8 bytes, app_flash.o(i.Params_FactoryReset))
@@ -1367,9 +1370,9 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[e5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;w5500_apply_params
 <LI><a href="#[e6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xMBTCPPortInit
-<LI><a href="#[e1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;PS_Save
 <LI><a href="#[e0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;PS_LoadDefaults
 <LI><a href="#[d6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;PS_EraseAll
+<LI><a href="#[e1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;PS_Save
 </UL>
 <BR>[Called By]<UL><LI><a href="#[e7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Params_PollFactoryReset
 </UL>
@@ -1377,8 +1380,8 @@ Global Symbols
 <P><STRONG><a name="[dd]"></a>Params_LoadAtPowerOn</STRONG> (Thumb, 62 bytes, Stack size 16 bytes, app_flash.o(i.Params_LoadAtPowerOn))
 <BR><BR>[Stack]<UL><LI>Max Depth = 448<LI>Call Chain = Params_LoadAtPowerOn &rArr; PS_Load &rArr; ps_load_zone &rArr; ps_load_rec &rArr; ps_rec_read &rArr; W25Q128_ReadBuffer &rArr; w25q128_read_data &rArr; w25q128_send_address &rArr; w25q128_spi_swap_byte &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
-<BR>[Calls]<UL><LI><a href="#[e1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;PS_Save
-<LI><a href="#[e0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;PS_LoadDefaults
+<BR>[Calls]<UL><LI><a href="#[e0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;PS_LoadDefaults
+<LI><a href="#[e1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;PS_Save
 <LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;PS_Load
 </UL>
 <BR>[Called By]<UL><LI><a href="#[d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;PS_Init
@@ -1536,9 +1539,9 @@ Global Symbols
 <P><STRONG><a name="[dc]"></a>W25Q128_LogRecover</STRONG> (Thumb, 144 bytes, Stack size 40 bytes, app_w25q128.o(i.W25Q128_LogRecover))
 <BR><BR>[Stack]<UL><LI>Max Depth = 240<LI>Call Chain = W25Q128_LogRecover &rArr; W25Q128_ReadBuffer &rArr; w25q128_read_data &rArr; w25q128_send_address &rArr; w25q128_spi_swap_byte &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
-<BR>[Calls]<UL><LI><a href="#[fb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q_Bus_Unlock
+<BR>[Calls]<UL><LI><a href="#[fa]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_ReadBuffer
+<LI><a href="#[fb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q_Bus_Unlock
 <LI><a href="#[f9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q_Bus_Lock
-<LI><a href="#[fa]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_ReadBuffer
 </UL>
 <BR>[Called By]<UL><LI><a href="#[d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;PS_Init
 </UL>
@@ -1587,14 +1590,15 @@ Global Symbols
 </UL>
 <BR>[Called By]<UL><LI><a href="#[102]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q_Bus_ReadBuffer
 <LI><a href="#[dc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_LogRecover
+<LI><a href="#[47]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task2
 </UL>
 
 <P><STRONG><a name="[102]"></a>W25Q_Bus_ReadBuffer</STRONG> (Thumb, 36 bytes, Stack size 24 bytes, app_w25q128.o(i.W25Q_Bus_ReadBuffer))
 <BR><BR>[Stack]<UL><LI>Max Depth = 224<LI>Call Chain = W25Q_Bus_ReadBuffer &rArr; W25Q128_ReadBuffer &rArr; w25q128_read_data &rArr; w25q128_send_address &rArr; w25q128_spi_swap_byte &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
-<BR>[Calls]<UL><LI><a href="#[fb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q_Bus_Unlock
+<BR>[Calls]<UL><LI><a href="#[fa]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_ReadBuffer
+<LI><a href="#[fb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q_Bus_Unlock
 <LI><a href="#[f9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q_Bus_Lock
-<LI><a href="#[fa]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_ReadBuffer
 </UL>
 <BR>[Called By]<UL><LI><a href="#[6e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;rec_read
 </UL>
@@ -1606,6 +1610,7 @@ Global Symbols
 </UL>
 <BR>[Called By]<UL><LI><a href="#[102]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q_Bus_ReadBuffer
 <LI><a href="#[dc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_LogRecover
+<LI><a href="#[47]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task2
 </UL>
 
 <P><STRONG><a name="[103]"></a>W5500_PHY_Check</STRONG> (Thumb, 30 bytes, Stack size 8 bytes, w5500_conf.o(i.W5500_PHY_Check))
@@ -1969,11 +1974,8 @@ Global Symbols
 <LI><a href="#[104]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Watchdog_Monitor
 </UL>
 
-<P><STRONG><a name="[40]"></a>fputc</STRONG> (Thumb, 82 bytes, Stack size 24 bytes, uart.o(i.fputc))
-<BR><BR>[Stack]<UL><LI>Max Depth = 32<LI>Call Chain = fputc &rArr; vPortExitCritical
-</UL>
-<BR>[Calls]<UL><LI><a href="#[d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortExitCritical
-<LI><a href="#[d2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortEnterCritical
+<P><STRONG><a name="[40]"></a>fputc</STRONG> (Thumb, 58 bytes, Stack size 8 bytes, uart.o(i.fputc))
+<BR><BR>[Stack]<UL><LI>Max Depth = 8<LI>Call Chain = fputc
 </UL>
 <BR>[Address Reference Count : 2]<UL><LI> printfa.o(i.__0vprintf)
 <LI> printfa.o(i.__0printf)
@@ -2077,7 +2079,7 @@ Global Symbols
 <LI><a href="#[193]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;w5500_init
 </UL>
 
-<P><STRONG><a name="[39]"></a>main</STRONG> (Thumb, 496 bytes, Stack size 24 bytes, main.o(i.main))
+<P><STRONG><a name="[39]"></a>main</STRONG> (Thumb, 530 bytes, Stack size 24 bytes, main.o(i.main))
 <BR><BR>[Stack]<UL><LI>Max Depth = 480<LI>Call Chain = main &rArr; PS_Init &rArr; Params_LoadAtPowerOn &rArr; PS_Load &rArr; ps_load_zone &rArr; ps_load_rec &rArr; ps_rec_read &rArr; W25Q128_ReadBuffer &rArr; w25q128_read_data &rArr; w25q128_send_address &rArr; w25q128_spi_swap_byte &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[e5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;w5500_apply_params
@@ -2316,19 +2318,24 @@ Global Symbols
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> freertos_test.o(i.freertos_test)
 </UL>
-<P><STRONG><a name="[47]"></a>task2</STRONG> (Thumb, 320 bytes, Stack size 8 bytes, freertos_test.o(i.task2))
-<BR><BR>[Stack]<UL><LI>Max Depth = 360<LI>Call Chain = task2 &rArr; Params_PollFactoryReset &rArr; Params_FactoryReset &rArr; PS_Save &rArr; ps_find_write_pos &rArr; ps_scan_best &rArr; ps_rec_read &rArr; W25Q128_ReadBuffer &rArr; w25q128_read_data &rArr; w25q128_send_address &rArr; w25q128_spi_swap_byte &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
+<P><STRONG><a name="[47]"></a>task2</STRONG> (Thumb, 734 bytes, Stack size 80 bytes, freertos_test.o(i.task2))
+<BR><BR>[Stack]<UL><LI>Max Depth = 512<LI>Call Chain = task2 &rArr; PS_Load &rArr; ps_load_zone &rArr; ps_load_rec &rArr; ps_rec_read &rArr; W25Q128_ReadBuffer &rArr; w25q128_read_data &rArr; w25q128_send_address &rArr; w25q128_spi_swap_byte &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[67]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Show_Str
 <LI><a href="#[cb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Log_Send
 <LI><a href="#[c7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LogQueue_Init
 <LI><a href="#[105]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;feed_watchdog
+<LI><a href="#[140]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;PS_GetActiveInfo
 <LI><a href="#[bc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LCD_Clear
 <LI><a href="#[181]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskDelay
 <LI><a href="#[183]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vDiag_Uptime_Update
 <LI><a href="#[6a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;u16_to_4digits
+<LI><a href="#[fb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q_Bus_Unlock
+<LI><a href="#[f9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q_Bus_Lock
 <LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;TaskKey
 <LI><a href="#[e7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Params_PollFactoryReset
+<LI><a href="#[e1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;PS_Save
+<LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;PS_Load
 <LI><a href="#[182]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Led_scan
 <LI><a href="#[62]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GetTick
 <LI><a href="#[79]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;BKP_Unlock_Save_CRC
@@ -2413,11 +2420,11 @@ Global Symbols
 <LI><a href="#[4e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskSwitchContext
 <LI><a href="#[4b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvTaskExitError
 <LI><a href="#[16b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskResumeAll
+<LI><a href="#[d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortExitCritical
+<LI><a href="#[d2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortEnterCritical
 <LI><a href="#[152]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortFree
 <LI><a href="#[151]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;pvPortMalloc
 <LI><a href="#[15b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvInsertBlockIntoFreeList
-<LI><a href="#[d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortExitCritical
-<LI><a href="#[d2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortEnterCritical
 <LI><a href="#[153]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvInitialiseNewTask
 <LI><a href="#[15f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskRemoveFromEventList
 <LI><a href="#[14e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskPriorityDisinherit
@@ -2491,7 +2498,6 @@ Global Symbols
 <LI><a href="#[120]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;eMBPoll
 <LI><a href="#[16b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskResumeAll
 <LI><a href="#[d1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Modbus_ResetRx
-<LI><a href="#[40]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fputc
 <LI><a href="#[14a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvCheckTasksWaitingTermination
 <LI><a href="#[148]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvAddNewTaskToReadyList
 <LI><a href="#[19b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskCheckForTimeOut
@@ -2516,7 +2522,6 @@ Global Symbols
 <LI><a href="#[120]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;eMBPoll
 <LI><a href="#[16b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskResumeAll
 <LI><a href="#[d1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Modbus_ResetRx
-<LI><a href="#[40]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fputc
 <LI><a href="#[14a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvCheckTasksWaitingTermination
 <LI><a href="#[148]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvAddNewTaskToReadyList
 <LI><a href="#[19b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskCheckForTimeOut

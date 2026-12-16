@@ -55,16 +55,17 @@ int main(void)
     CRC_Reg_Init();
     if (BKP_Unlock_Read_CRC())
     {
-        BKP_Unlock_OK();// 校验通过，不解锁备份域
+        BKP_Unlock_OK(); // 校验通过，不解锁备份域
     }
     else
     {
-        BKP_Unlock_moren();// 校验失败或首次运行，解锁备份域
+        BKP_Unlock_moren(); // 校验失败或首次运行，解锁备份域
     }
 
 #endif
 
 #if UART_ENABLE
+    g_b_freertos_fputc_gonging = 0;
     uart_init(194000); // 初始化串口1
 #endif
     Log_Init(); // 创建互斥锁
@@ -113,6 +114,7 @@ int main(void)
            (unsigned long)PS_TOTAL_RECORDS, (unsigned long)PS_RECORD_SIZE,
            (unsigned long)PS_SECTOR_COUNT, (unsigned long)LOG_SECTOR_COUNT,
            (unsigned long)LOG_RECORDS_PER_SEC);
+    printf("========================\r\n");
     {
         uint32_t ps_addr = 0u, ps_seq = 0u;
         uint8_t ps_zone = 0u;
@@ -150,7 +152,7 @@ int main(void)
 #endif
 #if MB_TCP_ENABLED
     eMBTCPInit(g_save_params.tcp_port); /* 初始化Modbus_TCP从站（端口来自 Flash 参数） */
-    eMBEnable();     /* 启用Modbus_TCP从站 */
+    eMBEnable();                        /* 启用Modbus_TCP从站 */
 #endif
     LCD_Init();                      // 初始化LCD
     tp_dev.touchtype |= USE_TP_TYPE; //// 电屏容触摸&电阻触摸
@@ -167,10 +169,9 @@ int main(void)
 #if DEBUG_UART_ENABLE
     printf("hello world 小路\r\n"); //  打印 hello world
 #endif
-
     HAL_Delay(200);
     freertos_test(); // 初始化FreeRTOS
-
+    g_b_freertos_fputc_gonging = 1;
     vTaskStartScheduler(); // 启动任务调度器
     while (1)
     {
