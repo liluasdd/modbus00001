@@ -22,7 +22,7 @@ extern "C"
 #define freertos_modbus_tcp 1
 #define LWIP_TCP_KEEPALIVE  1
 #define FreeRTOS_W25Q_Bus_Unlock_ONOFF 1
-#define W25Q_ENABLE_SELF_TEST 1         // 1 上电跑一次 W25Q128 读写自检（会覆盖参数区，量产必须为 0）
+#define W25Q_ENABLE_SELF_TEST 0         // 1 上电跑一次 W25Q128 读写自检（会覆盖参数区，量产必须为 0）
 #define freertos_canopen 0
 #define BKP_Unlock_ONOFF 1
 #define UART1_LOCK 0

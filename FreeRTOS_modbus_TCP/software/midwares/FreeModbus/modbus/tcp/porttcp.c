@@ -15,6 +15,8 @@ static UCHAR aucTCPBuf[MB_TCP_BUF_SIZE];
 static UCHAR aucRxStage[MB_TCP_BUF_SIZE];
 // 暂存区里当前剩余的字节数
 static USHORT usStageLen = 0;
+// 当前监听端口：由 xMBTCPPortInit 传入并缓存，重连时复用，避免端口写死
+static USHORT usMBTCPPort = 502;
 
 /**
  * @brief 初始化 Modbus TCP 端口
@@ -24,7 +26,8 @@ BOOL xMBTCPPortInit(USHORT usTCPPort)
 {
     /*1. 初始化 Socket：模式为 TCP Server，端口为 usTCPPort
     参数：Socket号, 模式, 端口号, 标志位*/
-    socket(MB_TCP_SOCKET, Sn_MR_TCP, usTCPPort, 0x00);
+    usMBTCPPort = usTCPPort; /* 缓存端口，供后续重连使用 */
+    socket(MB_TCP_SOCKET, Sn_MR_TCP, usMBTCPPort, 0x00);
 
     /* 配心跳 */
     IINCHIP_WRITE(Sn_KPALVTR(MB_TCP_SOCKET), 2);
@@ -149,7 +152,7 @@ BOOL xMBTCPPortPollRequest(void)
                 vTaskDelay(pdMS_TO_TICKS(1));
             }
 
-            socket(MB_TCP_SOCKET, Sn_MR_TCP, 502, 0x00);
+            socket(MB_TCP_SOCKET, Sn_MR_TCP, usMBTCPPort, 0x00);
             IINCHIP_WRITE(Sn_KPALVTR(MB_TCP_SOCKET), 2); // 2. 配心跳
             listen(MB_TCP_SOCKET);
             last_reconnect_tick = xTaskGetTickCount(); // 记录上次重连时间
@@ -192,7 +195,7 @@ BOOL xMBTCPPortPollRequest(void)
             break;
         case SOCK_CLOSED:
         {
-            socket(MB_TCP_SOCKET, Sn_MR_TCP, 502, 0x00); // 1. 开 Socket
+            socket(MB_TCP_SOCKET, Sn_MR_TCP, usMBTCPPort, 0x00); // 1. 开 Socket
             IINCHIP_WRITE(Sn_KPALVTR(MB_TCP_SOCKET), 2); // 2. 配心跳
             listen(MB_TCP_SOCKET);                       // 3. 进 LISTEN
 #if UART_ENABLE
@@ -246,7 +249,7 @@ BOOL xMBTCPPortPollRequest(void)
         close(MB_TCP_SOCKET);
 
         // 重新创建并监听
-        socket(MB_TCP_SOCKET, Sn_MR_TCP, 502, 0x00); // 1. 开 Socket
+        socket(MB_TCP_SOCKET, Sn_MR_TCP, usMBTCPPort, 0x00); // 1. 开 Socket
         IINCHIP_WRITE(Sn_KPALVTR(MB_TCP_SOCKET), 2); // 2. 配心跳
         listen(MB_TCP_SOCKET);                       // 3. 进 LISTEN
 

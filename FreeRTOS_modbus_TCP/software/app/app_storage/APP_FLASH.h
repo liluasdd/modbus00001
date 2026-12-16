@@ -180,6 +180,8 @@ void Params_PollFactoryReset(void);
 /* 自动轮换（推荐用法） */
 PS_Result PS_Save(const SaveParams_t *params);
 PS_Result PS_Load(SaveParams_t *params);
+/* 查询当前生效参数的 Flash 物理地址/序号/所在区(0=主区,1=备份区)；addr=0 表示用默认值 */
+void PS_GetActiveInfo(uint32_t *addr, uint32_t *seq, uint8_t *zone);
 
 /* 指定槽位（高级用法 / 调试） */
 PS_Result PS_SaveToSlot(uint8_t slot, const SaveParams_t *params);

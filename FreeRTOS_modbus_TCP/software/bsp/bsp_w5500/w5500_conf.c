@@ -84,7 +84,7 @@ u8 subnet[4] = {255, 255, 255, 0};       /*定义W5500默认子网掩码*/
 u8 gateway[4] = {192, 168, 18, 1};       /*定义W5500默认网关*/
 u8 dns_server[4] = {114, 114, 114, 114}; /*定义W5500默认DNS*/
 
-u16 local_port = 5000; /*定义本地端口*/
+u16 local_port = 502; /* 本地监听端口，可由 w5500_apply_params 更新 */
 
 /*定义远端IP信息*/
 u8 remote_ip[4] = {192, 168, 1, 102}; /*远端IP地址*/
@@ -511,21 +511,6 @@ void ntp_timer_init(void)
 //   Jump_To_Application();
 // }
 
-/* 用新参数重配 W5500
- * 恢复出厂、参数下发后调用，让新 IP/掩码/网关/MAC 立即生效，无需重启设备。
- * 注意：内部会复位 W5500 并重开 socket，当前 TCP 连接会被断开。 */
-void w5500_apply_params(const u8 *ip, const u8 *sub, const u8 *gw, const u8 *mac_addr)
-{
-    if (ip != 0 && sub != 0 && gw != 0 && mac_addr != 0)
-    {
-        memcpy(local_ip, ip, 4);
-        memcpy(subnet, sub, 4);
-        memcpy(gateway, gw, 4);
-        memcpy(mac, mac_addr, 6);
-    }
-
-    w5500_init(); /* 复位芯片 + 重设 MAC/IP + 分配缓冲 + 重开 socket + listen */
-}
 
 void w5500_init(void)
 {
@@ -568,7 +553,7 @@ void w5500_init(void)
     HAL_Delay(1); // 每 1ms 检查一次
   }
 
-  link_up = socket(MB_TCP_SOCKET, Sn_MR_TCP, 502, 0x00);
+  link_up = socket(MB_TCP_SOCKET, Sn_MR_TCP, local_port, 0x00);
   // printf("socket() ret=%d (SOCK_OK=%d)\r\n", link_up, 1);
   if (link_up == 1)
   {
@@ -580,4 +565,23 @@ void w5500_init(void)
   //   printf("Socket init failed!\r\n");
   // }
 #endif
+}
+
+/* 用新参数重配 W5500
+ * 恢复出厂、参数下发后调用，让新 IP/掩码/网关/MAC 立即生效，无需重启设备。
+ * 注意：内部会复位 W5500 并重开 socket，当前 TCP 连接会被断开。 */
+void w5500_apply_params(const u8 *ip, const u8 *sub, const u8 *gw, const u8 *mac_addr, u16 port)
+{
+    if (ip != 0 && sub != 0 && gw != 0 && mac_addr != 0)
+    {
+        memcpy(local_ip, ip, 4);
+        memcpy(subnet, sub, 4);
+        memcpy(gateway, gw, 4);
+        memcpy(mac, mac_addr, 6);
+    }
+
+    if (port != 0u)
+        local_port = port;
+
+    w5500_init(); /* 复位芯片 + 重设 MAC/IP + 分配缓冲 + 重开 socket + listen */
 }

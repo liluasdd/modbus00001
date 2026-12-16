@@ -1,17 +1,17 @@
 #ifndef _MB_PORTTCP_H
 #define _MB_PORTTCP_H
 
-#include "mb.h"     // FreeModbus æ ¸å¿ƒåº“
-//#include "w5500.h"  // W5500 é©±åŠ¨åº“
+#include "mb.h"     // FreeModbus ºËĞÄ¿â
+//#include "w5500.h"  // W5500 Çı¶¯¿â
 
-/* FreeModbus åº•å±‚è¦æ±‚å®ç°çš„ 5 ä¸ªæ¥å£ */
+/* FreeModbus µ×²ãÒªÇóÊµÏÖµÄ 5 ¸ö½Ó¿Ú */
 extern BOOL xMBTCPPortInit( USHORT usTCPPort );
 extern void vMBTCPPortClose( void );
 extern void vMBTCPPortDisable( void );
 extern BOOL xMBTCPPortGetRequest( UCHAR ** ppucMBTCPFrame, USHORT * usTCPLength );
 extern BOOL xMBTCPPortSendResponse( const UCHAR * pucMBTCPFrame, USHORT usTCPLength );
 
-/* ä½ è‡ªå·±æ·»åŠ çš„ W5500 ç½‘ç»œçŠ¶æ€ç›‘æµ‹å‡½æ•° */
+/* Äã×Ô¼ºÌí¼ÓµÄ W5500 ÍøÂç×´Ì¬¼à²âº¯Êı */
 extern void W5500_CheckLinkStatus(void);
 
 #endif

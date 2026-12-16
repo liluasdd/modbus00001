@@ -6,6 +6,8 @@
 #include "main.h"
 #include "usertype.h" /* g_b_factory_reset_req */
 #include "w5500_conf.h" /* w5500_apply_params */
+/* FreeModbus TCP 端口重开：运行时切换监听端口后立即生效 */
+extern BOOL xMBTCPPortInit(USHORT usTCPPort);
 
 /* 全局参数变量，平时业务代码只操作这个 RAM 变量 */
 SaveParams_t g_save_params;
@@ -21,6 +23,11 @@ u8 R_Flash_WB;
 
 /* 当前操作的区基址：主区或备份区，由 PS_Save / PS_Load 在两个区之间切换 */
 static uint32_t s_ps_base = PS_BASE_ADDR;
+
+/* 当前生效参数的物理位置（PS_Load 成功后记录；addr=0 表示用的是默认值） */
+static uint32_t s_act_addr = 0u;
+static uint32_t s_act_seq = 0u;
+static uint8_t s_act_zone = 0u; /* 0=主区, 1=备份区 */
 // #define PS_SECTOR_SIZE d_SECTOR_SIZE /* 每个槽独占一个 4KB 扇区 */
 
 /* ---------- 16 字节头部 ---------- */
@@ -420,9 +427,16 @@ static PS_Result ps_load_zone(SaveParams_t *params)
         tried_slot[n_tried] = bi;
         n_tried++;
 
-        PS_Result res = ps_load_rec(bs, bi, params, NULL);
+        uint32_t rec_seq = 0u;
+        PS_Result res = ps_load_rec(bs, bi, params, &rec_seq);
         if (res == PS_OK || res == PS_MIGRATED)
+        {
+            /* 记下这条记录的物理位置，供上层打印/核对用 */
+            s_act_addr = ps_rec_addr(bs, bi);
+            s_act_seq = rec_seq;
+            s_act_zone = (s_ps_base == PS_BACKUP_ADDR) ? 1u : 0u;
             return res;
+        }
 
         last_err = res;
     }
@@ -447,6 +461,17 @@ PS_Result PS_Load(SaveParams_t *params)
     s_ps_base = PS_BASE_ADDR;
 
     return (rb == PS_OK || rb == PS_MIGRATED) ? rb : r;
+}
+
+/* 查询当前生效参数的物理位置：addr=0 表示未使用 Flash 记录（用的是默认值） */
+void PS_GetActiveInfo(uint32_t *addr, uint32_t *seq, uint8_t *zone)
+{
+    if (addr != NULL)
+        *addr = s_act_addr;
+    if (seq != NULL)
+        *seq = s_act_seq;
+    if (zone != NULL)
+        *zone = s_act_zone;
 }
 
 /* ---------- 从 Flash 恢复参数：按 seq 从大到小依次尝试 ---------- */
@@ -495,7 +520,11 @@ bool Params_FactoryReset(void)
 
     /* 立即用默认参数重配 W5500，无需重启设备 */
     w5500_apply_params(g_save_params.tcp_ip, g_save_params.subnet_mask,
-                       g_save_params.gateway, g_save_params.mac_addr);
+                       g_save_params.gateway, g_save_params.mac_addr,
+                       g_save_params.tcp_port);
+
+    /* 协议栈的监听端口同步切到默认值，否则重连时仍用旧端口 */
+    (void)xMBTCPPortInit(g_save_params.tcp_port);
     return true;
 }
 
