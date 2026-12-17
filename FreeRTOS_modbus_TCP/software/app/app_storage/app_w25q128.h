@@ -31,15 +31,15 @@ bool W25Q128_LogRecover(void);
 extern void W25Q128_Test_Run(void);
 
 /* ======================= 分区宏（唯一来源见 APP_FLASH.h） ======================= */
-typedef struct
-{
-    uint32_t magic;       /* 槽位有效魔数 */
-    uint16_t version;     /* 存储格式版本 */
-    uint16_t payload_len; /* 紧随其后的 SaveParams_t 字节数 */
-    uint32_t seq;         /* 写序号，越大越新（挑最新槽） */
-    uint32_t payload_crc; /* 对 SaveParams_t 载荷计算 */
-    uint32_t header_crc;  /* 对本头除自身外字段计算（头自校验） */
-} PS_Header_t;
+// typedef struct
+// {
+//     uint32_t magic;       /* 槽位有效魔数 */
+//     uint16_t version;     /* 存储格式版本 */
+//     uint16_t payload_len; /* 紧随其后的 SaveParams_t 字节数 */
+//     uint32_t seq;         /* 写序号，越大越新（挑最新槽） */
+//     uint32_t payload_crc; /* 对 SaveParams_t 载荷计算 */
+//     uint32_t header_crc;  /* 对本头除自身外字段计算（头自校验） */
+// } PS_Header_t;
 
 /* 旧版日志区地址与扇区数统一由 APP_FLASH.h 的分区表给出，本文件不再重复定义，
  * 避免两处数值漂移后写到参数区/OTA 区里去。 */

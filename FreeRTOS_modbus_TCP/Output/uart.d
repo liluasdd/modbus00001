@@ -57,10 +57,6 @@
 ..\..\output\uart.o: ..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_mmc.h
 ..\..\output\uart.o: ..\..\software\bsp\bsp_other\uart.h
 ..\..\output\uart.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
-..\..\output\uart.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
-..\..\output\uart.o: ..\..\Users\main.h
-..\..\output\uart.o: ..\..\Users\usertype.h
-..\..\output\uart.o: ..\..\software\app\sys_monitor.h
 ..\..\output\uart.o: ..\..\software\midwares\FreeROTS_2024\inc\FreeRTOS.h
 ..\..\output\uart.o: ..\..\software\midwares\FreeROTS_2024\inc\FreeRTOSConfig.h
 ..\..\output\uart.o: ..\..\software\midwares\FreeROTS_2024\inc\projdefs.h
@@ -68,8 +64,14 @@
 ..\..\output\uart.o: ..\..\software\midwares\FreeROTS_2024\inc\deprecated_definitions.h
 ..\..\output\uart.o: ..\..\software\midwares\FreeROTS_2024\port\portmacro.h
 ..\..\output\uart.o: ..\..\software\midwares\FreeROTS_2024\inc\mpu_wrappers.h
+..\..\output\uart.o: ..\..\software\midwares\FreeROTS_2024\inc\semphr.h
+..\..\output\uart.o: ..\..\software\midwares\FreeROTS_2024\inc\queue.h
 ..\..\output\uart.o: ..\..\software\midwares\FreeROTS_2024\inc\task.h
 ..\..\output\uart.o: ..\..\software\midwares\FreeROTS_2024\inc\list.h
+..\..\output\uart.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
+..\..\output\uart.o: ..\..\Users\main.h
+..\..\output\uart.o: ..\..\Users\usertype.h
+..\..\output\uart.o: ..\..\software\app\sys_monitor.h
 ..\..\output\uart.o: ..\..\software\app\app_modubs\user_mb_app.h
 ..\..\output\uart.o: ..\..\software\midwares\FreeModbus\modbus\include\mb.h
 ..\..\output\uart.o: ..\..\software\midwares\FreeModbus\port\port.h
@@ -80,8 +82,6 @@
 ..\..\output\uart.o: ..\..\software\midwares\FreeModbus\modbus\include\mbconfig.h
 ..\..\output\uart.o: ..\..\software\midwares\FreeModbus\modbus\include\mbframe.h
 ..\..\output\uart.o: ..\..\software\midwares\FreeModbus\modbus\include\mbutils.h
-..\..\output\uart.o: ..\..\software\midwares\FreeROTS_2024\inc\semphr.h
-..\..\output\uart.o: ..\..\software\midwares\FreeROTS_2024\inc\queue.h
 ..\..\output\uart.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h
 ..\..\output\uart.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h
 ..\..\output\uart.o: ..\..\software\bsp\system\delay.h

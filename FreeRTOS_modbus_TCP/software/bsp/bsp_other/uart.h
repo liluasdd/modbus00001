@@ -6,6 +6,9 @@
 
 #include <stdint.h> // 提供标准整型 uint8\_t/uint32\_t
 
+#include "FreeRTOS.h"
+#include "semphr.h" // 提供 SemaphoreHandle_t 类型
+
 /* 错误代码 */
 #define UART_EOK 0      /* 没有错误 */
 #define UART_ERROR 1    /* 通用错误 */
@@ -24,8 +27,14 @@
         taskEXIT_CRITICAL();          \
     } while (0)
 
+extern SemaphoreHandle_t g_spiMutex;   /* SPI 总线锁（Flash 用） */
+extern SemaphoreHandle_t g_modbusMutex; /* Modbus RTU/TCP 共用锁 */
+#if UART1_LOCK
+extern SemaphoreHandle_t xLogMutex; /* UART1 打印锁 */
+#endif
+
 void uart_init(uint32_t bound); /* 串口初始化函数 */
-void Log_Init(void);
+void Mutex_Init(void);          /* 创建 g_spiMutex / g_modbusMutex / xLogMutex */
 void Log_Printf(const char *format, ...);
 
 #endif

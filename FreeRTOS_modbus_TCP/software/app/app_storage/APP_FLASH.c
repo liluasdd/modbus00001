@@ -4,7 +4,7 @@
 #include "app_w25q128.h"
 #include "w25q128.h"
 #include "main.h"
-#include "usertype.h" /* g_b_factory_reset_req */
+#include "usertype.h"   /* g_b_factory_reset_req */
 #include "w5500_conf.h" /* w5500_apply_params */
 /* FreeModbus TCP 端口重开：运行时切换监听端口后立即生效 */
 extern BOOL xMBTCPPortInit(USHORT usTCPPort);
@@ -210,7 +210,7 @@ static PS_Result ps_write_rec(uint32_t sec, uint32_t slot, const SaveParams_t *p
         return PS_ERR_PARAM;
 
     uint32_t sec_base = s_ps_base + sec * PS_SECTOR_SIZE; /* 跟随当前区：主区或备份区 */
-    uint32_t addr = ps_rec_addr(sec, slot); // 计算目标记录的地址
+    uint32_t addr = ps_rec_addr(sec, slot);               // 计算目标记录的地址
 
     /* 分区隔离：整条记录与所在扇区都必须落在参数区内 */
     if (!ps_range_ok(addr, PS_RECORD_SIZE) || !ps_range_ok(sec_base, PS_SECTOR_SIZE))
@@ -836,12 +836,13 @@ static unsigned int g_last_save_tick = 0; /* 上次落盘时刻(ms) */
 void Mark_Params_Dirty(void) /* 标记 g_save_params 已被修改 */
 {
     g_params_dirty = 1;
+    g_last_save_tick = HAL_GetTick(); /* 以最后一次改动为起点重新计时，实现"空闲 3s" */
 }
 
 /* 周期调用（建议放在 100ms 任务里）：脏且空闲超时才真正写一次 */
 void Params_SaveMaintenance(void)
 {
-    unsigned int now = 0; /* = HAL_GetTick() 或 xTaskGetTickCount()*portTICK_PERIOD_MS */
+    unsigned int now = HAL_GetTick();
 
     if (g_params_dirty && (now - g_last_save_tick) >= SAVE_IDLE_MS)
     {
@@ -873,15 +874,78 @@ void PS_Init(void)
     W25Q_Bus_Init(); // 初始化互斥锁
     RCC->AHBENR |= RCC_AHBENR_CRCEN;
     CRC->CR |= CRC_CR_RESET;
-    // W25Q128_Init(); // 初始化 W25Q128 存储
+    bool flash_ok = W25Q128_Init(); // 初始化 W25Q128 存储
 #if UART_ENABLE
-    printf("W25Q128_Init: %d\r\n", W25Q128_Init());
-#else
-    W25Q128_Init(); // 初始化 W25Q128 存储
+    printf("W25Q128_Init: %d\r\n", flash_ok);
 #endif
+
+    if (!flash_ok)
+    {
+        /* 芯片无响应（未焊/接线不良/上电异常）：不再扫日志区和参数区，
+         * 否则每一次读都要等忙超时，会把启动拖住几十秒甚至几分钟。
+         * 直接用默认参数；后续所有写入也会因驱动返回错误而失败，不会写坏数据。 */
+        PS_LoadDefaults(&g_save_params);
+        return;
+    }
+
     W25Q128_LogRecover();   // 恢复日志
     AL_LogInit();           // 初始化日志记录器
     Params_LoadAtPowerOn(); // 从 Flash 读回最新参数，覆盖 RAM 中的默认值
+
+    /* 端口兜底：参数异常读到 0 时退回 502，保证打印/W5500/协议栈三处一致 */
+    if (g_save_params.tcp_port == 0u)
+        g_save_params.tcp_port = 502;
+
+#if UART_ENABLE
+    /* 打印本次上电实际生效的配置，便于对照 Flash 参数 */
+    printf("===== params in use =====\r\n");
+    printf("IP  : %d.%d.%d.%d / %d.%d.%d.%d\r\n",
+           g_save_params.tcp_ip[0], g_save_params.tcp_ip[1],
+           g_save_params.tcp_ip[2], g_save_params.tcp_ip[3],
+           g_save_params.subnet_mask[0], g_save_params.subnet_mask[1],
+           g_save_params.subnet_mask[2], g_save_params.subnet_mask[3]);
+    // printf("GW  : %d.%d.%d.%d  dhcp=%d\r\n",
+    //        g_save_params.gateway[0], g_save_params.gateway[1],
+    //        g_save_params.gateway[2], g_save_params.gateway[3],
+    //        (int)g_save_params.dhcp_enabled);
+    // printf("MAC : %02X:%02X:%02X:%02X:%02X:%02X\r\n",
+    //        g_save_params.mac_addr[0], g_save_params.mac_addr[1],
+    //        g_save_params.mac_addr[2], g_save_params.mac_addr[3],
+    //        g_save_params.mac_addr[4], g_save_params.mac_addr[5]);
+    // printf("TCP : port=%d unit=%d mode=%d conn=%d read=%d retry=%d en=%d\r\n",
+    //        (int)g_save_params.tcp_port, (int)g_save_params.tcp_unit_id,
+    //        (int)g_save_params.tcp_mode, (int)g_save_params.tcp_connect_timeout,
+    //        (int)g_save_params.tcp_read_timeout, (int)g_save_params.tcp_retry_times,
+    //        (int)g_save_params.tcp_enabled);
+    // printf("RTU : addr=%d parity=%d baud=%lu\r\n",
+    //        (int)g_save_params.rtu_slave_addr, (int)g_save_params.rtu_parity,
+    //        (unsigned long)g_save_params.rtu_baudrate);
+    // printf("MISC: temp=%d (x100) ver=0x%04X\r\n",
+    //        (int)g_save_params.temperature, (unsigned int)g_save_params.version);
+    // printf("ADDR: resv=0x%06lX ps=0x%06lX bak=0x%06lX log=0x%06lX\r\n",
+    //        (unsigned long)PS_SECTOR0_RESERVED, (unsigned long)d_BASE_ADDR,
+    //        (unsigned long)PS_BACKUP_ADDR, (unsigned long)LOG_START);
+    // printf("LAYOUT: ps %lu x %luB x %lu sec, bak same, log %lu sec x %lu rec\r\n",
+    //        (unsigned long)PS_TOTAL_RECORDS, (unsigned long)PS_RECORD_SIZE,
+    //        (unsigned long)PS_SECTOR_COUNT, (unsigned long)LOG_SECTOR_COUNT,
+    //        (unsigned long)LOG_RECORDS_PER_SEC);
+    // printf("========================\r\n");
+    {
+        uint32_t ps_addr = 0u, ps_seq = 0u;
+        uint8_t ps_zone = 0u;
+        PS_GetActiveInfo(&ps_addr, &ps_seq, &ps_zone);
+        if (ps_addr != 0u)
+            printf("PS  : addr=0x%06lX seq=%lu zone=%s\r\n",
+                   (unsigned long)ps_addr, (unsigned long)ps_seq,
+                   ps_zone ? "backup" : "primary");
+        else
+            printf("PS  : no valid record, using defaults\r\n");
+    }
+#endif
+    /* 用 Flash 中保存的参数初始化 W5500：持久化的 IP/掩码/网关/MAC 直接生效 */
+    w5500_apply_params(g_save_params.tcp_ip, g_save_params.subnet_mask,
+                       g_save_params.gateway, g_save_params.mac_addr,
+                       g_save_params.tcp_port);
 }
 
 #endif

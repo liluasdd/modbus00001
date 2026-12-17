@@ -679,7 +679,7 @@ void Periph_Stop_Shutdown(void)
     // UART RX/TX
     HAL_UART_DMAStop(&huart1);
     // ADC DMA
-    HAL_ADC_Stop_DMA(&hadc1);
+    HAL_ADC_Stop_DMA(&adc_handle);
     // 如果有 TIM 触发 DMA（比如 TIM2->DAC 或 TIM3->DMA）
     // HAL_TIM_DMABurst_Stop(&htim2, ...);  // 按你实际用的加
 
@@ -692,7 +692,7 @@ void Periph_Stop_Shutdown(void)
     // HAL_TIM_IC_Stop(&htim2, TIM_CHANNEL_1);
 
     /* ===== 3. 停 ADC ===== */
-    HAL_ADC_Stop(&hadc1);
+    HAL_ADC_Stop(&adc_handle);
     // 如果 ADC 在扫描模式且用了 DMA，确保 DMA 也停了（上面已停）
 
     /* ===== 4. 关外设时钟（按总线批量关）===== */
@@ -735,14 +735,14 @@ void Periph_Stop_Restore(void)
     MX_ADC1_Init();
 
     // ////第五步 关
-    // HAL_ADC_Stop_DMA(&hadc1);     // 先停 DMA 传输
-    // HAL_ADC_Stop(&hadc1);         // 再停 ADC 转换
+    // HAL_ADC_Stop_DMA(&adc_handle);     // 先停 DMA 传输
+    // HAL_ADC_Stop(&adc_handle);         // 再停 ADC 转换
     // __HAL_RCC_ADC1_CLK_DISABLE(); // 最后关时钟
     //  开
     // __HAL_RCC_ADC1_CLK_ENABLE();
     // MX_ADC1_Init();
-    // HAL_ADC_Start_DMA(&hadc1, (uint32_t*)adc_buf, len);
-    // HAL_ADCEx_Calibration_Start(&hadc1);
+    // HAL_ADC_Start_DMA(&adc_handle, (uint32_t*)adc_buf, len);
+    // HAL_ADCEx_Calibration_Start(&adc_handle);
     //     // 关（以 TIM3 为例，2/4 同理）
     // HAL_TIM_Base_Stop_IT(&htim3);
     // __HAL_TIM_DISABLE(&htim3);
@@ -760,7 +760,7 @@ void Periph_Stop_Restore(void)
     // __HAL_RCC_DMA1_CLK_ENABLE();
     // // DMA 不用重新 Init，但 Stream/Channel 配置要重新设：
     // __HAL_LINKDMA(&huart1, hdmarx, hdma_usart1_rx);
-    // __HAL_LINKDMA(&hadc1, DMA_Handle, hdma_adc1);
+    // __HAL_LINKDMA(&adc_handle, DMA_Handle, hdma_adc1);
     // 六、一个容易漏的点：DMA 中断标志
     // Stop 唤醒后 DMA 中断标志可能残留，导致一恢复就进 DMA 中断。建议清一下：
     // __HAL_DMA_CLEAR_FLAG(&hdma_usart1_rx, DMA_FLAG_TCIFx);
@@ -783,7 +783,7 @@ void Periph_Stop_Restore(void)
     // [ ] HAL_ResumeTick()
 
 
-    HAL_ADC_Start(&hadc1); // 如果原来是一直采的
+    HAL_ADC_Start(&adc_handle); // 如果原来是一直采的
     // 定时器
     MX_TIM2_Init();
     MX_TIM3_Init();
@@ -795,7 +795,7 @@ void Periph_Stop_Restore(void)
     __HAL_UART_ENABLE_IT(&huart1, UART_IT_IDLE);
 
     // ADC DMA 连续采样
-    HAL_ADC_Start_DMA(&hadc1, (uint32_t *)adc_buf, ADC_BUF_LEN);
+    HAL_ADC_Start_DMA(&adc_handle, (uint32_t *)adc_buf, ADC_BUF_LEN);
 
     // TIM 重启
     HAL_TIM_Base_Start_IT(&htim3); // 比如 TIM3 做 Modbus 3.5T 守护

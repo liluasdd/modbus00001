@@ -27,6 +27,7 @@
 
 #ifndef MB_TCP_SOCKET
 #define MB_TCP_SOCKET 0 // 使用 Socket 0
+
 #endif
 
 SPI_HandleTypeDef g_w5500_spi;
@@ -244,6 +245,8 @@ void HAL_SPI_MspInit(SPI_HandleTypeDef *hspi)
     __HAL_RCC_SPI1_CLK_ENABLE();
 
     // 调用GPIO初始化函数
+    /*  先把 ODR 置高，再切输出模式，避免复位瞬间 CS 被拉低误选中 Flash */
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, GPIO_PIN_SET);
     gpio_initstruct.Pin = GPIO_PIN_4;
     gpio_initstruct.Mode = GPIO_MODE_OUTPUT_PP;
     gpio_initstruct.Pull = GPIO_PULLUP;

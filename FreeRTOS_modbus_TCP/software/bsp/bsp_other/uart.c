@@ -129,13 +129,38 @@ void uart_init(uint32_t baudrate)
     //     uart3_handle.Init.Mode = UART_MODE_TX_RX;          /* 收发模式 */
     //     HAL_UART_Init(&uart3_handle);                      /* HAL_UART_Init()会使能UART3 */
 }
-
+#if g_uart_Mutex_on
 SemaphoreHandle_t xLogMutex = NULL;
+#endif
+#if g_spiMutex_on
+SemaphoreHandle_t g_spiMutex = NULL;
+#endif
+#if g_modbusMutex_on
+SemaphoreHandle_t g_modbusMutex = NULL; /* Modbus RTU/TCP 共用锁 */
+#endif
 
-void Log_Init(void)
+void Mutex_Init(void)
 {
-#if UART1_LOCK
-    xLogMutex = xSemaphoreCreateMutex(); // 创建互斥锁
+#if g_spiMutex_on
+    if (g_spiMutex == NULL)
+    {
+        /* SPI 锁：保护 Flash 操作，避免被中断打断 */
+        g_spiMutex = xSemaphoreCreateMutex();
+    }
+#endif
+#if g_modbusMutex_on
+    if (g_modbusMutex == NULL)
+    {
+        /* Modbus RTU/TCP 共用：保护保持寄存器/线圈缓冲区等共享数据 */
+        g_modbusMutex = xSemaphoreCreateMutex();
+    }
+#endif
+#if g_uart_Mutex_on
+    if (xLogMutex == NULL)
+    {
+        /* 串口1锁：保护打印日志，避免被中断打断 */
+        xLogMutex = xSemaphoreCreateMutex(); 
+    }
 #endif
 }
 
@@ -153,7 +178,7 @@ void uart1_rx_clear(void)
 void Log_Printf(const char *format, ...)
 {
     va_list args;
-#if UART1_LOCK
+#if g_uart_Mutex_on
     /* 1. 拿锁（阻塞等待，保证一条日志完整打印完，不被打断） */
     if (xSemaphoreTake(xLogMutex, portMAX_DELAY) == pdPASS)
 #endif
@@ -161,7 +186,7 @@ void Log_Printf(const char *format, ...)
         va_start(args, format); // 初始化 va_list 类型的参数 args
         vprintf(format, args);  // 会连续调用多次 fputc
         va_end(args);           // 结束 va_list 类型的参数 args
-#if UART1_LOCK
+#if g_uart_Mutex_on
         /* 2. 放锁 */
         xSemaphoreGive(xLogMutex);
 #endif

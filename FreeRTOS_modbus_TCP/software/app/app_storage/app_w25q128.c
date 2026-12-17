@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include "main.h"
 #include "gpio.h"
+#include "uart.h"
 
 #define W25Q_PAGE_SIZE 256u
 #define W25Q_MEM_SIZE (16u * 1024u * 1024u)
@@ -16,8 +17,6 @@
 
 #include "FreeRTOS.h"
 #include "semphr.h"
-/* 1. 定义全局互斥锁句柄 */
-static SemaphoreHandle_t g_spiMutex = NULL;
 
 /**
  * @brief 初始化 SPI 总线互斥锁
@@ -25,11 +24,13 @@ static SemaphoreHandle_t g_spiMutex = NULL;
  */
 void W25Q_Bus_Init(void)
 {
+#if g_spiMutex_on
     if (g_spiMutex == NULL)
     {
         /* 双保险：互斥锁只创建一次，重复调用直接返回 */
         g_spiMutex = xSemaphoreCreateMutex();
     }
+#endif
 }
 
 /**
@@ -38,11 +39,13 @@ void W25Q_Bus_Init(void)
  */
 void W25Q_Bus_Lock(void)
 {
+#if g_spiMutex_on
     if (g_spiMutex != NULL)
     {
         /* portMAX_DELAY: 一直等待直到拿到锁，绝不超时 */
         xSemaphoreTake(g_spiMutex, portMAX_DELAY);
     }
+#endif
 }
 
 /**
@@ -50,10 +53,12 @@ void W25Q_Bus_Lock(void)
  */
 void W25Q_Bus_Unlock(void)
 {
+#if g_spiMutex_on
     if (g_spiMutex != NULL)
     {
         xSemaphoreGive(g_spiMutex);
     }
+#endif
 }
 
 bool W25Q_Bus_EraseSector(uint32_t addr)
@@ -128,7 +133,20 @@ uint32_t ps_crc32(const void *buf, uint32_t len)
 bool W25Q128_Init(void)
 {
     w25q128_spi_init();
-    return (w25q128_read_id() == 0xEF17u); // 检查设备ID是否为W25Q128
+
+    HAL_Delay(10);
+
+    for (uint8_t retry = 0u; retry < 5u; retry++)
+    {
+        uint16_t id = w25q128_read_id();
+        /* 诊断用：0xEF17=正常；0xFFFF=MISO 恒高(芯片没响应/没供电/CS 没拉低)；
+         * 0x0000=MISO 恒低(短路)；其他值=时序或位序异常 */
+        printf("W25Q128 ID[%u]=0x%04X\r\n", (unsigned)retry, (unsigned)id);
+        if (id == 0xEF17u) // 检查设备ID是否为W25Q128
+            return true;
+        HAL_Delay(10);
+    }
+    return false;
 }
 /**
  * @brief 擦除一个扇区（4KB，地址自动向下对齐）
@@ -139,22 +157,17 @@ bool W25Q128_Init(void)
  */
 bool W25Q128_EraseSector(uint32_t addr)
 {
-    u32 err_before = g_w25q_spi_err_cnt;
-    if (addr >= W25Q_MEM_SIZE)
-    {
-        return false;
-    }
-    w25q128_erase_sector(addr & ~(W25Q_SECTOR_SIZE - 1u));
-    return (g_w25q_spi_err_cnt == err_before); /* 擦除期间出现 SPI 错误即判失败 */
+    // u32 err_before = g_w25q_spi_err_cnt;
+    // if (addr >= W25Q_MEM_SIZE)
+    // {
+    //     return false;
+    // }
+    // w25q128_erase_sector(addr & ~(W25Q_SECTOR_SIZE - 1u));
+    // return (g_w25q_spi_err_cnt == err_before); /* 擦除期间出现 SPI 错误即判失败 */
 
-    // if (!w25q128_wait_busy(W25Q_WAIT_BUSY_TIMEOUT_ERASE_MS)) /* 先确认空闲 */
-    //     return;                                              /* 未空闲，别发 WREN */
-    // w25q128_writ_enable();                                   /* 空闲了，WREN 必被接受 */
-    // w25q128_CS_low;
-    // w25q128_spi_swap_byte(FLASH_SectorErase);
-    // w25q128_send_address(address);
-    // w25q128_CS_high;
-    // (void)w25q128_wait_busy(W25Q_WAIT_BUSY_TIMEOUT_ERASE_MS);
+    if (addr >= W25Q_MEM_SIZE)
+        return false;
+    return (w25q128_erase_sector(addr & ~(W25Q_SECTOR_SIZE - 1u)) == W25Q_OK);
 }
 /**
  * @brief 写一页（最多 256 字节，不能跨页）
@@ -167,30 +180,16 @@ bool W25Q128_EraseSector(uint32_t addr)
  */
 bool W25Q128_WritePage(uint32_t addr, const uint8_t *data, uint16_t len)
 {
-    u32 err_before = g_w25q_spi_err_cnt;
     if (len == 0u)
-    {
         return true;
-    }
-
     if (len > W25Q_PAGE_SIZE)
-    {
         return false;
-    }
-
     if ((uint32_t)addr + len > W25Q_MEM_SIZE)
-    {
         return false;
-    }
-
     if (((addr & (W25Q_PAGE_SIZE - 1u)) + len) > W25Q_PAGE_SIZE)
-    {
         return false;
-    }
 
-    w25q128_write_page(addr, (uint8_t *)data, len);
-    // return true;
-    return (g_w25q_spi_err_cnt == err_before); /* 写入期间出现 SPI 错误即判失败 */
+    return (w25q128_write_page(addr, (uint8_t *)data, len) == W25Q_OK);
 }
 
 /**
@@ -211,10 +210,10 @@ bool W25Q128_WriteBufferNoErase(uint32_t addr, const uint8_t *data, uint16_t len
 
     while (len > 0u)
     {
-        uint16_t page_left = W25Q_PAGE_SIZE - (addr & (W25Q_PAGE_SIZE - 1u));
-        uint16_t chunk = (len < page_left) ? len : page_left;
+        uint16_t page_left = W25Q_PAGE_SIZE - (addr & (W25Q_PAGE_SIZE - 1u));// 计算当前页剩余字节数
+        uint16_t chunk = (len < page_left) ? len : page_left;// 计算当前页写入字节数
 
-        if (!W25Q128_WritePage(addr, data, chunk))
+        if (!W25Q128_WritePage(addr, data, chunk))// 写入一页
         {
             return false;
         }
@@ -284,9 +283,7 @@ bool W25Q128_ReadBuffer(uint32_t addr, uint8_t *data, uint16_t len)
         return false;
     }
 
-    u32 err_before = g_w25q_spi_err_cnt;
-    w25q128_read_data(addr, data, len);        ///* 读取数据 */
-    return (g_w25q_spi_err_cnt == err_before); /* 读取期间出现 SPI 错误即判失败，数据不可信 */
+    return (w25q128_read_data(addr, data, len) == W25Q_OK);
 }
 
 /* ================= 参数保存 / 读取（兼容入口） =================

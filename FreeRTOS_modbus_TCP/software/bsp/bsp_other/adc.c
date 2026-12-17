@@ -7,27 +7,28 @@ u16 g_bat_v = 0;
 // uint16_t adc_ch0[adc_dma_max];
 // uint16_t adc_ch1[adc_dma_max];
 
-ADC_HandleTypeDef hadc1;
+ADC_HandleTypeDef adc_handle = {0}; // ADC句柄
+DMA_HandleTypeDef hdma_adc1 = {0};  // 全局定义
 
 /* ADC1 init function */
 ADC_ChannelConfTypeDef sConfig = {0};
 void MX_ADC1_Init(void)
 {
-  hadc1.Instance = ADC1;
-  // hadc1.Init.ScanConvMode = ADC_SCAN_DISABLE;// 单通道转换模式
-  hadc1.Init.ScanConvMode = ADC_SCAN_ENABLE;        // 扫描转换模式
-  hadc1.Init.ContinuousConvMode = DISABLE;          // 连续转换模式关闭
-  hadc1.Init.DiscontinuousConvMode = DISABLE;       // 断续转换模式关闭
-  hadc1.Init.ExternalTrigConv = ADC_SOFTWARE_START; // 软换触发源
-  hadc1.Init.DataAlign = ADC_DATAALIGN_RIGHT;       // 数据对齐方式
-  // hadc1.Init.NbrOfConversion = 1;
-  hadc1.Init.NbrOfConversion = 1;     // 转换次数
-  if (HAL_ADC_Init(&hadc1) != HAL_OK) // 初始化ADC1
+  adc_handle.Instance = ADC1;
+  // adc_handle.Init.ScanConvMode = ADC_SCAN_DISABLE;// 单通道转换模式
+  adc_handle.Init.ScanConvMode = ADC_SCAN_ENABLE;        // 扫描转换模式
+  adc_handle.Init.ContinuousConvMode = DISABLE;          // 连续转换模式关闭
+  adc_handle.Init.DiscontinuousConvMode = DISABLE;       // 断续转换模式关闭
+  adc_handle.Init.ExternalTrigConv = ADC_SOFTWARE_START; // 软换触发源
+  adc_handle.Init.DataAlign = ADC_DATAALIGN_RIGHT;       // 数据对齐方式
+  // adc_handle.Init.NbrOfConversion = 1;
+  adc_handle.Init.NbrOfConversion = 1;     // 转换次数
+  if (HAL_ADC_Init(&adc_handle) != HAL_OK) // 初始化ADC1
   {
     Error_Handler();
   }
 
-  if (HAL_ADCEx_Calibration_Start(&hadc1) != HAL_OK)
+  if (HAL_ADCEx_Calibration_Start(&adc_handle) != HAL_OK)
   {
     Error_Handler();
   }
@@ -36,7 +37,7 @@ void MX_ADC1_Init(void)
   sConfig.Channel = ADC_CHANNEL_5;
   sConfig.Rank = ADC_REGULAR_RANK_1;
   sConfig.SamplingTime = ADC_SAMPLETIME_239CYCLES_5;
-  if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
+  if (HAL_ADC_ConfigChannel(&adc_handle, &sConfig) != HAL_OK)
   {
     Error_Handler();
   }
@@ -46,13 +47,13 @@ uint16_t Read_ADC1_CH7(void)
 {
   uint16_t value = 0;
 
-  HAL_ADC_Start(&hadc1);
-  if (HAL_ADC_PollForConversion(&hadc1, 10) == HAL_OK)
+  HAL_ADC_Start(&adc_handle);
+  if (HAL_ADC_PollForConversion(&adc_handle, 10) == HAL_OK)
 
   {
-    value = HAL_ADC_GetValue(&hadc1);
+    value = HAL_ADC_GetValue(&adc_handle);
   }
-  HAL_ADC_Stop(&hadc1);
+  HAL_ADC_Stop(&adc_handle);
 
   return value;
 }
@@ -80,13 +81,13 @@ int16_t Read_ADC(/*uint8_t adc_id, */ uint32_t ch, uint8_t num)
   g_b_irq_adc_pause = 1;
   // taskEXIT_CRITICAL();// // ??????????????????????????????FreeRTOS?????
   // ?????????ADC1?????????????ADC
-  ADC_HandleTypeDef *hadc = &hadc1;
+  ADC_HandleTypeDef *hadc = &adc_handle;
 
   // ADC_HandleTypeDef *hadc = NULL;
   // /* ????adc_id????? */
   // if(adc_id == 1)
   // {
-  //     hadc = &hadc1;
+  //     hadc = &adc_handle;
   // }
   // else if(adc_id == 2)
   // {
@@ -94,8 +95,8 @@ int16_t Read_ADC(/*uint8_t adc_id, */ uint32_t ch, uint8_t num)
   // }
   // else
   // {
-  //     return 0U;
-  // }
+  //  turn 0U;
+  // }   re
 
   ADC_ChannelConfTypeDef sConfig = {0};
   uint32_t sum = 0U;
@@ -157,8 +158,7 @@ int16_t Read_ADC(/*uint8_t adc_id, */ uint32_t ch, uint8_t num)
 
     HAL_ADC_Stop(hadc);
   }
-  // HAL_ADC_Stop(hadc);
-  // ???????????????
+
   HAL_ADC_ConfigChannel(hadc, &orig_sConfig);
   if (valid_cnt == 0)
 
@@ -166,17 +166,17 @@ int16_t Read_ADC(/*uint8_t adc_id, */ uint32_t ch, uint8_t num)
     // taskENTER_CRITICAL();
     g_b_irq_adc_pause = 0;
     // taskEXIT_CRITICAL();
-    return -1; // ??????????
+    return -1; // 
   }
 
-  if (valid_cnt > 2) // ????????
+  if (valid_cnt > 2) // 
 
   {
     sum = (sum - max - min) / (valid_cnt - 2);
   }
   else
   {
-    sum = sum / valid_cnt; // ????????
+    sum = sum / valid_cnt; // 
   }
   // taskENTER_CRITICAL();
   g_b_irq_adc_pause = 0;
@@ -185,39 +185,31 @@ int16_t Read_ADC(/*uint8_t adc_id, */ uint32_t ch, uint8_t num)
   return (int16_t)(sum);
 }
 
-//  // ????????洢ADC?????????
-// ?uint16_t adc_results[4]; // ????4???????ADC?
-// ????ú?????????????
-// Read_ADC1_AllChannel(adc_results);
 
-// // ???????????????????????????????????OLED
-// OLED_Clear();
-// OLED_ShowNum(0, 2, adc_results[0], 4, 16); // ??????7???
-
-void Read_ADC1_AllChannel(uint16_t *adcValues) // ????????????ADC?
+void Read_ADC1_AllChannel(uint16_t *adcValues) // ADC?
 {
-  HAL_ADC_Start(&hadc1);
-  if (HAL_ADC_PollForConversion(&hadc1, 100) == HAL_OK) // ?????????
+  HAL_ADC_Start(&adc_handle);
+  if (HAL_ADC_PollForConversion(&adc_handle, 100) == HAL_OK) // 
 
   {
-    adcValues[0] = HAL_ADC_GetValue(&hadc1); // ??????0??ADC?
+    adcValues[0] = HAL_ADC_GetValue(&adc_handle); // 
   }
-  if (HAL_ADC_PollForConversion(&hadc1, 100) == HAL_OK)
+  if (HAL_ADC_PollForConversion(&adc_handle, 100) == HAL_OK)
 
   {
-    adcValues[1] = HAL_ADC_GetValue(&hadc1);
+    adcValues[1] = HAL_ADC_GetValue(&adc_handle);
   }
-  if (HAL_ADC_PollForConversion(&hadc1, 100) == HAL_OK)
+  if (HAL_ADC_PollForConversion(&adc_handle, 100) == HAL_OK)
 
   {
-    adcValues[2] = HAL_ADC_GetValue(&hadc1);
+    adcValues[2] = HAL_ADC_GetValue(&adc_handle);
   }
-  if (HAL_ADC_PollForConversion(&hadc1, 100) == HAL_OK)
+  if (HAL_ADC_PollForConversion(&adc_handle, 100) == HAL_OK)
 
   {
-    adcValues[3] = HAL_ADC_GetValue(&hadc1);
+    adcValues[3] = HAL_ADC_GetValue(&adc_handle);
   }
-  HAL_ADC_Stop(&hadc1);
+  HAL_ADC_Stop(&adc_handle);
 }
 
 void HAL_ADC_MspDeInit(ADC_HandleTypeDef *adcHandle)
@@ -239,11 +231,6 @@ void HAL_ADC_MspDeInit(ADC_HandleTypeDef *adcHandle)
 }
 
 //////======多/单通道ADC——DMA配置======
-#include "adc.h"
-
-ADC_HandleTypeDef adc_handle = {0}; // ADC句柄
-DMA_HandleTypeDef hdma_adc1 = {0};  // 全局定义
-// DMA_HandleTypeDef dma_handle = {0}; // DMA句柄
 
 // 配置ADC通道
 void adc_channel_config(ADC_HandleTypeDef *hadc, uint32_t ch, uint32_t rank, uint32_t stime)

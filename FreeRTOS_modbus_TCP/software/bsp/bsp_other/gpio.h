@@ -16,6 +16,9 @@ extern "C"
 #define CONFIG_NEED_MESSAGESMG 0        // 1 开启消息管理关闭
 #define CONFIG_NEED_PWM 0               // 1 开启PWM关闭
 #define Flash_ENABLE 1             // 1 开启Flash关闭
+#define g_spiMutex_on 1          // 1 开启SPI互斥锁
+#define g_modbusMutex_on 1      // 1 开启Modbus互斥锁
+#define g_uart_Mutex_on 0       // 1 开启串口1互斥锁
 #define adc_dma_max 12
 #define freertos_modbus 1
 #define freertos_modbus_rtu 0
@@ -25,7 +28,6 @@ extern "C"
 #define W25Q_ENABLE_SELF_TEST 0         // 1 上电跑一次 W25Q128 读写自检（会覆盖参数区，量产必须为 0）
 #define freertos_canopen 0
 #define BKP_Unlock_ONOFF 1
-#define UART1_LOCK 0
 #define TASK_COUNT 3
 #define TASK_WAIT_TIMEOUT_MS 1000
 

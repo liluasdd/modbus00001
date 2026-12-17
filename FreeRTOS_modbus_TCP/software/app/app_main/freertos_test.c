@@ -104,7 +104,7 @@ void task2(void *pvParams)
 {
     // BaseType_t ret = 0;
     // uint8_t num = 0;
-    Flash_have = 0;
+    Flash_have = 1;
     LCD_Clear(BLACK); // 清屏
     ADC_DMA_scan();
     LogQueue_Init(); // 初始化日志队列
@@ -146,9 +146,9 @@ void task2(void *pvParams)
                     else
                         Count_num = 0;
                     read_val++;
-                    if (read_val > 10)
+                    if (read_val > 20)
                     {
-                        if (Flash_have && Flash_have < 10)
+                        if (Flash_have && Flash_have < 20)
                         {
                             Flash_have++;
                         }
@@ -159,7 +159,7 @@ void task2(void *pvParams)
                         read_val = 0;
                         // Log_Send(LOG_INFO, "BAT:%d", g_bat_v); // 发送给任务三，打印电池电压
                         Log_Send(LOG_INFO, "BAT:%d have:%d", g_bat_v, Flash_have); // 发送给任务三，打印电池电压
-                        BKP_Unlock_Save_CRC();
+                        // BKP_Unlock_Save_CRC();
                         if (g_b_flash_have_req && !Flash_have)
                         {
                             Flash_have = 1;
@@ -180,7 +180,7 @@ void task2(void *pvParams)
                             {
                                 g_save_params.tcp_ip[3] = 230u;
                             }
-
+                            BKP_Unlock_Save_CRC();
                             W25Q_Bus_Lock();                       /* 与日志、OTA 等 Flash 访问互斥 */
                             PS_Result r = PS_Save(&g_save_params); /* 整包追加写：主区 + 备份区 */
                             W25Q_Bus_Unlock();
