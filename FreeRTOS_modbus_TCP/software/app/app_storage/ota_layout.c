@@ -5,8 +5,6 @@
 
 #define CHUNK 256u
 
-
-
 #include "ota_layout.h"
 #include "w25q128.h"
 #include "stm32f1xx_hal.h"
@@ -18,17 +16,17 @@ static void boot_clock_init(void)
     RCC_ClkInitTypeDef clk = {0};
 
     osc.OscillatorType = RCC_OSCILLATORTYPE_HSE;
-    osc.HSEState       = RCC_HSE_ON;
+    osc.HSEState = RCC_HSE_ON;
     osc.HSEPredivValue = RCC_HSE_PREDIV_DIV1;
-    osc.PLL.PLLState   = RCC_PLL_ON;
-    osc.PLL.PLLSource  = RCC_PLLSOURCE_HSE;
-    osc.PLL.PLLMUL     = RCC_PLL_MUL9;
+    osc.PLL.PLLState = RCC_PLL_ON;
+    osc.PLL.PLLSource = RCC_PLLSOURCE_HSE;
+    osc.PLL.PLLMUL = RCC_PLL_MUL9;
     HAL_RCC_OscConfig(&osc);
 
-    clk.ClockType      = RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_SYSCLK |
-                         RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
-    clk.SYSCLKSource   = RCC_SYSCLKSOURCE_PLLCLK;
-    clk.AHBCLKDivider  = RCC_SYSCLK_DIV1;
+    clk.ClockType = RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_SYSCLK |
+                    RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
+    clk.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
+    clk.AHBCLKDivider = RCC_SYSCLK_DIV1;
     clk.APB1CLKDivider = RCC_HCLK_DIV2;
     clk.APB2CLKDivider = RCC_HCLK_DIV1;
     HAL_RCC_ClockConfig(&clk, FLASH_LATENCY_2);
@@ -43,21 +41,21 @@ static void boot_gpio_init(void)
     __HAL_RCC_AFIO_CLK_ENABLE();
 
     /* PA4 = W25Q128 CS，推挽输出，默认拉高 */
-    g.Pin   = GPIO_PIN_4;
-    g.Mode  = GPIO_MODE_OUTPUT_PP;
-    g.Pull  = GPIO_NOPULL;
+    g.Pin = GPIO_PIN_4;
+    g.Mode = GPIO_MODE_OUTPUT_PP;
+    g.Pull = GPIO_NOPULL;
     g.Speed = GPIO_SPEED_FREQ_HIGH;
     HAL_GPIO_Init(GPIOA, &g);
     w25q128_CS_high;
 
     /* PA5/6/7 = SPI1 SCK/MISO/MOSI */
-    g.Pin   = GPIO_PIN_5 | GPIO_PIN_6 | GPIO_PIN_7;
-    g.Mode  = GPIO_MODE_AF_PP;
+    g.Pin = GPIO_PIN_5 | GPIO_PIN_6 | GPIO_PIN_7;
+    g.Mode = GPIO_MODE_AF_PP;
     g.Speed = GPIO_SPEED_FREQ_HIGH;
     HAL_GPIO_Init(GPIOA, &g);
 
     /* W5500 片选拉高，避免抢总线（Bootloader 不初始化 W5500） */
-    g.Pin  = GPIO_PIN_4;    /* 屏 CS，按板子实际 */
+    g.Pin = GPIO_PIN_4; /* 屏 CS，按板子实际 */
     g.Mode = GPIO_MODE_OUTPUT_PP;
     HAL_GPIO_Init(GPIOA, &g);
     HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, GPIO_PIN_SET);
@@ -73,15 +71,17 @@ int main(void)
 {
     OtaMeta_t meta;
     uint32_t crc;
-    uint8_t  s;
+    uint8_t s;
 
     HAL_Init();
     boot_clock_init();
     boot_gpio_init();
     if (!boot_ext_init())
-        while (1) { }                 /* 外部 Flash 异常：停在此，防止跳进空 APP */
+        while (1)
+        {
+        } /* 外部 Flash 异常：停在此，防止跳进空 APP */
 
-    if (!Ota_Meta_Read(&meta))        /* 首次上电：无 OTA 记录，直接跳 APP */
+    if (!Ota_Meta_Read(&meta)) /* 首次上电：无 OTA 记录，直接跳 APP */
         Ota_JumpToApp();
 
     /* ---- 场景 1：有待安装固件 ---- */
@@ -89,7 +89,7 @@ int main(void)
     {
         s = meta.pending_slot;
         uint32_t size = (s == SLOT_A) ? meta.slot_a_size : meta.slot_b_size;
-        uint32_t want = (s == SLOT_A) ? meta.slot_a_crc  : meta.slot_b_crc;
+        uint32_t want = (s == SLOT_A) ? meta.slot_a_crc : meta.slot_b_crc;
 
         /* 先验外部槽，再擦内部——绝不能先擦后验 */
         if (Ota_Ext_CrcOfSlot(s, size, &crc) && crc == want)
@@ -98,11 +98,13 @@ int main(void)
                 Ota_Int_CopyFromExt(s, size) &&
                 Ota_Int_CrcOfApp(size, &crc) && crc == want)
             {
-                meta.active_slot  = s;
+                meta.active_slot = s;
                 meta.boot_attempt = 0;
-                meta.pending      = 0;
-                if (s == SLOT_A) meta.slot_a_valid = 1;
-                else             meta.slot_b_valid = 1;
+                meta.pending = 0;
+                if (s == SLOT_A)
+                    meta.slot_a_valid = 1;
+                else
+                    meta.slot_b_valid = 1;
             }
             else
             {
@@ -111,13 +113,13 @@ int main(void)
                       Ota_Int_CopyFromExt(s, size) &&
                       Ota_Int_CrcOfApp(size, &crc) && crc == want))
                 {
-                    meta.pending = 0;        /* 放弃本次升级，标记失败 */
+                    meta.pending = 0; /* 放弃本次升级，标记失败 */
                 }
             }
         }
         else
         {
-            meta.pending = 0;                /* 外部槽损坏，丢弃升级包 */
+            meta.pending = 0; /* 外部槽损坏，丢弃升级包 */
         }
         Ota_Meta_Write(&meta);
         Ota_JumpToApp();
@@ -128,14 +130,14 @@ int main(void)
     {
         uint8_t back = (meta.active_slot == SLOT_A) ? SLOT_B : SLOT_A;
         uint32_t size = (back == SLOT_A) ? meta.slot_a_size : meta.slot_b_size;
-        uint32_t want = (back == SLOT_A) ? meta.slot_a_crc  : meta.slot_b_crc;
-        uint8_t  valid = (back == SLOT_A) ? meta.slot_a_valid : meta.slot_b_valid;
+        uint32_t want = (back == SLOT_A) ? meta.slot_a_crc : meta.slot_b_crc;
+        uint8_t valid = (back == SLOT_A) ? meta.slot_a_valid : meta.slot_b_valid;
 
         if (valid && Ota_Ext_CrcOfSlot(back, size, &crc) && crc == want &&
             Ota_Int_EraseApp() && Ota_Int_CopyFromExt(back, size) &&
             Ota_Int_CrcOfApp(size, &crc) && crc == want)
         {
-            meta.active_slot  = back;
+            meta.active_slot = back;
             meta.boot_attempt = 0;
             Ota_Meta_Write(&meta);
         }
@@ -147,16 +149,17 @@ int main(void)
     Ota_Meta_Write(&meta);
     Ota_JumpToApp();
 
-    while (1) { }
+    while (1)
+    {
+    }
 }
-
 
 #include "ota_layout.h"
 #include "app_w25q128.h"
 #include <string.h>
 
-static uint32_t s_off;        /* 已写偏移 */
-static uint8_t  s_slot;       /* 目标槽 */
+static uint32_t s_off; /* 已写偏移 */
+static uint8_t s_slot; /* 目标槽 */
 
 /* APP 启动正常后调用一次：清零失败计数 */
 void Ota_AppConfirm(void)
@@ -224,30 +227,31 @@ bool Ota_EndReceive(uint32_t version, uint32_t size)
     if (s_slot == SLOT_A)
     {
         m.slot_a_size = size;
-        m.slot_a_crc  = crc;
+        m.slot_a_crc = crc;
         m.slot_a_valid = 1;
     }
     else
     {
         m.slot_b_size = size;
-        m.slot_b_crc  = crc;
+        m.slot_b_crc = crc;
         m.slot_b_valid = 1;
     }
-    m.pending      = 1;
+    m.pending = 1;
     m.pending_slot = s_slot;
     m.boot_attempt = 0;
 
     if (!Ota_Meta_Write(&m))
         return false;
 
-    NVIC_SystemReset();   /* 复位 → Bootloader 搬运 */
+    NVIC_SystemReset(); /* 复位 → Bootloader 搬运 */
     return true;
-}#include "ota_layout.h"
+}
+#include "ota_layout.h"
 #include "app_w25q128.h"
 #include <string.h>
 
-static uint32_t s_off;        /* 已写偏移 */
-static uint8_t  s_slot;       /* 目标槽 */
+    static uint32_t s_off; /* 已写偏移 */
+static uint8_t s_slot;     /* 目标槽 */
 
 /* APP 启动正常后调用一次：清零失败计数 */
 void Ota_AppConfirm(void)
@@ -315,23 +319,23 @@ bool Ota_EndReceive(uint32_t version, uint32_t size)
     if (s_slot == SLOT_A)
     {
         m.slot_a_size = size;
-        m.slot_a_crc  = crc;
+        m.slot_a_crc = crc;
         m.slot_a_valid = 1;
     }
     else
     {
         m.slot_b_size = size;
-        m.slot_b_crc  = crc;
+        m.slot_b_crc = crc;
         m.slot_b_valid = 1;
     }
-    m.pending      = 1;
+    m.pending = 1;
     m.pending_slot = s_slot;
     m.boot_attempt = 0;
 
     if (!Ota_Meta_Write(&m))
         return false;
 
-    NVIC_SystemReset();   /* 复位 → Bootloader 搬运 */
+    NVIC_SystemReset(); /* 复位 → Bootloader 搬运 */
     return true;
 }
 
@@ -399,11 +403,11 @@ bool Ota_Meta_Write(const OtaMeta_t *m)
     uint16_t i;
 
     t.magic = OTA_META_MAGIC;
-    t.seq  += 1u;
+    t.seq += 1u;
     t.meta_crc = 0;
     t.meta_crc = Ota_Crc32((uint8_t *)&t, sizeof(t));
 
-    sec  = meta_sector(t.seq);
+    sec = meta_sector(t.seq);
     w25q128_erase_sector(sec);
 
     /* 逐页写（结构 48 字节，单页内完成） */
@@ -465,9 +469,9 @@ bool Ota_Int_EraseApp(void)
     uint32_t err = 0;
 
     HAL_FLASH_Unlock();
-    e.TypeErase   = FLASH_TYPEERASE_PAGES;
+    e.TypeErase = FLASH_TYPEERASE_PAGES;
     e.PageAddress = APP_ADDR;
-    e.NbPages     = (APP_SIZE / INT_FLASH_PAGE);
+    e.NbPages = (APP_SIZE / INT_FLASH_PAGE);
     if (HAL_FLASHEx_Erase(&e, &err) != HAL_OK)
     {
         HAL_FLASH_Lock();
@@ -537,7 +541,7 @@ void Ota_JumpToApp(void)
     __disable_irq();
     SysTick->CTRL = 0;
     SysTick->LOAD = 0;
-    SysTick->VAL  = 0;
+    SysTick->VAL = 0;
     for (i = 0; i < 8u; i++)
     {
         NVIC->ICER[i] = 0xFFFFFFFFu;

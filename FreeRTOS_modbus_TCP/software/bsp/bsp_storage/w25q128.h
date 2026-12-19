@@ -23,7 +23,8 @@ typedef enum
     W25Q_OK = 0,
     W25Q_ERR_SPI,     /* SPI 通信故障 */
     W25Q_ERR_TIMEOUT, /* 操作超时 */
-    W25Q_ERR_PARAM    /* 参数错误（如地址越界） */
+    W25Q_ERR_PARAM,   /* 参数错误（如地址越界） */
+    W25Q_ERR_WEL      /* 写使能未被芯片接受（WEL 位始终为 0） */
 } w25q_err_t;
 
 extern volatile u32 g_w25q_spi_err_cnt;

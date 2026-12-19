@@ -47,7 +47,7 @@ int main(void)
 
 #if UART_ENABLE
     g_b_freertos_fputc_gonging = 0;
-    uart_init(194000); // 初始化串口1
+    uart_init(230400); // 初始化串口1
     printf("hello world 小路\r\n");  // 无线串口激活波特率使用。
 #endif
 

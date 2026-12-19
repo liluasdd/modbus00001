@@ -876,7 +876,7 @@ void PS_Init(void)
     CRC->CR |= CRC_CR_RESET;
     bool flash_ok = W25Q128_Init(); // 初始化 W25Q128 存储
 #if UART_ENABLE
-    printf("W25Q128_Init: %d\r\n", flash_ok);
+    printf("W25Q128_Init: %s\r\n", flash_ok ? "成功" : "失败");
 #endif
 
     if (!flash_ok)

@@ -212,8 +212,9 @@ u8 TP_Scan(u8 tp)
 			tp_dev.y[0] = 0xffff;
 		}
 	}
-	return tp_dev.sta & TP_PRES_DOWN; // 返回当前的触屏状态
+
 #endif
+	return tp_dev.sta & TP_PRES_DOWN; // 返回当前的触屏状态
 }
 //////////////////////////////////////////////////////////////////////////
 // 保存在EEPROM里面的地址区间基址,占用13个字节(RANGE:SAVE_ADDR_BASE~SAVE_ADDR_BASE+12)
@@ -309,8 +310,9 @@ u8 TP_Get_Adjdata(void)
 			return 1;
 		}
 	}
-	return 0;
+
 #endif
+	return 0;
 }
 
 // 提示字符串
