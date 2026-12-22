@@ -72,7 +72,7 @@ extern void vAssertCalled(const char *file, int line);
  * 四、同步原语
  *==============================================================*/
 #define configUSE_MUTEXES 1             /* 互斥量设置 */
-#define configUSE_RECURSIVE_MUTEXES 0    /* 没嵌套加锁就关 *//*递归互斥量设置*/
+#define configUSE_RECURSIVE_MUTEXES 1    /* 必须开：W25Q 总线锁在 W25Q128_WriteBuffer 内部会嵌套加锁 *//*递归互斥量设置*/
 #define configUSE_COUNTING_SEMAPHORES 1 /* Modbus中断→任务通知建议开 */
 #define configUSE_QUEUE_SETS 1          /*队列设置*/
 #define configQUEUE_REGISTRY_SIZE 10    /*队列注册表大小*/

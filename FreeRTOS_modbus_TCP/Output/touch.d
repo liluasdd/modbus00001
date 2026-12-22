@@ -108,4 +108,3 @@
 ..\..\output\touch.o: ..\..\software\app\app_storage\ota_layout.h
 ..\..\output\touch.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
 ..\..\output\touch.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\math.h
-..\..\output\touch.o: ..\..\software\bsp\bsp_storage\w25qx.h

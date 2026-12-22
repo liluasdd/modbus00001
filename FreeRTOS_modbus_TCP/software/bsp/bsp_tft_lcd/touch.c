@@ -3,7 +3,6 @@
 #include "delay.h"
 #include "stdlib.h"
 #include "math.h"
-#include "w25qx.h"
 
 _m_tp_dev tp_dev =
 	{

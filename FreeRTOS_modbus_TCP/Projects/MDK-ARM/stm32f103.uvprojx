@@ -544,11 +544,6 @@
               <FilePath>..\..\software\bsp\bsp_storage\w25q128.c</FilePath>
             </File>
             <File>
-              <FileName>w25qx.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\software\bsp\bsp_storage\w25qx.c</FilePath>
-            </File>
-            <File>
               <FileName>adc.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\software\bsp\bsp_other\adc.c</FilePath>

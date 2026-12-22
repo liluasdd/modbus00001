@@ -7,24 +7,24 @@
 //#include "w25qx.h"
 #include "test code.h"
 
-u16 ColorTab[5]={RED,GREEN,BLUE,YELLOW,BRED}; //é¢œè‰²è¡¨
+u16 ColorTab[5]={RED,GREEN,BLUE,YELLOW,BRED}; //ÑÕÉ«±í
 u16 ColornTab[8]={RED,MAGENTA,GREEN,DARKBLUE,BLUE,BLACK,LIGHTGREEN};
 
 								 
-//ç”µé˜»è§¦æ‘¸å±æµ‹è¯•å‡½æ•°
+//µç×è´¥ÃşÆÁ²âÊÔº¯Êı
 void rtp_test(void)
 { 
 	while(1)
 	{
 		tp_dev.scan(0); 		 
-		if(tp_dev.sta&TP_PRES_DOWN)			//è§¦æ‘¸å±æŒ‰ä¸‹äº‹ä»¶
+		if(tp_dev.sta&TP_PRES_DOWN)			//´¥ÃşÆÁ°´ÏÂÊÂ¼ş
 		{	
 		 	if(tp_dev.x[0]<lcddev.width&&tp_dev.y[0]<lcddev.height)
 			{	
 				if(tp_dev.x[0]>(lcddev.width-24)&&tp_dev.y[0]<16)Load_Drow_Dialog();//???
 				else TP_Draw_Big_Point(tp_dev.x[0],tp_dev.y[0],RED);		//???	  			   
 			}
-		}else delay_ms(10);	//è§¦æ‘¸å±æ¾å¼€äº‹ä»¶ 	    
+		}else delay_ms(10);	//´¥ÃşÆÁËÉ¿ªÊÂ¼ş 	    
 	}
 }
 const u16 POINT_COLOR_TBL[CT_MAX_TOUCH]={RED,GREEN,BLUE,BROWN,GRED};  
@@ -32,11 +32,11 @@ const u16 POINT_COLOR_TBL[CT_MAX_TOUCH]={RED,GREEN,BLUE,BROWN,GRED};
 // extern volatile u8 g_adc_done_flag;
 // u16 ADC_CHi_NUM = 100;
 // u16 ADC_CHi_NUM2 = 200;
-//ç”µå®¹è§¦æ‘¸å±æµ‹è¯•å‡½æ•°
+//µçÈİ´¥ÃşÆÁ²âÊÔº¯Êı
 void ctp_test(void)
 {
 	u8 t=0; 	    
- 	u16 lastpos[5][2];		//ä¸Šä¸€æ¬¡è§¦æ‘¸ä½ç½®
+ 	u16 lastpos[5][2];		//ÉÏÒ»´Î´¥ÃşÎ»ÖÃ
 	while(1)
 	{
 		// if (g_adc_done_flag == 1)
@@ -53,12 +53,12 @@ void ctp_test(void)
 		// 	// Show_Str(10,200,"ADC_CHi_NUM2:%d",ADC_CHi_NUM2,0);
 		// }
 		
-		tp_dev.scan(0);//??ï¿½ï¿½????
+		tp_dev.scan(0);//????????
 		for(t=0;t<CT_MAX_TOUCH;t++)//???5????
 		{
-			if((tp_dev.sta)&(1<<t))//?ï¿½ï¿½?????ï¿½ï¿½???
+			if((tp_dev.sta)&(1<<t))//?????????????
 			{
-				if(tp_dev.x[t]<lcddev.width&&tp_dev.y[t]<lcddev.height)//??LCD??ï¿½ï¿½??
+				if(tp_dev.x[t]<lcddev.width&&tp_dev.y[t]<lcddev.height)//??LCD??????
 				{
 					if(lastpos[t][0]==0XFFFF)
 					{
@@ -102,7 +102,7 @@ void DrawTestPage(u8 *str)
 	LCD_DrawLine(0,lcddev.height-22,lcddev.width,lcddev.height-22);	
 	POINT_COLOR=WHITE;
 	Gui_StrCenter(0,2,str,16,1);//???????
-	Gui_StrCenter(0,lcddev.height-18, "?????ï¿½ï¿½????????????" ,16,1);//???????
+	Gui_StrCenter(0,lcddev.height-18, "???????????????????" ,16,1);//???????
 }
 
 
@@ -138,11 +138,11 @@ void main_test(u8 *id)
 	delay_ms(1800);			
 }
 
-//??ï¿½ï¿½???
+//???????
 void FillRec_Test(void)
 {
 	u8 i=0;
-	DrawTestPage("??ï¿½ï¿½???");
+	DrawTestPage("???????");
 	LCD_Fill(0,24,lcddev.width,lcddev.height-24,WHITE);
 	for (i=0; i<5; i++) 
 	{
@@ -231,7 +231,7 @@ void DispBand(void)
 	//unsigned int color[8]={RED,RED,GREEN,GREEN,BLUE,BLUE,WHITE,WHITE};
 	unsigned int color[8]={BLUE,GREEN,RED,GBLUE,BRED,YELLOW,BLACK,WHITE};
 	LCD_Set_Window(0,0,lcddev.width,lcddev.height);
-	LCD_WriteRAM_Prepare();     		//???ï¿½ï¿½??GRAM	
+	LCD_WriteRAM_Prepare();     		//???????GRAM	
     	
 																								  
 	for(i=0;i<8;i++)

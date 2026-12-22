@@ -50,18 +50,25 @@ uint8_t w25q128_spi_swap_byte(uint8_t data)
 {
     uint8_t recv_data = FLASH_DummyByte; // 接收数据存器
 
-    for (uint8_t retry = 0; retry < 3u; retry++)
+    if (HAL_SPI_TransmitReceive(&spi_w25qxx_handle, &data, &recv_data, 1, 3) != HAL_OK)
     {
-        /* 发送并接收一个字节数据 */
-        if (HAL_SPI_TransmitReceive(&spi_w25qxx_handle, &data, &recv_data, 1, 3) == HAL_OK)
-            return recv_data; // 成功，返回接收数据存器的值
-
-        __HAL_SPI_CLEAR_OVRFLAG(&spi_w25qxx_handle);   /* 清脏数据/溢出 */
-        spi_w25qxx_handle.State = HAL_SPI_STATE_READY; /* 兜底，防卡 BUSY */
+        __HAL_SPI_CLEAR_OVRFLAG(&spi_w25qxx_handle);
+        spi_w25qxx_handle.State = HAL_SPI_STATE_READY;
+        g_w25q_spi_err_cnt++; /* 立即记账，让上层放弃整条指令 */
+        return FLASH_DummyByte;
     }
-    g_w25q_spi_err_cnt++;
+    return recv_data;
 
-    return FLASH_DummyByte; // 失败，返回默认值
+    // for (uint8_t retry = 0; retry < 3u; retry++)
+    // {
+    //     /* 发送并接收一个字节数据 */
+    //     if (HAL_SPI_TransmitReceive(&spi_w25qxx_handle, &data, &recv_data, 1, 3) == HAL_OK)
+    //         return recv_data; // 成功，返回接收数据存器的值
+    //     __HAL_SPI_CLEAR_OVRFLAG(&spi_w25qxx_handle);   /* 清脏数据/溢出 */
+    //     spi_w25qxx_handle.State = HAL_SPI_STATE_READY; /* 兜底，防卡 BUSY */
+    // }
+    // g_w25q_spi_err_cnt++;
+    // return FLASH_DummyByte; // 失败，返回默认值
 }
 
 uint16_t w25q128_read_id(void)
@@ -176,7 +183,6 @@ void w25q128_send_address(uint32_t address)
 
 /**
  * @brief 读取数据
- *
  * @param address 要读取的地址
  * @param data 接收的数据指针
  * @param size 要读取的数据大小
@@ -202,19 +208,24 @@ w25q_err_t w25q128_read_data(uint32_t address, uint8_t *data, uint32_t size)
 
 /**
  * @brief 写入页
- *
  * @param address 要写入的地址
  * @param data 要写入的数据指针
  * @param size 要写入的数据大小
  */
-w25q_err_t w25q128_write_page(uint32_t address, uint8_t *data, uint16_t size)
+w25q_err_t w25q128_write_page(uint32_t address, const uint8_t *data, uint16_t size)
 {
     uint16_t i = 0;
     uint32_t err0 = g_w25q_spi_err_cnt;
     w25q_err_t w;
+    if (data == NULL || size == 0u || size > W25Q128_PAGE_SIZE)
+        return W25Q_ERR_PARAM;
+    if ((address & (W25Q128_PAGE_SIZE - 1u)) + size > W25Q128_PAGE_SIZE) /* 不跨页 */
+        return W25Q_ERR_PARAM;
+    if (address >= W25Q128_CAPACITY)
+        return W25Q_ERR_PARAM;
 
     /* 写前先确认空闲，否则 WREN 会被芯片直接忽略 */
-    w = w25q128_wait_busy(W25Q_WAIT_BUSY_TIMEOUT_ERASE_MS);
+    w = w25q128_wait_busy(W25Q_WAIT_BUSY_TIMEOUT_READ_MS);
     if (w != W25Q_OK)
         return w;
 
@@ -238,13 +249,21 @@ w25q_err_t w25q128_write_page(uint32_t address, uint8_t *data, uint16_t size)
 
 /**
  * @brief 扇区擦除
- *
  * @param address 要擦除的扇区地址
  */
 w25q_err_t w25q128_erase_sector(uint32_t address)
 {
     uint32_t err0 = g_w25q_spi_err_cnt;
-    w25q_err_t w = w25q128_wait_busy(W25Q_WAIT_BUSY_TIMEOUT_ERASE_MS);
+    w25q_err_t w;
+
+    /* 擦除前 地址校验:必须扇区对齐(否则会连带擦掉地址所在的整个扇区),且整个扇区不越界 */
+    if ((address & (W25Q128_SECTOR_SIZE - 1u)) != 0u)
+        return W25Q_ERR_PARAM;
+    /* 擦除前 地址校验:整个扇区不越界 */
+    if ((address + W25Q128_SECTOR_SIZE) > W25Q128_CAPACITY)
+        return W25Q_ERR_PARAM;
+    /* 擦除前校验：必须先确认空闲，否则 WREN 会被芯片直接忽略 */
+    w = w25q128_wait_busy(W25Q_WAIT_BUSY_TIMEOUT_ERASE_MS);
     if (w != W25Q_OK)
         return w;
 
@@ -256,10 +275,45 @@ w25q_err_t w25q128_erase_sector(uint32_t address)
     w25q128_spi_swap_byte(FLASH_SectorErase);
     w25q128_send_address(address);
     w25q128_cs_high_delay(); // w25q128_CS_high;
-
+    /* 等待擦除完成*/
     w = w25q128_wait_busy(W25Q_WAIT_BUSY_TIMEOUT_ERASE_MS);
     if (w != W25Q_OK)
         return w;
 
     return (g_w25q_spi_err_cnt == err0) ? W25Q_OK : W25Q_ERR_SPI;
+}
+
+bool w25q128_bus_recover(void)
+{
+    uint32_t err0;
+    uint8_t sr1;
+
+    w25q128_cs_high_delay(); /* 先释放片选 */
+
+    HAL_SPI_DeInit(&spi_w25qxx_handle); /* State 置 RESET → 下次 Init 会重跑 MspInit 配引脚 */
+
+    // 重置SPI1 /* 重写 CR1/CR2，并由 MspInit 重新配置 PA4/PA5/PA6/PA7 */
+    w25q128_spi_init();
+    /* HAL_SPI_Init 只重写 CR1/CR2，不读 DR/SR，OVR 不会被清，这里补一次 */
+    __HAL_SPI_CLEAR_OVRFLAG(&spi_w25qxx_handle);
+    spi_w25qxx_handle.State = HAL_SPI_STATE_READY;
+
+    /* 1)先问芯片：总线到底通没通。
+    正常芯片的 SR1 保留位恒为 0，永远不会返回 0xFF，
+    所以 0xFF 等价于"MISO 恒高 / 芯片没响应"，可以立刻判死，
+    不必在 wait_busy 里白等 500ms */
+    err0 = g_w25q_spi_err_cnt;
+    sr1 = w25q128_read_sr1();
+    if ((g_w25q_spi_err_cnt != err0) || (sr1 == 0xFFu))
+        return false;
+
+    /* 2 总线通了，但芯片可能还在擦除/编程（WIP=1），
+       此时 0x90 会被忽略，必须先等它空闲 */
+    if ((sr1 & W25Q_SR1_WIP_MASK) != 0u)
+    {
+        if (w25q128_wait_busy(W25Q_WAIT_BUSY_TIMEOUT_ERASE_MS) != W25Q_OK)
+            return false;
+    }
+
+    return (w25q128_read_id() == 0xEF17u);
 }

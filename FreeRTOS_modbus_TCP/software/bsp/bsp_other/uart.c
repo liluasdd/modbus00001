@@ -144,8 +144,11 @@ void Mutex_Init(void)
 #if g_spiMutex_on
     if (g_spiMutex == NULL)
     {
-        /* SPI 锁：保护 Flash 操作，避免被中断打断 */
-        g_spiMutex = xSemaphoreCreateMutex();
+        /* SPI 锁：保护 Flash 操作，避免被中断打断
+         * 必须用递归锁：W25Q128_WriteBuffer 内部会嵌套调用 W25Q128_EraseSector /
+         * W25Q128_WriteBufferNoErase，业务层（PS_Save / AL_LogAppend）还会在外层
+         * 再手工加一次锁，非递归锁在同一任务内二次加锁会永久阻塞 */
+        g_spiMutex = xSemaphoreCreateRecursiveMutex();
     }
 #endif
 #if g_modbusMutex_on
@@ -264,3 +267,4 @@ void USART1_IRQHandler(void)
     //         __HAL_UART_CLEAR_IDLEFLAG(&huart1); /* 清除UART总线空闲中断 */
     //     }
 }
+

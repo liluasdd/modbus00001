@@ -25,7 +25,6 @@
 "..\..\output\utility.o"
 "..\..\output\w5500_conf.o"
 "..\..\output\w25q128.o"
-"..\..\output\w25qx.o"
 "..\..\output\adc.o"
 "..\..\output\bsp_watchdog.o"
 "..\..\output\gpio.o"

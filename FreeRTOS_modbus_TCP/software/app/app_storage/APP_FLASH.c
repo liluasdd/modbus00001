@@ -49,7 +49,7 @@ static inline uint32_t ps_rec_addr(uint32_t sec, uint32_t slot)
     return s_ps_base + sec * PS_SECTOR_SIZE + slot * PS_RECORD_SIZE;
 }
 
-/* ---------- 分区隔离守卫：任何擦写都必须完整落在本区之内 ---------- */
+/* ---------- 地址是否落在参数区（防止误写别处） ---------- */
 static inline bool ps_range_ok(uint32_t addr, uint32_t len)
 {
     uint32_t base = s_ps_base;
@@ -64,7 +64,7 @@ static inline bool log_range_ok(uint32_t addr, uint32_t len)
 /* ---------- 硬件 CRC32：数据按字对齐后喂给 CRC 外设 ---------- */
 static uint32_t ps_hw_crc32(const uint8_t *data, uint32_t len)
 {
-    RCC->AHBENR |= RCC_AHBENR_CRCEN; /* 幂等自保，不依赖 PS_Init 顺序 */
+    RCC->AHBENR |= RCC_AHBENR_CRCEN; /* 首次使用前由 PS_Init 打开时钟 */
 
     CRC->CR |= CRC_CR_RESET;
     while (len >= 4u)
@@ -78,13 +78,13 @@ static uint32_t ps_hw_crc32(const uint8_t *data, uint32_t len)
     if (len > 0u)
     {
         uint32_t w = 0u;
-        memcpy(&w, data, len); /* 尾部不足 4 字节补 0 */
+        memcpy(&w, data, len); /* 末尾不足 4 字节补 0 */
         CRC->DR = w;
     }
     return CRC->DR;
 }
 
-/* ---------- 初始化：默认参数 ---------- */
+/* ---------- 默认参数（首次上电或 Flash 无效时使用） ---------- */
 void PS_LoadDefaults(SaveParams_t *p)
 {
     memset(p, 0, sizeof(*p));      // 初始化所有字段为0
@@ -121,13 +121,13 @@ void PS_LoadDefaults(SaveParams_t *p)
     p->dhcp_enabled = 0;
 }
 
-/* ---------- 内部：读一条记录的 header ---------- */
+/* ---------- 读一条记录的 header ---------- */
 static bool ps_rec_read(uint32_t sec, uint32_t slot, PS_Header *hdr)
 {
     return W25Q128_ReadBuffer(ps_rec_addr(sec, slot), (uint8_t *)hdr, sizeof(PS_Header));
 }
 
-/* ---------- 扫描全部记录：找 seq 最大的有效记录 ---------- */
+/* ---------- 扫描两个区，找 seq 最大的有效记录 ---------- */
 static bool ps_scan_best(uint32_t *out_sec, uint32_t *out_slot, uint32_t *out_seq)
 {
     bool found = false;
@@ -141,7 +141,7 @@ static bool ps_scan_best(uint32_t *out_sec, uint32_t *out_slot, uint32_t *out_se
             if (!ps_rec_read(s, i, &h))
                 continue;
             if (h.magic != g_d_Magic)
-                continue; /* 空位 / 其它数据，跳过 */
+                continue; /* 空位 / 未写过或不合法 */
             if (h.seq == 0u || h.seq == 0xFFFFFFFFu)
                 continue;
             if (!found || h.seq > best_seq)
@@ -159,21 +159,21 @@ static bool ps_scan_best(uint32_t *out_sec, uint32_t *out_slot, uint32_t *out_se
     return found;
 }
 
-/* ---------- 判断某条记录是否还没写过：只探 1 字节（与日志区同一策略） ---------- */
+/* ---------- 判断记录槽是否可写：首字节 1 表示尚未写过 ---------- */
 static bool ps_slot_blank(uint32_t sec, uint32_t slot)
 {
     uint8_t first = 0u;
     if (!W25Q128_ReadBuffer(ps_rec_addr(sec, slot), &first, 1u))
-        return false; /* 读失败按"非空"处理：宁可多擦一个扇区，也不盲写 */
+        return false; /* 读失败时按"已占用"处理，绝不冒险写 */
     return (first == 0xFFu);
 }
 
-/* ---------- 计算下一条该写的位置：沿最大 seq 向后找第一条空白记录 ---------- */
+/* ---------- 找下一个可写位置，并给出应使用的 seq（旧记录序号+1） ---------- */
 static void ps_find_write_pos(uint32_t *out_sec, uint32_t *out_slot, uint32_t *out_seq)
 {
     uint32_t bs = 0u, bi = 0u, mseq = 0u;
 
-    if (!ps_scan_best(&bs, &bi, &mseq)) // 没有找到有效记录
+    if (!ps_scan_best(&bs, &bi, &mseq)) // 没有任何有效记录
     {
         *out_sec = 0u;
         *out_slot = 0u;
@@ -181,25 +181,25 @@ static void ps_find_write_pos(uint32_t *out_sec, uint32_t *out_slot, uint32_t *o
         return;
     }
     uint32_t slot = bi + 1u;
-    while (slot < PS_RECORDS_PER_SECTOR && !ps_slot_blank(bs, slot)) // 从最大 seq 向后找第一条空白记录
+    while (slot < PS_RECORDS_PER_SECTOR && !ps_slot_blank(bs, slot)) // 跳过 seq 更大的旧记录
         slot++;
 
-    if (slot < PS_RECORDS_PER_SECTOR) // 找到空白记录
+    if (slot < PS_RECORDS_PER_SECTOR) // 扇区还有空位
     {
         *out_sec = bs;
         *out_slot = slot;
     }
     else
     {
-        /* 本扇区写满 -> 切下一扇区第 0 条（写之前会先擦该扇区） */
+        /* 本扇区写满 -> 换下一个扇区，从 0 开始写（旧记录会被擦掉） */
         *out_sec = (bs + 1u) % PS_SECTOR_COUNT;
         *out_slot = 0u;
     }
 
-    *out_seq = (mseq >= 0xFFFFFFFEu) ? 0u : mseq; /* 回绕保护：下一份从 1 重新开始 */
+    *out_seq = (mseq >= 0xFFFFFFFEu) ? 0u : mseq; /* 溢出保护：留给下一次 +1 再写 */
 }
 
-/* ---------- 把一条记录写到指定 (扇区, 槽)，空白直接追加，非空才擦这一个扇区 ---------- */
+/* ---------- 写一条记录 (头部, 数据)，必要时整扇区擦除 ---------- */
 static PS_Result ps_write_rec(uint32_t sec, uint32_t slot, const SaveParams_t *params, uint32_t new_seq)
 {
     uint32_t payload_size = sizeof(SaveParams_t);
@@ -209,24 +209,15 @@ static PS_Result ps_write_rec(uint32_t sec, uint32_t slot, const SaveParams_t *p
     if (sec >= PS_SECTOR_COUNT || slot >= PS_RECORDS_PER_SECTOR)
         return PS_ERR_PARAM;
 
-    uint32_t sec_base = s_ps_base + sec * PS_SECTOR_SIZE; /* 跟随当前区：主区或备份区 */
-    uint32_t addr = ps_rec_addr(sec, slot);               // 计算目标记录的地址
+    uint32_t sec_base = s_ps_base + sec * PS_SECTOR_SIZE; /* 当前区扇区基址 */
+    uint32_t addr = ps_rec_addr(sec, slot);               // 本条记录地址
 
-    /* 分区隔离：整条记录与所在扇区都必须落在参数区内 */
+    /* 地址必须在当前区范围内，防止写飞 */
     if (!ps_range_ok(addr, PS_RECORD_SIZE) || !ps_range_ok(sec_base, PS_SECTOR_SIZE))
         return PS_ERR_PARAM;
 
-    /* 只在目标位置已被写过时才擦这一个扇区（新片/空白直接追加，不整块擦） */
-    if (!ps_slot_blank(sec, slot))
-    {
-        if (!W25Q128_EraseSector(sec_base))
-            return PS_ERR_ERASE;
-        slot = 0u; /* 擦完从本扇区第 0 条开始 */
-        addr = ps_rec_addr(sec, slot);
-    }
-
     if (new_seq == 0u)
-        new_seq = 1u; /* 绝不写 0 */
+        new_seq = 1u; /* 禁止写 0 */
 
     PS_Header hdr = {
         .magic = g_d_Magic,
@@ -236,68 +227,101 @@ static PS_Result ps_write_rec(uint32_t sec, uint32_t slot, const SaveParams_t *p
         .seq = new_seq,
     };
 
-    if (!W25Q128_WriteBufferNoErase(addr, (const uint8_t *)&hdr, sizeof(hdr)))
-        return PS_ERR_WRITE;
-    if (!W25Q128_WriteBufferNoErase(addr + sizeof(PS_Header),
-                                    (const uint8_t *)params, (uint16_t)payload_size))
-        return PS_ERR_WRITE;
+    /* 先擦后写：同一条记录先写 header 再写 payload，两步之间不可被其他任务插空
+     * 否则读到 header 有效、payload 残缺的中间态会判 CRC 错
+     * W25Q128_* 内部自带总线锁，这里整段持锁保证两笔写不被打断 */
+    PS_Result ret = PS_OK;
 
-    return PS_OK;
+    W25Q_Bus_Lock();
+    /* 目标槽已被占用：先擦除扇区（同时清空本扇区旧记录） */
+    if (!ps_slot_blank(sec, slot))
+    {
+        if (W25Q128_EraseSector(sec_base))
+        {
+            slot = 0u; /* 擦完后本扇区从 0 开始写 */
+            addr = ps_rec_addr(sec, slot);
+        }
+        else
+        {
+            ret = PS_ERR_ERASE;
+        }
+    }
+
+    if (ret == PS_OK && !W25Q128_WriteBufferNoErase(addr, (const uint8_t *)&hdr, sizeof(hdr)))
+        ret = PS_ERR_WRITE;
+    if (ret == PS_OK && !W25Q128_WriteBufferNoErase(addr + sizeof(PS_Header),
+                                                    (const uint8_t *)params, (uint16_t)payload_size))
+        ret = PS_ERR_WRITE;
+    W25Q_Bus_Unlock();
+
+    return ret;
 }
 
-/* ---------- 写到指定扇区的第一条记录（调试用） ---------- */
+/* ---------- 追加写入新参数记录 ---------- */
 PS_Result PS_SaveToSlot(uint8_t slot, const SaveParams_t *params)
 {
     if (params == NULL || slot >= PS_SECTOR_COUNT)
         return PS_ERR_PARAM;
 
     uint32_t sec, sl, max_seq;
-    ps_find_write_pos(&sec, &sl, &max_seq);
+    PS_Result r;
 
-    return ps_write_rec((uint32_t)slot, 0u, params, max_seq + 1u);
+    /* s_ps_base 是全局共享的，这里持锁防止别处切换分区 */
+    W25Q_Bus_Lock();
+    ps_find_write_pos(&sec, &sl, &max_seq);
+    r = ps_write_rec((uint32_t)slot, 0u, params, max_seq + 1u);
+    W25Q_Bus_Unlock();
+
+    return r;
 }
 
-/* ---------- 自动追加保存：主区与备份区各写一份，seq 一致 ---------- */
+/* ---------- 双区写入：主区成功后再写备份区，带同一 seq 递增 ---------- */
 PS_Result PS_Save(const SaveParams_t *params)
 {
     if (params == NULL)
         return PS_ERR_PARAM;
 
     uint32_t sec, slot, max_seq;
+    PS_Result r;
 
-    /* 先写主区：主区失败就直接返回，写备份区没有意义 */
+    /* 整个保存过程锁定 s_ps_base：两次写入之间不能有别的任务改分区
+     * 否则第二次写会落到错误的区，主备区数据不再一致
+     * 底层 W25Q128_* 自带总线锁，这里靠递归锁透明嵌套 */
+    W25Q_Bus_Lock();
+
+    /* 先写主区：主区必须成功 */
     s_ps_base = PS_BASE_ADDR;
     ps_find_write_pos(&sec, &slot, &max_seq);
-    PS_Result r = ps_write_rec(sec, slot, params, max_seq + 1u);
-    if (r != PS_OK)
+    r = ps_write_rec(sec, slot, params, max_seq + 1u);
+
+    if (r == PS_OK)
     {
-        s_ps_base = PS_BASE_ADDR;
-        return r;
+        /* 再写备份区：失败也不影响主区有效性 */
+        s_ps_base = PS_BACKUP_ADDR;
+        ps_find_write_pos(&sec, &slot, &max_seq);
+        (void)ps_write_rec(sec, slot, params, max_seq + 1u);
     }
 
-    /* 再写备份区：失败不影响本次结果，主区数据仍然有效 */
-    s_ps_base = PS_BACKUP_ADDR;
-    ps_find_write_pos(&sec, &slot, &max_seq);
-    (void)ps_write_rec(sec, slot, params, max_seq + 1u);
-
     s_ps_base = PS_BASE_ADDR;
-    return PS_OK;
+    W25Q_Bus_Unlock();
+
+    return r;
 }
 
-/* ---------- 内部：完整读取并校验一条记录 ---------- */
+/* ---------- 读取一条记录并校验，成功才回填 ---------- */
 static PS_Result ps_load_rec(uint32_t sec, uint32_t slot, SaveParams_t *out, uint32_t *out_seq)
 {
     PS_Header hdr;
-    if (!ps_rec_read(sec, slot, &hdr)) // 读取 header 失败
+    if (!ps_rec_read(sec, slot, &hdr)) // 读 header 失败
         return PS_ERR_READ;
     if (hdr.magic != g_d_Magic)
         return PS_ERR_MAGIC;
 
-    /* 版本号比当前固件新，无法解析 */
+    /* 版本过新：当前固件读不懂 */
     if (hdr.version > PS_VERSION)
         return PS_ERR_VERSION;
 
-    /* 长度超过本固件结构体，无法解析 */
+    /* 长度校验：不能超过结构体，也不能越过扇区 */
     if (hdr.size > sizeof(SaveParams_t))
         return PS_ERR_VERSION;
     if (hdr.size > (PS_SECTOR_SIZE - sizeof(PS_Header)))
@@ -314,7 +338,7 @@ static PS_Result ps_load_rec(uint32_t sec, uint32_t slot, SaveParams_t *out, uin
 
     if (out)
     {
-        /* 旧版记录没有尾部字段，先铺默认值再按长度受限拷贝，避免读出 0 */
+        /* 先填默认值，再用记录内容覆盖；缺失字段保持 0 */
         PS_LoadDefaults(out);
         memcpy(out, raw, hdr.size);
         out->magic = g_d_Magic;
@@ -326,7 +350,7 @@ static PS_Result ps_load_rec(uint32_t sec, uint32_t slot, SaveParams_t *out, uin
     return (hdr.size == sizeof(SaveParams_t)) ? PS_OK : PS_MIGRATED;
 }
 
-/* ---------- 指定扇区读取：取该扇区内 seq 最大的有效记录 ---------- */
+/* ---------- 指定分区内取 seq 最大的有效记录 ---------- */
 PS_Result PS_LoadFromSlot(uint8_t slot, SaveParams_t *params)
 {
     if (params == NULL || slot >= PS_SECTOR_COUNT)
@@ -360,7 +384,7 @@ PS_Result PS_LoadFromSlot(uint8_t slot, SaveParams_t *params)
 }
 
 /*
- * 调用顺序示例：
+ * 典型用法：
  * PS_LoadDefaults(&g_save_params);
  * PS_Result ret = PS_Load(&g_save_params);
  */
@@ -369,7 +393,7 @@ static PS_Result ps_load_zone(SaveParams_t *params)
     if (params == NULL)
         return PS_ERR_PARAM;
 
-    /* 多轮尝试：取 seq 最大的有效记录；若 CRC 失败，再试次大的，最多 3 轮 */
+    /* 取 seq 最大的有效记录；CRC 不过就换下一条，最多试 3 次 */
     uint32_t tried_sec[3];
     uint32_t tried_slot[3];
     uint32_t n_tried = 0u;
@@ -431,7 +455,7 @@ static PS_Result ps_load_zone(SaveParams_t *params)
         PS_Result res = ps_load_rec(bs, bi, params, &rec_seq);
         if (res == PS_OK || res == PS_MIGRATED)
         {
-            /* 记下这条记录的物理位置，供上层打印/核对用 */
+            /* 记录位置有效，记下地址/序号/区 */
             s_act_addr = ps_rec_addr(bs, bi);
             s_act_seq = rec_seq;
             s_act_zone = (s_ps_base == PS_BACKUP_ADDR) ? 1u : 0u;
@@ -444,26 +468,37 @@ static PS_Result ps_load_zone(SaveParams_t *params)
     return last_err;
 }
 
-/* ---------- 对外入口：先读主区，主区不可用再读备份区 ---------- */
+/* ---------- 双区读取：主区优先，失败再读备份区 ---------- */
 PS_Result PS_Load(SaveParams_t *params)
 {
     if (params == NULL)
         return PS_ERR_PARAM;
 
-    s_ps_base = PS_BASE_ADDR;
-    PS_Result r = ps_load_zone(params);
-    if (r == PS_OK || r == PS_MIGRATED)
-        return r;
+    PS_Result r;
+    PS_Result rb;
 
-    /* 主区不可用（空白/CRC 坏/读失败）：改用备份区 */
-    s_ps_base = PS_BACKUP_ADDR;
-    PS_Result rb = ps_load_zone(params);
-    s_ps_base = PS_BASE_ADDR;
+    /* 整段锁定 s_ps_base，避免与 PS_Save 并发时分区被切换 */
+    W25Q_Bus_Lock();
 
-    return (rb == PS_OK || rb == PS_MIGRATED) ? rb : r;
+    s_ps_base = PS_BASE_ADDR;
+    r = ps_load_zone(params);
+
+    /* 主区没有记录/CRC 坏/版本不符，再试备份区 */
+    if (!(r == PS_OK || r == PS_MIGRATED))
+    {
+        s_ps_base = PS_BACKUP_ADDR;
+        rb = ps_load_zone(params);
+        if (rb == PS_OK || rb == PS_MIGRATED)
+            r = rb;
+    }
+
+    s_ps_base = PS_BASE_ADDR;
+    W25Q_Bus_Unlock();
+
+    return r;
 }
 
-/* 查询当前生效参数的物理位置：addr=0 表示未使用 Flash 记录（用的是默认值） */
+/* 查询当前生效记录的位置；addr=0 表示没从 Flash 读到有效参数 */
 void PS_GetActiveInfo(uint32_t *addr, uint32_t *seq, uint8_t *zone)
 {
     if (addr != NULL)
@@ -474,12 +509,17 @@ void PS_GetActiveInfo(uint32_t *addr, uint32_t *seq, uint8_t *zone)
         *zone = s_act_zone;
 }
 
-/* ---------- 从 Flash 恢复参数：按 seq 从大到小依次尝试 ---------- */
+/* ---------- 清空参数区：两区全擦，seq 归零，重新开始 ---------- */
 
-/* ---------- 擦除整个参数区 ---------- */
+/* ---------- 恢复出厂：擦除参数区并写回默认参数 ---------- */
 PS_Result PS_EraseAll(void)
 {
-    for (uint32_t zone = 0u; zone < 2u; zone++)
+    PS_Result ret = PS_OK;
+
+    /* 整区擦除全程持锁，避免与保存/读取并发 */
+    W25Q_Bus_Lock();
+
+    for (uint32_t zone = 0u; (zone < 2u) && (ret == PS_OK); zone++)
     {
         uint32_t zbase = (zone == 0u) ? PS_BASE_ADDR : PS_BACKUP_ADDR;
         s_ps_base = zbase;
@@ -488,25 +528,28 @@ PS_Result PS_EraseAll(void)
             uint32_t base = zbase + s * PS_SECTOR_SIZE;
             if (!ps_range_ok(base, W25Q_SECTOR_SIZE))
             {
-                s_ps_base = PS_BASE_ADDR;
-                return PS_ERR_PARAM;
+                ret = PS_ERR_PARAM;
+                break;
             }
             if (!W25Q128_EraseSector(base))
             {
-                s_ps_base = PS_BASE_ADDR;
-                return PS_ERR_ERASE;
+                ret = PS_ERR_ERASE;
+                break;
             }
         }
     }
+
     s_ps_base = PS_BASE_ADDR;
-    return PS_OK;
+    W25Q_Bus_Unlock();
+
+    return ret;
 }
 
 /* ============================================================
- *  恢复出厂设置
- *  - Params_FactoryReset()     : 擦除参数主备两区，重新写入出厂默认值
- *  - Params_PollFactoryReset() : 周期调用，检测 g_b_factory_reset_req，
- *                                为 1 时执行一次恢复出厂并自动清零
+ *  参数出厂设置
+ *  - Params_FactoryReset()     : 擦除参数区并写回默认参数
+ *  - Params_PollFactoryReset() : 轮询检查 g_b_factory_reset_req，
+ *                                为 1 时执行一次复位并清除标志
  * ============================================================ */
 bool Params_FactoryReset(void)
 {
@@ -515,15 +558,15 @@ bool Params_FactoryReset(void)
 
     PS_LoadDefaults(&g_save_params);
 
-    /* 写回一份默认值；失败不致命：下次上电读不到有效记录时会自动用默认值 */
+    /* 写回默认参数，保证上电读到的是有效记录 */
     (void)PS_Save(&g_save_params);
 
-    /* 立即用默认参数重配 W5500，无需重启设备 */
+    /* 把新参数下发给 W5500，立即生效 */
     w5500_apply_params(g_save_params.tcp_ip, g_save_params.subnet_mask,
                        g_save_params.gateway, g_save_params.mac_addr,
                        g_save_params.tcp_port);
 
-    /* 协议栈的监听端口同步切到默认值，否则重连时仍用旧端口 */
+    /* 重新打开 Modbus TCP 监听端口 */
     (void)xMBTCPPortInit(g_save_params.tcp_port);
     return true;
 }
@@ -533,7 +576,7 @@ void Params_PollFactoryReset(void)
     if (!g_b_factory_reset_req)
         return;
 
-    g_b_factory_reset_req = 0; /* 先清零，避免擦写期间被重复触发 */
+    g_b_factory_reset_req = 0; /* 先清标志，避免重复执行 */
 
     if (Params_FactoryReset())
     {
@@ -556,22 +599,22 @@ void Params_LoadAtPowerOn(void)
 {
     PS_Result ret;
 
-    // 上电先铺默认值，防止 Flash 完全不可读时结构体是脏数据
+    // 先填默认值，Flash 里有有效记录再覆盖
     PS_LoadDefaults(&g_save_params);
 
-    // 再尝试从 Flash 读回最新参数
+    // 从 Flash 加载参数
     ret = PS_Load(&g_save_params);
 
     switch (ret)
     {
     case PS_OK:
-        // 读取成功：直接使用 Flash 里的值
+        // Flash 中有有效参数，直接使用
         break;
 
     case PS_MIGRATED:
-        // 版本升级（PS_MIGRATED）：把旧版内容迁移成新版结构后立即回写
-        // 这样下次上电就不会再走迁移分支
-        // 注意此时 g_save_params 已经是迁移后的内容
+        // 版本迁移：PS_MIGRATED 说明结构体变长/变短，需要回写
+        // 保证上电后记录被更新
+        // 把 g_save_params 的当前值写回
         PS_Save(&g_save_params);
         break;
         // case PS_ERR_MAGIC:
@@ -581,8 +624,8 @@ void Params_LoadAtPowerOn(void)
         // case PS_ERR_READ:
         // case PS_ERR_ERASE:
         // case PS_ERR_WRITE:
-        //     // Flash 读失败 / 空白 / 数据损坏时使用默认值
-        //     // 这里可以加日志："param load failed, use default"
+        //     // Flash 没记录 / 校验失败 / 版本不符，就用默认值
+        //     // 可选：打印日志 "param load failed, use default"
         //    break;
 
     default:
@@ -597,9 +640,9 @@ void Params_LoadAtPowerOn(void)
 }
 
 /* #####################################################################
- *  报警日志（#3 #4 #6）记录区
+ *  报警日志（需求 #3 #4 #6）
  * ##################################################################### */
-/* CRC16-CCITT：日志记录用轻量校验，比 CRC32 快 */
+/* CRC16-CCITT：日志记录的校验，比 CRC32 快 */
 static uint16_t crc16_ccitt(const uint8_t *p, uint16_t len)
 {
     uint16_t crc = 0xFFFF;
@@ -614,17 +657,17 @@ static uint16_t crc16_ccitt(const uint8_t *p, uint16_t len)
 
 #define REC_CRC_FIELD_LEN ((uint16_t)offsetof(AlarmLogRec_t, crc16)) /* 8 */
 
-/* 环形状态（RAM，掉电后由 AL_LogInit 重建） */
-static uint32_t g_sec_idx = 0;  /* 活动扇区 0..N-1 */
-static uint32_t g_slot_idx = 0; /* 当前扇区内已用槽位 */
-static uint32_t g_next_seq = 1; /* 下一条记录 seq */
+/* 日志写入位置的 RAM 缓存，由 AL_LogInit 初始化 */
+static uint32_t g_sec_idx = 0;  /* 当前扇区 0..N-1 */
+static uint32_t g_slot_idx = 0; /* 当前扇区内的槽位 */
+static uint32_t g_next_seq = 1; /* 下一条记录的 seq */
 
 static uint32_t sec_base(uint32_t s) { return LOG_START + s * W25Q_SECTOR_SIZE; }
 static uint32_t rec_addr(uint32_t s, uint32_t slot) { return sec_base(s) + slot * LOG_RECORD_SIZE; }
 
 static bool rec_read(uint32_t s, uint32_t slot, AlarmLogRec_t *r)
 {
-    return W25Q_Bus_ReadBuffer(rec_addr(s, slot), (uint8_t *)r, sizeof(*r));
+    return W25Q128_ReadBuffer(rec_addr(s, slot), (uint8_t *)r, sizeof(*r));
 }
 static bool rec_valid(const AlarmLogRec_t *r)
 {
@@ -633,7 +676,7 @@ static bool rec_valid(const AlarmLogRec_t *r)
     return crc16_ccitt((const uint8_t *)r, REC_CRC_FIELD_LEN) == r->crc16;
 }
 
-/* 返回扇区内"第一个空槽/脏槽"的位置 = 写指针 */
+/* 返回扇区内第一个"空槽/坏槽"的位置 = 可写点 */
 static uint32_t sec_first_free(uint32_t s)
 {
     AlarmLogRec_t r;
@@ -642,15 +685,15 @@ static uint32_t sec_first_free(uint32_t s)
         if (!rec_read(s, i, &r))
             return i;
         if (r.seq == 0xFFFFFFFFu)
-            return i; /* ? 0xFF = δд */
+            return i; /* 首字节 0xFF = 空槽 */
         if (!rec_valid(&r))
-            return i; /* 半脏 = 停在它前面 */
+            return i; /* 坏记录 = 覆盖掉重写 */
     }
     return LOG_RECORDS_PER_SEC; /* 写满 */
 }
 
 /**
- * @brief 初始化日志记录器
+ * @brief 上电初始化日志写指针
  */
 void AL_LogInit(void)
 {
@@ -675,7 +718,7 @@ void AL_LogInit(void)
         }
     }
     if (!bus_ok)
-        return; /* 扫描失败时 s_log_ready=false，后续写入走慢路径 */
+        return; /* 读失败：保持 s_log_ready=false，不写任何日志 */
     if (best_sec < 0)
     {
         g_sec_idx = 0;
@@ -695,13 +738,13 @@ void AL_LogInit(void)
     }
 }
 
-/* 目标槽是否还是空白（全 0xFF）：空白就不擦扇区，只按页追加 */
+/* 判断槽位是否全 0xFF（空白，可直接写） */
 static bool log_slot_blank(uint32_t addr)
 {
     uint8_t buf[LOG_RECORD_SIZE];
 
-    if (!W25Q_Bus_ReadBuffer(addr, buf, (uint16_t)sizeof(buf)))
-        return false; /* 参数非法或缓冲区为空，拒绝写入 */
+    if (!W25Q128_ReadBuffer(addr, buf, (uint16_t)sizeof(buf)))
+        return false; /* 读失败按不可写处理 */
 
     for (uint16_t i = 0u; i < LOG_RECORD_SIZE; i++)
         if (buf[i] != 0xFFu)
@@ -718,11 +761,11 @@ bool AL_LogAppend(const AlarmLogRec_t *in)
     r.seq = g_next_seq;
     r.crc16 = crc16_ccitt((const uint8_t *)&r, REC_CRC_FIELD_LEN);
 
-    /* 扇区号/槽位越界保护：任何情况下都不能写到区外 */
+    /* 越界保护：写指针非法就直接拒绝，防止写到参数区或 OTA 区去 */
     if (g_sec_idx >= LOG_SECTOR_COUNT || g_slot_idx > LOG_RECORDS_PER_SEC)
         return false;
 
-    /* 槽位写满 -> 切换到下一扇区，先擦除该扇区 */
+    /* 当前扇区写满 -> 切到下一个扇区，环形轮转 */
     if (g_slot_idx >= LOG_RECORDS_PER_SEC)
     {
         g_sec_idx = (g_sec_idx + 1u) % LOG_SECTOR_COUNT;
@@ -733,16 +776,21 @@ bool AL_LogAppend(const AlarmLogRec_t *in)
     if (!log_range_ok(a, sizeof(r)) || !log_range_ok(sec_base(g_sec_idx), W25Q_SECTOR_SIZE))
         return false;
 
-    /* 只在目标位置已被写过时才擦这一个扇区：
-     * 空白扇区直接按页追加 10 字节，不做整块擦除。 */
-    if (!log_slot_blank(a))
-    {
-        if (!W25Q_Bus_EraseSector(sec_base(g_sec_idx)))
-            return false;
-    }
-
+    /* 目标槽位不是空白时，先擦除它所在的整个扇区再写
+     * 擦除是 4KB 为单位的，会连带清掉同扇区里其他记录，这是既有的覆盖式策略 */
+    /* 写入流程：擦除 -> 写 -> 失败重试一次 -> 复位总线后再重试
+     * 一条记录只有 10 字节，远小于 256 字节页，不用处理跨页
+     * W25Q128_* 系列内部已自带总线锁，外层持锁靠递归锁重入 */
     W25Q_Bus_Lock();
-    bool ok = W25Q128_WriteBufferNoErase(a, (const uint8_t *)&r, sizeof(r)); /* 只写 10 字节 */
+    bool ok = true;
+    if (!log_slot_blank(a))
+        ok = W25Q128_EraseSector(sec_base(g_sec_idx));
+    if (ok)
+        ok = W25Q128_WriteBufferNoErase(a, (const uint8_t *)&r, sizeof(r)); /* 写入 10 字节记录 */
+    if (!ok)                                                                // 第一次写失败
+        ok = W25Q128_WriteBufferNoErase(a, (const uint8_t *)&r, sizeof(r)); /* 原样重试一次 */
+    if (!ok && w25q128_bus_recover())                                       // 仍然失败：先复位 SPI 总线
+        ok = W25Q128_WriteBufferNoErase(a, (const uint8_t *)&r, sizeof(r)); /* 恢复后再重试 */
     W25Q_Bus_Unlock();
     if (!ok)
         return false;
@@ -757,7 +805,7 @@ uint16_t AL_LogReadRecent(AlarmLogRec_t *out, uint16_t n)
     if (out == NULL || n == 0u)
         return 0u;
     uint32_t s = g_sec_idx, slot = g_slot_idx;
-    /* 切换到下一扇区 */
+    /* 写指针停在本扇区开头时，倒回到上一个扇区的末尾，从最后一条记录开始 */
     if (slot == 0u)
     {
         s = (s + LOG_SECTOR_COUNT - 1u) % LOG_SECTOR_COUNT;
@@ -785,39 +833,57 @@ uint16_t AL_LogReadRecent(AlarmLogRec_t *out, uint16_t n)
 
 bool AL_LogClear(void)
 {
-    for (uint32_t s = 0; s < LOG_SECTOR_COUNT; s++)
+    bool ok = true;
+
+    /* 清空全部日志：整段持锁，避免擦除过程中别的任务往日志区写
+     * 每个扇区都先做越界检查，确认落在日志区内再擦，防止误擦参数区 */
+    W25Q_Bus_Lock();
+
+    for (uint32_t s = 0u; s < LOG_SECTOR_COUNT; s++)
     {
         uint32_t base = sec_base(s);
         if (!log_range_ok(base, W25Q_SECTOR_SIZE))
-            return false;
+        {
+            ok = false;
+            break;
+        }
 
-        /* 已经是空白扇区就不再擦：一次扇区擦除约 45ms，跳过能省掉大部分清空时间 */
+        /* 先读首字节判断扇区是否已全空，空扇区跳过不擦，省掉一次约 45ms 的擦除 */
         uint8_t first = 0u;
         if (W25Q128_ReadBuffer(base, &first, 1u) && (first == 0xFFu))
             continue;
 
-        if (!W25Q_Bus_EraseSector(base))
-            return false;
+        if (!W25Q128_EraseSector(base))
+        {
+            ok = false;
+            break;
+        }
     }
-    g_sec_idx = 0;
-    g_slot_idx = 0;
-    g_next_seq = 1;
-    return true;
+
+    if (ok)
+    {
+        g_sec_idx = 0;
+        g_slot_idx = 0;
+        g_next_seq = 1;
+    }
+
+    W25Q_Bus_Unlock();
+    return ok;
 }
 
-/* 方案 A: 立即保存（参数被改后就调用） */
+/* 方案 A：立即保存（阻塞式），调用时当场写 Flash */
 int Save_Params_Once(void)
 {
-    PS_Result r = PS_Save(&g_save_params); /* 分配新序号/计算 CRC/写入新记录 */
+    PS_Result r = PS_Save(&g_save_params); /* 内部完成参数校验 / 重算 CRC / 写入 */
     if (r != PS_OK)
-        return 0; /* 保存失败: 可上报或重试, 切勿当成已存 */
+        return 0; /* 写失败：RAM 里的值保持不变，留给下次再写 */
     return 1;
 }
 
-/* 方案 B: Modbus 参数寄存器写入回调（声明式，立即保存） */
+/* 方案 B：Modbus 保持寄存器被主机写入后立即落盘（同步保存） */
 void On_Modbus_ParamRegsWritten(void)
 {
-    /* 参数合法性修正，避免把非法值写进 Flash */
+    /* 先做参数合法性钳位，避免非法值被写进 Flash */
     if (g_save_params.rtu_slave_addr < 1 || g_save_params.rtu_slave_addr > 254)
         g_save_params.rtu_slave_addr = 1;
     if (g_save_params.tcp_port == 0)
@@ -826,20 +892,20 @@ void On_Modbus_ParamRegsWritten(void)
     Save_Params_Once();
 }
 
-/* 方案 C: 脏标记 + 空闲合并写（减少 Flash 擦写次数）
- *  4KB 扇区寿命约 10 万次，如果每改一次参数就 PS_Save，频繁修改会加速磨损
- *  因此引入脏标志：改动只置位，等参数稳定后再落盘 */
-static volatile int g_params_dirty = 0;   /* 参数被改动后置 1 */
-static unsigned int g_last_save_tick = 0; /* 上次落盘时刻(ms) */
-#define SAVE_IDLE_MS 3000u                /* 空闲 3s 后再写，避免抖动 */
+/* 方案 C：标记 + 延迟保存，参数改动后等总线空闲再写 Flash
+ *  4KB 扇区擦一次约 45ms，改一次写一次会拖慢任务，所以不当场调 PS_Save
+ *  统一交给 Params_SaveMaintenance 在空闲时落盘 */
+static volatile int g_params_dirty = 0;   /* 参数有改动 = 1 */
+static unsigned int g_last_save_tick = 0; /* 最后一次改动的时间戳(ms) */
+#define SAVE_IDLE_MS 3000u                /* 空闲满 3s 才真正写 Flash */
 
 void Mark_Params_Dirty(void) /* 标记 g_save_params 已被修改 */
 {
     g_params_dirty = 1;
-    g_last_save_tick = HAL_GetTick(); /* 以最后一次改动为起点重新计时，实现"空闲 3s" */
+    g_last_save_tick = HAL_GetTick(); /* 每次改动都重置计时，重新凑满"空闲 3s" */
 }
 
-/* 周期调用（建议放在 100ms 任务里）：脏且空闲超时才真正写一次 */
+/* 周期调用（建议 100ms 一次），满足空闲条件时把参数写入 Flash */
 void Params_SaveMaintenance(void)
 {
     unsigned int now = HAL_GetTick();
@@ -851,53 +917,58 @@ void Params_SaveMaintenance(void)
             g_params_dirty = 0;
             g_last_save_tick = now;
         }
-        /* 失败保持 dirty, 下个周期自然重试 */
+        /* 写失败就保留 dirty 标志，下一轮继续重试 */
     }
 }
 
-/* 用法示例：修改参数后不立即落盘 --
+/* 典型用法（改参数不立即写 Flash） --
  *   g_save_params.tcp_port = 8080;
- *   Mark_Params_Dirty();            // 只置脏，不立刻写
- *   ... 空闲时 Params_SaveMaintenance 自动落盘 ...
+ *   Mark_Params_Dirty();            // 只打标记，不写 Flash
+ *   ... 之后由 Params_SaveMaintenance 在空闲时统一落盘 ...
  */
 
 /* ------------------------------------------------------------------------
- * 丢弃 RAM 中的临时修改（重新从 Flash 载入）
+ * 丢弃 RAM 中的未保存修改，重新从 Flash 读回
  * ---------------------------------------------------------------------- */
 void Discard_And_Reload(void)
 {
-    PS_Load(&g_save_params); /* 用 Flash 里的值覆盖 RAM，丢弃未保存的修改 */
+    PS_Load(&g_save_params); /* 用 Flash 内容覆盖 RAM，未保存的修改全部作废 */
 }
 
 void PS_Init(void)
 {
-    W25Q_Bus_Init(); // 初始化互斥锁
+    W25Q_Bus_Init(); // 初始化 SPI 总线互斥锁（必须在调度器启动前调用）
     RCC->AHBENR |= RCC_AHBENR_CRCEN;
     CRC->CR |= CRC_CR_RESET;
-    bool flash_ok = W25Q128_Init(); // 初始化 W25Q128 存储
+    bool flash_ok = W25Q128_Init(); // 初始化 W25Q128 存储器（内部含读 ID 校验）
+    if (!flash_ok)                  // 初始化失败，再试一次
+    {
+        bool flash_ok = W25Q128_Init();
+    }
+
 #if UART_ENABLE
-    printf("W25Q128_Init: %s\r\n", flash_ok ? "成功" : "失败");
+    printf("W25Q128_Init: %s\r\n", flash_ok ? "OK" : "FAIL");
 #endif
 
     if (!flash_ok)
     {
-        /* 芯片无响应（未焊/接线不良/上电异常）：不再扫日志区和参数区，
-         * 否则每一次读都要等忙超时，会把启动拖住几十秒甚至几分钟。
-         * 直接用默认参数；后续所有写入也会因驱动返回错误而失败，不会写坏数据。 */
+        /* 芯片没响应 / 未焊接 / 引脚被别的模块占用：退回默认参数继续跑
+         * 设备仍能联网，只是参数无法持久化
+         * 后续 PS_Save 会因写失败返回错误，不会写坏 Flash */
         PS_LoadDefaults(&g_save_params);
         return;
     }
 
-    W25Q128_LogRecover();   // 恢复日志
-    AL_LogInit();           // 初始化日志记录器
-    Params_LoadAtPowerOn(); // 从 Flash 读回最新参数，覆盖 RAM 中的默认值
+    W25Q128_LogRecover();   // 恢复日志区，清掉写坏的记录
+    AL_LogInit();           // 扫描日志区，重建写指针
+    Params_LoadAtPowerOn(); // 从 Flash 读参数，填进 RAM 的 g_save_params
 
-    /* 端口兜底：参数异常读到 0 时退回 502，保证打印/W5500/协议栈三处一致 */
+    /* 端口兜底：0 视为无效，改成 502，避免 TCP / W5500 / 协议栈初始化失败 */
     if (g_save_params.tcp_port == 0u)
         g_save_params.tcp_port = 502;
 
 #if UART_ENABLE
-    /* 打印本次上电实际生效的配置，便于对照 Flash 参数 */
+    /* 打印当前生效参数，方便确认 Flash 里的值是否被正确读出 */
     printf("===== params in use =====\r\n");
     printf("IP  : %d.%d.%d.%d / %d.%d.%d.%d\r\n",
            g_save_params.tcp_ip[0], g_save_params.tcp_ip[1],
@@ -942,7 +1013,7 @@ void PS_Init(void)
             printf("PS  : no valid record, using defaults\r\n");
     }
 #endif
-    /* 用 Flash 中保存的参数初始化 W5500：持久化的 IP/掩码/网关/MAC 直接生效 */
+    /* 把 Flash 里的参数下发给 W5500，让 IP / 掩码 / 网关 / MAC 立即生效 */
     w5500_apply_params(g_save_params.tcp_ip, g_save_params.subnet_mask,
                        g_save_params.gateway, g_save_params.mac_addr,
                        g_save_params.tcp_port);
@@ -950,15 +1021,15 @@ void PS_Init(void)
 
 #endif
 
-#if 0 /*内部Flash*/
+#if 0 /* 旧版 STM32 片内 Flash 掉电保存实现，已停用，仅留作参考 */
 #include "main.h"
 #include "APP_FLASH.h"
 #include "main_2.h"
 u16		R_Flash_i;
 u8 	R_Flash_WB;					
 const  FLASH_Power_typedef		FLASH_Power_down_save		 __attribute__((section(".ARM.__at_0x800F000")))={0};
-#define d_FLASH_Date_maxbyte 32 // 字节
-#define d_FLASH_Date_maxword 8  // 字
+#define d_FLASH_Date_maxbyte 32 // 每块 32 字节
+#define d_FLASH_Date_maxword 8  // 32 字节 = 8 个字
 u8	R_0xA5=0xA5;
 u8	R_0xFF=0xFF;
 u8	R_0x5A=0x5A;
@@ -1002,7 +1073,7 @@ void Rflash(void)
 {
    u16	i;
 	R_Flash_i=0; 
-	for(i=0;i<1024;i+=d_FLASH_Date_maxbyte)   //查找 1K 数据里有没有已经初始化的
+	for(i=0;i<1024;i+=d_FLASH_Date_maxbyte)   // 在 1K 环形区里找第一个结束标记 0xA5A5
 	{
 		if(((FLASH_Power_typedef*)FLASH_Power_down_save_ADDR)->R_Flash16[(i+d_FLASH_Date_maxbyte)/2-1]==0xA5A5)
 		{
@@ -1012,20 +1083,20 @@ void Rflash(void)
 	}
 	if(((FLASH_Power_typedef*)FLASH_Power_down_save_ADDR)->R_Flash16[d_FLASH_Date_maxbyte/2-1]!=0xA5A5 && R_Flash_i==0)
 	{
-	   __set_PRIMASK(1);  		/* 关中断 */
+	   __set_PRIMASK(1);  		/* 临界区（关/开中断） */
 		flash_unlock();
         __FLASH_FLAG_CLEAR(FLASH_FLAG_ENDF | FLASH_FLAG_PGERR | FLASH_FLAG_WPERR);
         flash_page_erase((uint32_t)(FLASH_Power_down_save_ADDR));
 		 flash_lock();
-	   __set_PRIMASK(0);  		/* 开中断 */
+	   __set_PRIMASK(0);  		/* 临界区（关/开中断） */
 	}
-	else    //有已经初始化的
+	else    // 已有记录：读出备份数据并回填到 RAM 参数
 	{
 		for(i=0;i<d_FLASH_Date_maxbyte;i++)
 		{
-			*FLASH_Date[i]=FLASH_Power_down_save.R_Flash8[R_Flash_i+i];  //写入flash缓存（每次最多40字节）
+			*FLASH_Date[i]=FLASH_Power_down_save.R_Flash8[R_Flash_i+i];  //д??flash???棨??????40????
 		}
-        //参数校验
+        //????У??
 		 if(R_User_Watt_Set>d_User_Watt_max || R_User_Watt_Set<d_User_Watt_min)
 			R_User_Watt_Set=d_User_Watt_min;
          
@@ -1087,7 +1158,7 @@ void Data_retention(void)
     volatile u32 Addr0=0;
 	volatile u32 Addr1=0;
     uint16_t buff[1]={0};
-	if(!B_Out_Yes && !key_value)  //无输出且无按键动作
+	if(!B_Out_Yes && !key_value)  //????????????????
 	{
 		if(!R_Flash_WB)
 		{
@@ -1096,11 +1167,11 @@ void Data_retention(void)
 			{
 				if(*FLASH_Date[i]!=((FLASH_Power_typedef*)FLASH_Power_down_save_ADDR)->R_Flash8[R_Flash_i+i])
 				{	
-                    __set_PRIMASK(1);  		/* 关中断 */
+                    __set_PRIMASK(1);  		/* 临界区（关/开中断） */
                     flash_unlock();
 					__FLASH_FLAG_CLEAR(FLASH_FLAG_ENDF | FLASH_FLAG_PGERR | FLASH_FLAG_WPERR);					
                     flash_half_word_program((uint32_t)(&(((FLASH_Power_typedef*)FLASH_Power_down_save_ADDR)->R_Flash16[(R_Flash_i+d_FLASH_Date_maxbyte)/2-1])),buff[0]);
-					R_Flash_i+=d_FLASH_Date_maxbyte;              //累加偏移，指向下一次写入位置
+					R_Flash_i+=d_FLASH_Date_maxbyte;              //???????????????д??λ??
 					if(R_Flash_i+d_FLASH_Date_maxbyte>1024)
 					{
 						R_Flash_i  = 0;
@@ -1116,7 +1187,7 @@ void Data_retention(void)
 						  flash_word_program(Addr0, *FLASH_Date[j+3]<<24 | *FLASH_Date[j+2]<<16 | *FLASH_Date[j+1]<<8 | *FLASH_Date[j]);
 					}
 					flash_lock();
-				   __set_PRIMASK(0);  		/* 开中断 */
+				   __set_PRIMASK(0);  		/* 临界区（关/开中断） */
 					break;
 				 }
 			 }

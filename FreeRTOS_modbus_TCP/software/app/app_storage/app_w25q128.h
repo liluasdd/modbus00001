@@ -16,11 +16,11 @@ extern bool W25Q128_WriteBuffer(uint32_t addr, const uint8_t *data, uint16_t len
 extern bool W25Q128_ReadBuffer(uint32_t addr, uint8_t *data, uint16_t len);
 
 /* ======================= 总线互斥与硬件 CRC ======================= */
+/* W25Q128_* 系列函数内部已自动加锁，业务层直接调用即可，不要再手工加锁；
+ * W25Q_Bus_Lock/Unlock 仅供需要把多步操作合成一个原子序列时使用（递归锁，可重入）。 */
 extern void W25Q_Bus_Init(void);
 extern void W25Q_Bus_Lock(void);
 extern void W25Q_Bus_Unlock(void);
-extern bool W25Q_Bus_EraseSector(uint32_t addr);
-extern bool W25Q_Bus_ReadBuffer(uint32_t addr, uint8_t *data, uint16_t len);
 extern uint32_t crc32_hardware(const SaveParams_t *p);
 
 /* ======================= 参数区 / 日志区（实现在 APP_FLASH.c） ======================= */

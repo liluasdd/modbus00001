@@ -7,8 +7,6 @@
 #include "gpio.h"
 #include "uart.h"
 
-#define W25Q_PAGE_SIZE 256u
-#define W25Q_MEM_SIZE (16u * 1024u * 1024u)
 #define W25Q_LOG_MAX (W25Q_SECTOR_SIZE / W25Q_LOG_RECORD)
 #if FreeRTOS_W25Q_Bus_Unlock_ONOFF
 
@@ -20,6 +18,9 @@
 
 /**
  * @brief 初始化 SPI 总线互斥锁
+ * @note 必须是递归锁：W25Q128_WriteBuffer 内部会依次调用 W25Q128_EraseSector
+ *       和 W25Q128_WriteBufferNoErase，三者各自加锁会形成嵌套。
+ *       非递归锁在同一任务内二次加锁会死锁，递归锁则允许同一任务重入。
  * @note 必须在 main 函数中、FreeRTOS 调度器启动前调用一次
  */
 void W25Q_Bus_Init(void)
@@ -27,15 +28,18 @@ void W25Q_Bus_Init(void)
 #if g_spiMutex_on
     if (g_spiMutex == NULL)
     {
-        /* 双保险：互斥锁只创建一次，重复调用直接返回 */
-        g_spiMutex = xSemaphoreCreateMutex();
+        /* 递归锁：同一任务内可以重复加锁，不会死锁 */
+        g_spiMutex = xSemaphoreCreateRecursiveMutex();
+
+        // g_spiMutex = xSemaphoreCreateMutex(); /* 双保险：互斥锁只创建一次，重复调用直接返回 */
     }
 #endif
 }
 
 /**
- * @brief 获取 SPI 总线锁：读写 Flash 前必须调用
- * @note 必须在 W25Q_Bus_Init() 之后调用
+ * @brief 获取 SPI 总线锁
+ * @note W25Q128_* 系列函数内部已自动加锁，业务层一般不需要再调用本函数；
+ *       只有需要把"读-改-写"多个步骤合成一个原子序列时才在外层手工加锁。
  */
 void W25Q_Bus_Lock(void)
 {
@@ -43,49 +47,33 @@ void W25Q_Bus_Lock(void)
     if (g_spiMutex != NULL)
     {
         /* portMAX_DELAY: 一直等待直到拿到锁，绝不超时 */
-        xSemaphoreTake(g_spiMutex, portMAX_DELAY);
+        xSemaphoreTakeRecursive(g_spiMutex, portMAX_DELAY);
+        // xSemaphoreTake(g_spiMutex, portMAX_DELAY); // 原本的互斥锁
     }
 #endif
 }
 
 /**
- * @brief 释放 SPI 总线锁
+ * @brief 释放 SPI 总线锁（必须与 W25Q_Bus_Lock 成对调用）
  */
 void W25Q_Bus_Unlock(void)
 {
 #if g_spiMutex_on
     if (g_spiMutex != NULL)
     {
-        xSemaphoreGive(g_spiMutex);
+        /* 递归锁：释放时必须与加锁顺序相反 */
+        xSemaphoreGiveRecursive(g_spiMutex);
+        // xSemaphoreGive(g_spiMutex);
     }
 #endif
 }
 
-bool W25Q_Bus_EraseSector(uint32_t addr)
-{
-    bool ok;
-    W25Q_Bus_Lock();
-    ok = W25Q128_EraseSector(addr); /* 内部含 WIP 忙等，务必有超时上限(见交付说明 #2) */
-    W25Q_Bus_Unlock();
-    return ok;
-}
-bool W25Q_Bus_WriteBuffer(uint32_t addr, const uint8_t *data, uint16_t len)
-{
-    bool ok;
-    W25Q_Bus_Lock();
-    ok = W25Q128_WriteBuffer(addr, data, len);
-    W25Q_Bus_Unlock();
-    return ok;
-}
-bool W25Q_Bus_ReadBuffer(uint32_t addr, uint8_t *data, uint16_t len)
-{
-    bool ok;
-    W25Q_Bus_Lock();
-    ok = W25Q128_ReadBuffer(addr, data, len);
-    W25Q_Bus_Unlock();
-    return ok;
-}
-
+/**
+ * @brief 计算 CRC32 校验值
+ * @param buf 数据缓冲区指针
+ * @param len 数据长度
+ * @return uint32_t 校验值
+ */
 uint32_t ps_crc32(const void *buf, uint32_t len)
 {
     const uint8_t *p = (const uint8_t *)buf;
@@ -101,21 +89,9 @@ uint32_t ps_crc32(const void *buf, uint32_t len)
 
 #else
 #include "stm32f1xx.h"
-bool W25Q_Bus_Init(void) { return true; }
+void W25Q_Bus_Init(void) {}
 void W25Q_Bus_Lock(void) {}
 void W25Q_Bus_Unlock(void) {}
-bool W25Q_Bus_EraseSector(uint32_t a)
-{
-    return true;
-}
-bool W25Q_Bus_WriteBuffer(uint32_t a, const uint8_t *d, uint16_t l)
-{
-    return true;
-}
-bool W25Q_Bus_ReadBuffer(uint32_t a, uint8_t *d, uint16_t l)
-{
-    return true;
-}
 
 uint32_t ps_crc32(const void *buf, uint32_t len)
 {
@@ -146,6 +122,13 @@ bool W25Q128_Init(void)
             return true;
         HAL_Delay(10);
     }
+    /* 5 次全失败：怀疑引脚被别的模块重配或外设卡死，复位总线（DeInit+Init 会重跑 MspInit）后再确认 */
+    if (w25q128_bus_recover())
+    {
+        printf("W25Q128 总线复位后读 ID 成功\r\n");
+        return true;
+    }
+
     return false;
 }
 /**
@@ -153,21 +136,23 @@ bool W25Q128_Init(void)
  *
  * @param addr 扇区内任意地址
  * @return true 擦除成功
- * @return false 擦除失败（SPI 错误）
+ * @return false 擦除失败（参数非法或 SPI 错误）
+ * @note 内部自带总线锁；调用方即使已持锁也不会死锁（递归锁）
  */
 bool W25Q128_EraseSector(uint32_t addr)
 {
-    // u32 err_before = g_w25q_spi_err_cnt;
-    // if (addr >= W25Q_MEM_SIZE)
-    // {
-    //     return false;
-    // }
-    // w25q128_erase_sector(addr & ~(W25Q_SECTOR_SIZE - 1u));
-    // return (g_w25q_spi_err_cnt == err_before); /* 擦除期间出现 SPI 错误即判失败 */
+    bool ok;
 
-    if (addr >= W25Q_MEM_SIZE)
+    if (addr >= W25Q128_CAPACITY)
         return false;
-    return (w25q128_erase_sector(addr & ~(W25Q_SECTOR_SIZE - 1u)) == W25Q_OK);
+
+    W25Q_Bus_Lock(); // 上锁
+    ok = (w25q128_erase_sector(addr & ~(W25Q_SECTOR_SIZE - 1u)) == W25Q_OK);
+    if (!ok && w25q128_bus_recover()) /* 擦除是幂等的，总线恢复后重试安全 */
+        ok = (w25q128_erase_sector(addr & ~(W25Q_SECTOR_SIZE - 1u)) == W25Q_OK);
+    W25Q_Bus_Unlock(); // 解锁
+
+    return ok;
 }
 /**
  * @brief 写一页（最多 256 字节，不能跨页）
@@ -177,19 +162,26 @@ bool W25Q128_EraseSector(uint32_t addr)
  * @param len 长度（不超过 256）
  * @return true 写入成功
  * @return false 写入失败或参数非法
+ * @note 内部自带总线锁；被 W25Q128_WriteBufferNoErase 调用时靠递归锁重入
  */
 bool W25Q128_WritePage(uint32_t addr, const uint8_t *data, uint16_t len)
 {
+    bool ok;
+
     if (len == 0u)
         return true;
-    if (len > W25Q_PAGE_SIZE)
+    if (len > W25Q128_PAGE_SIZE)
         return false;
-    if ((uint32_t)addr + len > W25Q_MEM_SIZE)
+    if ((uint32_t)addr + len > W25Q128_CAPACITY)
         return false;
-    if (((addr & (W25Q_PAGE_SIZE - 1u)) + len) > W25Q_PAGE_SIZE)
+    if (((addr & (W25Q128_PAGE_SIZE - 1u)) + len) > W25Q128_PAGE_SIZE)
         return false;
 
-    return (w25q128_write_page(addr, (uint8_t *)data, len) == W25Q_OK);
+    W25Q_Bus_Lock();
+    ok = (w25q128_write_page(addr, (uint8_t *)data, len) == W25Q_OK);
+    W25Q_Bus_Unlock();
+
+    return ok;
 }
 
 /**
@@ -200,30 +192,36 @@ bool W25Q128_WritePage(uint32_t addr, const uint8_t *data, uint16_t len)
  * @param len 长度
  * @return true 写入成功
  * @return false 写入失败
+ * @note 整个多页写入过程持锁，避免别的任务在页与页之间插入擦除
  */
 bool W25Q128_WriteBufferNoErase(uint32_t addr, const uint8_t *data, uint16_t len)
 {
-    if ((uint32_t)addr + len > W25Q_MEM_SIZE)
+    bool ok = true;
+
+    if ((uint32_t)addr + len > W25Q128_CAPACITY)
     {
         return false;
     }
 
+    W25Q_Bus_Lock();
     while (len > 0u)
     {
-        uint16_t page_left = W25Q_PAGE_SIZE - (addr & (W25Q_PAGE_SIZE - 1u));// 计算当前页剩余字节数
-        uint16_t chunk = (len < page_left) ? len : page_left;// 计算当前页写入字节数
+        uint16_t page_left = W25Q128_PAGE_SIZE - (addr & (W25Q128_PAGE_SIZE - 1u)); // 计算当前页剩余字节数
+        uint16_t chunk = (len < page_left) ? len : page_left;                       // 计算当前页写入字节数
 
-        if (!W25Q128_WritePage(addr, data, chunk))// 写入一页
+        if (!W25Q128_WritePage(addr, data, chunk)) // 写入一页
         {
-            return false;
+            ok = false;
+            break;
         }
 
         addr += chunk;
         data += chunk;
         len -= chunk;
     }
+    W25Q_Bus_Unlock();
 
-    return true;
+    return ok;
 }
 
 /**
@@ -234,18 +232,23 @@ bool W25Q128_WriteBufferNoErase(uint32_t addr, const uint8_t *data, uint16_t len
  * @param len 长度
  * @return true 写入成功
  * @return false 写入失败
+ * @note 擦除与写入在同一把锁内完成，别的任务无法插在中间
  */
 bool W25Q128_WriteBuffer(uint32_t addr, const uint8_t *data, uint16_t len)
 {
+    bool ok = true;
+
     if (len == 0u)
     {
         return true;
     }
 
-    if ((uint32_t)addr + len > W25Q_MEM_SIZE)
+    if ((uint32_t)addr + len > W25Q128_CAPACITY)
     {
         return false;
     }
+
+    W25Q_Bus_Lock();
     /* 计算起始扇区 */
     uint32_t start = addr & ~(W25Q_SECTOR_SIZE - 1u);
     /* 计算结束扇区 */
@@ -255,35 +258,49 @@ bool W25Q128_WriteBuffer(uint32_t addr, const uint8_t *data, uint16_t len)
     {
         if (!W25Q128_EraseSector(sec)) /* 擦除扇区 */
         {
-            return false;
+            ok = false;
+            break;
         }
     }
     /* 写入数据 按页拆分连续写入，不擦除（要求目标区域已擦除）*/
-    return W25Q128_WriteBufferNoErase(addr, data, len);
+    if (ok)
+        ok = W25Q128_WriteBufferNoErase(addr, data, len);
+    W25Q_Bus_Unlock();
+
+    return ok;
 }
 
 /**
- * @brief 读数据（内部已经带总线锁）
+ * @brief 读数据（内部自带总线锁）
  *
  * @param addr 起始地址
  * @param data 接收缓冲区
  * @param len 长度
  * @return true 读取成功
- * @return false 读取失败
+ * @return false 读取失败（参数非法或 SPI 错误）
+ * @note 读无副作用，SPI 出错时会复位总线再重读一次
  */
 bool W25Q128_ReadBuffer(uint32_t addr, uint8_t *data, uint16_t len)
 {
+    bool ok;
+
     if (len == 0u)
     {
         return true;
     }
 
-    if ((uint32_t)addr + len > W25Q_MEM_SIZE)
+    if ((uint32_t)addr + len > W25Q128_CAPACITY)
     {
         return false;
     }
 
-    return (w25q128_read_data(addr, data, len) == W25Q_OK);
+    W25Q_Bus_Lock();
+    ok = (w25q128_read_data(addr, data, len) == W25Q_OK);
+    if (!ok && w25q128_bus_recover()) /* 读无副作用，总线恢复后重读安全 */
+        ok = (w25q128_read_data(addr, data, len) == W25Q_OK);
+    W25Q_Bus_Unlock();
+
+    return ok;
 }
 
 /* ================= 参数保存 / 读取（兼容入口） =================
@@ -340,7 +357,8 @@ uint32_t crc32_hardware(const SaveParams_t *p)
  * 说明：
  *  - 必须在 W25Q_Bus_Init() 之后调用；
  *  - 建议在 FreeRTOS 调度器启动前调用一次；
- *  - 本函数内部调用 W25Q128_ReadBuffer()，后者不应再加同一把锁。
+ *  - 本函数外层持锁，内部 W25Q128_ReadBuffer() 也会加同一把锁；
+ *    总线锁是递归锁，同一任务重入不会死锁，且保证整轮扫描不被打断。
  *
  * @return true  恢复成功（找到空槽，或全满标到 END），log_ready = true
  * @return false 读 Flash 失败（重试后仍失败），log_ready = false，
