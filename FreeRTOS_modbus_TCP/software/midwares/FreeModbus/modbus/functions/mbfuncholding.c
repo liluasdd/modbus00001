@@ -48,12 +48,12 @@ void vDiag_Uptime_Update(void)
 {
     // 必须加临界区保护，防止Modbus中断/任务读取时被打断导致数据错乱
     taskENTER_CRITICAL();
-    
+
     uint32_t sec = ((uint32_t)usSRegHoldBuf[DIAG_UPTIME_H] << 16) | usSRegHoldBuf[DIAG_UPTIME_L];
     sec++;
     usSRegHoldBuf[DIAG_UPTIME_L] = sec & 0xFFFF;
     usSRegHoldBuf[DIAG_UPTIME_H] = (sec >> 16) & 0xFFFF;
-    
+
     taskEXIT_CRITICAL();
 }
 
@@ -61,7 +61,7 @@ void vDiag_Uptime_Update(void)
 #define MB_PDU_FUNC_READ_ADDR_OFF (MB_PDU_DATA_OFF + 0)
 #define MB_PDU_FUNC_READ_REGCNT_OFF (MB_PDU_DATA_OFF + 2)
 #define MB_PDU_FUNC_READ_SIZE (4)
-#define MB_PDU_FUNC_READ_REGCNT_MAX (0x007D)
+#define MB_PDU_FUNC_READ_REGCNT_MAX (0x007D) // 125
 
 #define MB_PDU_FUNC_WRITE_ADDR_OFF (MB_PDU_DATA_OFF + 0)
 #define MB_PDU_FUNC_WRITE_VALUE_OFF (MB_PDU_DATA_OFF + 2)
@@ -222,13 +222,15 @@ eMBFuncReadHoldingRegister(UCHAR *pucFrame, USHORT *usLen) // 读取保持寄存器
         usRegAddress |= (USHORT)(pucFrame[MB_PDU_FUNC_READ_ADDR_OFF + 1]);
         usRegAddress++;
 
+        // usRegCount = (USHORT)(pucFrame[MB_PDU_FUNC_READ_REGCNT_OFF] << 8);
+        // usRegCount = (USHORT)(pucFrame[MB_PDU_FUNC_READ_REGCNT_OFF + 1]);
         usRegCount = (USHORT)(pucFrame[MB_PDU_FUNC_READ_REGCNT_OFF] << 8);
-        usRegCount = (USHORT)(pucFrame[MB_PDU_FUNC_READ_REGCNT_OFF + 1]);
+        usRegCount |= (USHORT)(pucFrame[MB_PDU_FUNC_READ_REGCNT_OFF + 1]);
 
         /* Check if the number of registers to read is valid. If not
          * return Modbus illegal data value exception.
          */
-        if ((usRegCount >= 1) && (usRegCount <= MB_PDU_FUNC_READ_REGCNT_MAX))
+        if ((usRegCount >= 1) && (usRegCount <= MB_PDU_FUNC_READ_REGCNT_MAX)) // 响应 PDU 上限 253 字节 = 1(func) + 1(bytecount) + 2×125
         {
             /* Set the current PDU data pointer to the beginning. */
             pucFrameCur = &pucFrame[MB_PDU_FUNC_OFF];
@@ -248,7 +250,7 @@ eMBFuncReadHoldingRegister(UCHAR *pucFrame, USHORT *usLen) // 读取保持寄存器
             if (eRegStatus != MB_ENOERR)
             {
                 /*  added content 地址越界/回调报错 → 非法地址计数 +1 */
-                diag_inc(DIAG_ILLEGAL_ADDR);
+                diag_inc(DIAG_MALFORMED_PKT);
                 diag_set(DIAG_LAST_ERRCODE, 0x02);
 
                 eStatus = prveMBError2Exception(eRegStatus);
@@ -343,15 +345,25 @@ eMBFuncReadWriteMultipleHoldingRegister(UCHAR *pucFrame, USHORT *usLen)
                     *usLen += 2 * usRegReadCount;
                 }
             }
-            if (eRegStatus != MB_ENOERR)
+            if (eRegStatus != MB_ENOERR) // ← 新增
             {
-                eStatus = prveMBError2Exception(eRegStatus);
+                diag_inc(DIAG_ILLEGAL_ADDR);                 // ← 新增
+                diag_set(DIAG_LAST_ERRCODE, 0x02);           // ← 新增
+                eStatus = prveMBError2Exception(eRegStatus); // ← 新增
             }
         }
         else
         {
+            diag_inc(DIAG_MALFORMED_PKT);      // ← 新增
+            diag_set(DIAG_LAST_ERRCODE, 0x03); // ← 新增
             eStatus = MB_EX_ILLEGAL_DATA_VALUE;
         }
+    }
+    else
+    {
+        diag_inc(DIAG_MALFORMED_PKT);       // ← 新增
+        diag_set(DIAG_LAST_ERRCODE, 0x01);  // ← 新增
+        eStatus = MB_EX_ILLEGAL_DATA_VALUE; // ← 新增
     }
     return eStatus;
 }

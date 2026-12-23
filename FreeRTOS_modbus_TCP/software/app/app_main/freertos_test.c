@@ -68,7 +68,7 @@ void Watchdog_Monitor(void)
 
 void task1(void *pvParams)
 {
-    eMBEnable(); /* 加这一行，协议栈使能，只调一次 */
+//    eMBEnable(); /* 加这一行，协议栈使能，只调一次 */
     while (1)
     {
         task_heartbeat[0] = HAL_GetTick(); // 更新心跳
@@ -79,7 +79,7 @@ void task1(void *pvParams)
         eMBPoll();
 #endif
 #if freertos_modbus_tcp
-#if LWIP_TCP_KEEPALIVE
+#if LWIP_TCP_KEEPALIVE // 开启TCP保活
 
 #endif
 #if MB_TCP_ENABLED > 0
@@ -93,7 +93,7 @@ void task1(void *pvParams)
 
         // stack_high_min = uxTaskGetStackHighWaterMark(NULL);// 获取任务栈高水位线，单位为字节
 
-        vTaskDelay(pdMS_TO_TICKS(10)); // 10ms，轮询一次Modbus从站，处理数据交换
+        vTaskDelay(pdMS_TO_TICKS(9)); // 9ms，轮询一次Modbus从站，处理数据交换
         // // /*周期延时：保证从 xLastWakeTime 开始，每隔 1000ms 唤醒一次*/
         // vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(1000));
     }

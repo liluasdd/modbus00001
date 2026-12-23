@@ -133,7 +133,6 @@ bool W25Q128_Init(void)
 }
 /**
  * @brief 擦除一个扇区（4KB，地址自动向下对齐）
- *
  * @param addr 扇区内任意地址
  * @return true 擦除成功
  * @return false 擦除失败（参数非法或 SPI 错误）
@@ -146,17 +145,16 @@ bool W25Q128_EraseSector(uint32_t addr)
     if (addr >= W25Q128_CAPACITY)
         return false;
 
-    W25Q_Bus_Lock(); // 上锁
-    ok = (w25q128_erase_sector(addr & ~(W25Q_SECTOR_SIZE - 1u)) == W25Q_OK);
-    if (!ok && w25q128_bus_recover()) /* 擦除是幂等的，总线恢复后重试安全 */
-        ok = (w25q128_erase_sector(addr & ~(W25Q_SECTOR_SIZE - 1u)) == W25Q_OK);
-    W25Q_Bus_Unlock(); // 解锁
+    W25Q_Bus_Lock();                                                             // 上锁
+    ok = (w25q128_erase_sector(addr & ~(W25Q_SECTOR_SIZE - 1u)) == W25Q_OK);     // 检查擦除是否成功
+    if (!ok && w25q128_bus_recover())                                            /* 擦除是幂等的，总线恢复后重试安全 */
+        ok = (w25q128_erase_sector(addr & ~(W25Q_SECTOR_SIZE - 1u)) == W25Q_OK); // 检查擦除是否成功
+    W25Q_Bus_Unlock();                                                           // 解锁
 
     return ok;
 }
 /**
  * @brief 写一页（最多 256 字节，不能跨页）
- *
  * @param addr 页内地址
  * @param data 数据指针
  * @param len 长度（不超过 256）
@@ -178,7 +176,7 @@ bool W25Q128_WritePage(uint32_t addr, const uint8_t *data, uint16_t len)
         return false;
 
     W25Q_Bus_Lock();
-    ok = (w25q128_write_page(addr, (uint8_t *)data, len) == W25Q_OK);
+    ok = (w25q128_write_page(addr, (uint8_t *)data, len) == W25Q_OK); // 检查写入是否成功
     W25Q_Bus_Unlock();
 
     return ok;
@@ -186,7 +184,6 @@ bool W25Q128_WritePage(uint32_t addr, const uint8_t *data, uint16_t len)
 
 /**
  * @brief 不擦除直接写（要求目标已是 0xFF，自动按页拆分）
- *
  * @param addr 起始地址
  * @param data 数据指针
  * @param len 长度
@@ -226,7 +223,6 @@ bool W25Q128_WriteBufferNoErase(uint32_t addr, const uint8_t *data, uint16_t len
 
 /**
  * @brief 写数据（自动擦除覆盖到的扇区，慎用）
- *
  * @param addr 起始地址
  * @param data 数据指针
  * @param len 长度
@@ -272,7 +268,6 @@ bool W25Q128_WriteBuffer(uint32_t addr, const uint8_t *data, uint16_t len)
 
 /**
  * @brief 读数据（内部自带总线锁）
- *
  * @param addr 起始地址
  * @param data 接收缓冲区
  * @param len 长度
@@ -309,9 +304,7 @@ bool W25Q128_ReadBuffer(uint32_t addr, uint8_t *data, uint16_t len)
  * 两套实现写的地址不同，会互相踩（也无法判断谁是最新）。
  * 现在统一转发到 APP_FLASH.c 的 PS_* 实现，只保留一套参数区与一套格式。
  */
-
 /* ================= 告警日志 ================= */
-
 /* ============ 公共：计算有效数据长度（crc 字段之前） ============ */
 static inline uint32_t param_len(const SaveParams_t *p)
 {
@@ -328,6 +321,11 @@ void CRC_HW_Init(void)
     CRC->CR |= CRC_CR_RESET;         // 复位，初值 0xFFFFFFFF
 }
 
+/**
+ * @brief 硬件 CRC32 自检：STM32F103 使用芯片内部 CRC 外设
+ * @param p 参数结构体指针
+ * @return CRC32 值
+ */
 uint32_t crc32_hardware(const SaveParams_t *p)
 {
     // CRC_HW_Init();
@@ -350,16 +348,13 @@ uint32_t crc32_hardware(const SaveParams_t *p)
 
 /**
  * @brief 扫描日志区，恢复写指针
- *
  * 扫描扇区，找到第一条整条记录全 0xFF 的空槽。
  * 全满时只标到 END，不在这里擦除，由 SaveAlarmLog 统一擦。
- *
  * 说明：
  *  - 必须在 W25Q_Bus_Init() 之后调用；
  *  - 建议在 FreeRTOS 调度器启动前调用一次；
  *  - 本函数外层持锁，内部 W25Q128_ReadBuffer() 也会加同一把锁；
  *    总线锁是递归锁，同一任务重入不会死锁，且保证整轮扫描不被打断。
- *
  * @return true  恢复成功（找到空槽，或全满标到 END），log_ready = true
  * @return false 读 Flash 失败（重试后仍失败），log_ready = false，
  *               SaveAlarmLog 会拒绝写入，避免误擦

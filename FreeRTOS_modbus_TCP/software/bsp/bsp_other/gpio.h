@@ -22,6 +22,7 @@ extern "C"
 #define adc_dma_max 12
 #define freertos_modbus 1
 #define freertos_modbus_rtu 0
+#define freertos_modbus_rtu_DE 0
 #define freertos_modbus_tcp 1
 #define LWIP_TCP_KEEPALIVE  1
 #define FreeRTOS_W25Q_Bus_Unlock_ONOFF 1

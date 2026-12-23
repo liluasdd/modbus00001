@@ -25,16 +25,20 @@
 // Slave mode:DiscreteInputs variables
 USHORT usSDiscInStart = S_DISCRETE_INPUT_START;
 #if S_DISCRETE_INPUT_NDISCRETES % 8
-UCHAR ucSDiscInBuf[S_DISCRETE_INPUT_NDISCRETES / 8 + 1];
-#else
-UCHAR ucSDiscInBuf[S_DISCRETE_INPUT_NDISCRETES / 8];
+// UCHAR ucSDiscInBuf[S_DISCRETE_INPUT_NDISCRETES / 8 + 1];
+UCHAR ucSDiscInBuf[S_DISCRETE_INPUT_NDISCRETES / 8 + 1 + 2];
+#else // 离散输入缓冲区（读写）
+// UCHAR ucSDiscInBuf[S_DISCRETE_INPUT_NDISCRETES / 8];
+UCHAR ucSDiscInBuf[S_DISCRETE_INPUT_NDISCRETES / 8 + 2] = {0xA5, 0x5A, 0x90, 0x09};
 #endif
 // Slave mode:Coils variables
 USHORT usSCoilStart = S_COIL_START;
 #if S_COIL_NCOILS % 8
-UCHAR ucSCoilBuf[S_COIL_NCOILS / 8 + 1];
-#else
-UCHAR ucSCoilBuf[S_COIL_NCOILS / 8] = {0xAA, 0x55, 0x10, 0x09, 0x07, 0x00, 0x00, 0x00}; // 线圈缓冲区（读写）
+// UCHAR ucSCoilBuf[S_COIL_NCOILS / 8 + 1];
+UCHAR ucSCoilBuf[S_COIL_NCOILS / 8 + 1 + 2];
+#else // 线圈缓冲区（读写）
+// UCHAR ucSCoilBuf[S_COIL_NCOILS / 8] = {0xAA, 0x55, 0x10, 0x09, 0x07, 0x00, 0x00, 0x00};
+UCHAR ucSCoilBuf[S_COIL_NCOILS / 8 + 2] = {0xAA, 0x55, 0x10, 0x09, 0x07, 0x00, 0x00, 0x00};
 #endif
 // Slave mode:InputRegister variables
 USHORT usSRegInStart = S_REG_INPUT_START;                                                         // 输入寄存器起始地址
@@ -68,11 +72,13 @@ eMBRegInputCB(UCHAR *pucRegBuffer, USHORT usAddress, USHORT usNRegs)
     REG_INPUT_NREGS = S_REG_INPUT_NREGS;
     usRegInStart = usSRegInStart;
 
-    /* it already plus one in modbus function method. */
-    usAddress--;
+    // /* it already plus one in modbus function method. */
+    // usAddress--;
 
     // 检查寄存器地址是否在有效范围内
-    if ((usAddress >= REG_INPUT_START) && (usAddress + usNRegs <= REG_INPUT_START + REG_INPUT_NREGS))
+    if ((usAddress >= REG_INPUT_START) &&
+        (usAddress + usNRegs >= usAddress) && //  新增了 加法回绕保护
+        (usAddress + usNRegs <= REG_INPUT_START + REG_INPUT_NREGS))
     {
         iRegIndex = usAddress - usRegInStart; // 计算寄存器索引偏移量
         while (usNRegs > 0)
@@ -120,7 +126,7 @@ eMBErrorCode eMBRegHoldingCB(UCHAR *pucRegBuffer, USHORT usAddress,
     REG_HOLDING_START = S_REG_HOLDING_START;
     REG_HOLDING_NREGS = S_REG_HOLDING_NREGS;
     usRegHoldStart = usSRegHoldStart;
-#if 1  // 新版有 0 基
+
     /* ===== 边界检查：满足任一错误条件就返回异常 ===== */
     if ((usAddress + usNRegs < usAddress) ||                           // 溢出回绕
         (usAddress < REG_HOLDING_START) ||                             // 起始地址越界
@@ -158,41 +164,7 @@ eMBErrorCode eMBRegHoldingCB(UCHAR *pucRegBuffer, USHORT usAddress,
         eStatus = MB_EINVAL;
         break;
     }
-#else // 旧版从 1 基开始
-    /* it already plus one in modbus function method. */
-    usAddress--;
-    if ((usAddress >= REG_HOLDING_START) && (usAddress + usNRegs <= REG_HOLDING_START + REG_HOLDING_NREGS))
-    {
-        iRegIndex = usAddress - usRegHoldStart;
-        switch (eMode)
-        {
-        /* read current register values from the protocol stack. */
-        case MB_REG_READ: // 读取保持寄存器值
-            while (usNRegs > 0)
-            {
-                *pucRegBuffer++ = (UCHAR)(pusRegHoldingBuf[iRegIndex] >> 8);   // 高字节先写
-                *pucRegBuffer++ = (UCHAR)(pusRegHoldingBuf[iRegIndex] & 0xFF); // 低字节后写
-                iRegIndex++;
-                usNRegs--;
-            }
-            break;
-        /* write current register values with new values from the protocol stack. */
-        case MB_REG_WRITE: // 写入保持寄存器值
-            while (usNRegs > 0)
-            {
-                pusRegHoldingBuf[iRegIndex] = *pucRegBuffer++ << 8; // 高字节先写
-                pusRegHoldingBuf[iRegIndex] |= *pucRegBuffer++;     // 低字节后写
-                iRegIndex++;
-                usNRegs--;
-            }
-            break;
-        }
-    }
-    else
-    {
-        eStatus = MB_ENOREG;
-    }
-#endif
+
     return eStatus;
 }
 #endif
@@ -224,10 +196,11 @@ eMBErrorCode eMBRegCoilsCB(UCHAR *pucRegBuffer, USHORT usAddress,
     COIL_NCOILS = S_COIL_NCOILS;
     usCoilStart = usSCoilStart;
 
-    /* it already plus one in modbus function method. */
-    usAddress--;
+    // /* it already plus one in modbus function method. */
+    // usAddress--;
 
     if ((usAddress >= COIL_START) &&
+        (usAddress + usNCoils >= usAddress) && //  新增了 加法回绕保护
         (usAddress + usNCoils <= COIL_START + COIL_NCOILS))
     {
         iRegIndex = (USHORT)(usAddress - usCoilStart) / 8;
@@ -301,10 +274,12 @@ eMBErrorCode eMBRegDiscreteCB(UCHAR *pucRegBuffer, USHORT usAddress, USHORT usND
     DISCRETE_INPUT_NDISCRETES = S_DISCRETE_INPUT_NDISCRETES;
     usDiscreteInputStart = usSDiscInStart;
 
-    /* it already plus one in modbus function method. */
-    usAddress--;
+    // /* it already plus one in modbus function method. */
+    // usAddress--;
 
-    if ((usAddress >= DISCRETE_INPUT_START) && (usAddress + usNDiscrete <= DISCRETE_INPUT_START + DISCRETE_INPUT_NDISCRETES))
+    if ((usAddress >= DISCRETE_INPUT_START) &&
+        (usAddress + usNDiscrete >= usNDiscrete) && //  新增了 加法回绕保护
+        (usAddress + usNDiscrete <= DISCRETE_INPUT_START + DISCRETE_INPUT_NDISCRETES))
     {
         iRegIndex = (USHORT)(usAddress - usDiscreteInputStart) / 8;
         iRegBitIndex = (USHORT)(usAddress - usDiscreteInputStart) % 8;

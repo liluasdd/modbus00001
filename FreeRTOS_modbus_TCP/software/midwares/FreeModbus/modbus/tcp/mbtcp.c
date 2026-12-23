@@ -37,11 +37,11 @@
  * (1') ... Modbus Protocol Data Unit
  */
 
-#define MB_TCP_TID 0
-#define MB_TCP_PID 2
-#define MB_TCP_LEN 4
-#define MB_TCP_UID 6
-#define MB_TCP_FUNC 7
+#define MB_TCP_TID 0  // 交易标识符
+#define MB_TCP_PID 2  // 协议标识符
+#define MB_TCP_LEN 4  // 数据长度
+#define MB_TCP_UID 6  // 单位标识符
+#define MB_TCP_FUNC 7 // Modbus函数码
 
 #define MB_TCP_PROTOCOL_ID 0 /* 0 = Modbus Protocol */
 
@@ -58,14 +58,14 @@ eMBTCPDoInit(USHORT ucTCPPort) /* 初始化Modbus_TCP从站 */
     return eStatus;
 }
 
-void eMBTCPStart(void)// 启动Modbus_TCP从站
+void eMBTCPStart(void) // 启动Modbus_TCP从站
 {
 }
 
 void eMBTCPStop(void)
 {
     /* Make sure that no more clients are connected. */
-    vMBTCPPortDisable();// 禁用Modbus_TCP从站端口
+    vMBTCPPortDisable(); // 禁用Modbus_TCP从站端口
 }
 /* ----------------------- Modbus TCP --------------------------------------*/
 /**
@@ -91,8 +91,8 @@ eMBTCPReceive(UCHAR *pucRcvAddress, UCHAR **ppucFrame, USHORT *pusLength)
 
         if (usPID == MB_TCP_PROTOCOL_ID)
         {
-            *ppucFrame = &pucMBTCPFrame[MB_TCP_FUNC];
-            *pusLength = usLength - MB_TCP_FUNC;
+            *ppucFrame = &pucMBTCPFrame[MB_TCP_FUNC]; // 指向Modbus函数码的指针
+            *pusLength = usLength - MB_TCP_FUNC;      // 接收数据长度
             eStatus = MB_ENOERR;
 
             /* Modbus TCP does not use any addresses. Fake the source address such
@@ -129,9 +129,9 @@ eMBTCPSend(UCHAR _unused, const UCHAR *pucFrame, USHORT usLength)
      * header includes the size of the Modbus PDU and the UID Byte. Therefore
      * the length is usLength plus one.
      */
-    pucMBTCPFrame[MB_TCP_LEN] = (usLength + 1) >> 8U;
-    pucMBTCPFrame[MB_TCP_LEN + 1] = (usLength + 1) & 0xFF;
-    if (xMBTCPPortSendResponse(pucMBTCPFrame, usTCPLength) == FALSE)
+    pucMBTCPFrame[MB_TCP_LEN] = (usLength + 1) >> 8U;                // 数据长度高字节
+    pucMBTCPFrame[MB_TCP_LEN + 1] = (usLength + 1) & 0xFF;           // 数据长度
+    if (xMBTCPPortSendResponse(pucMBTCPFrame, usTCPLength) == FALSE) // 发送数据
     {
         eStatus = MB_EIO;
     }

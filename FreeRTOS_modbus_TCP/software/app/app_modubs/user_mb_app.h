@@ -8,22 +8,22 @@
 #include "mbutils.h"
 
 /* -----------------------Slave Defines -------------------------------------*/
-#define S_DISCRETE_INPUT_START                    0		
-#define S_DISCRETE_INPUT_NDISCRETES               16
-#define S_COIL_START                              0
-#define S_COIL_NCOILS                             64
-#define S_REG_INPUT_START                         0
-#define S_REG_INPUT_NREGS                         125
-#define S_REG_HOLDING_START                       1
-#define S_REG_HOLDING_NREGS                       125
+#define S_DISCRETE_INPUT_START                    1	    // 1 基：不减地址
+#define S_DISCRETE_INPUT_NDISCRETES               16    // 16 个离散输入
+#define S_COIL_START                              1	    // 1 基：不减地址
+#define S_COIL_NCOILS                             64    // 64 个线圈
+#define S_REG_INPUT_START                         1 	// 1 基：不减地址
+#define S_REG_INPUT_NREGS                         125   // 125 个输入寄存器
+#define S_REG_HOLDING_START                       1	    // 1 基：不减地址
+#define S_REG_HOLDING_NREGS                       125   // 125 个保持寄存器
 /* salve mode: holding register's all address */
-#define          S_HD_RESERVE                     0
+#define          S_HD_RESERVE                     0 // 0 基：不减地址
 /* salve mode: input register's all address */
-#define          S_IN_RESERVE                     0
+#define          S_IN_RESERVE                     0 // 0 基：不减地址
 /* salve mode: coil's all address */
-#define          S_CO_RESERVE                     0
+#define          S_CO_RESERVE                     0 // 0 基：不减地址
 /* salve mode: discrete's all address */
-#define          S_DI_RESERVE                     0
+#define          S_DI_RESERVE                     0 // 0 基：不减地址
 
 /* -----------------------Master Defines -------------------------------------*/
 #define M_DISCRETE_INPUT_START                    M_DISCRETE_INPUT_START

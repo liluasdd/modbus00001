@@ -69,7 +69,9 @@ void vMBPortSerialEnable(BOOL xRxEnable, BOOL xTxEnable)
 	{
 		g_485_send_tim = 0;
 		g_b_485_send_tick = 1; /* 485发送超时标志位 */
-		RS485_DE_HIGH_ON;	   /* 485 切到发送态 */
+#if freertos_modbus_rtu_DE
+		RS485_DE_HIGH_ON; /* 485 切到发送态 */
+#endif
 		// // delay_us(6);///* 等待收发器稳定*/
 		// for (uint8_t i = 0; i < 20; i++)
 		// {
@@ -86,7 +88,7 @@ void vMBPortSerialEnable(BOOL xRxEnable, BOOL xTxEnable)
 		/* 发送结束：关 TXE 中断 */
 		__HAL_UART_DISABLE_IT(&huart2, UART_IT_TXE); // 关闭TXE中断
 
-		__HAL_UART_CLEAR_FLAG(&huart2, UART_FLAG_TC);// 清除TC标志位，避免TC中断被触发，导致发送失败
+		__HAL_UART_CLEAR_FLAG(&huart2, UART_FLAG_TC); // 清除TC标志位，避免TC中断被触发，导致发送失败
 		/* 打开 TC 中断，让硬件告诉你什么时候发完了 */
 		__HAL_UART_ENABLE_IT(&huart2, UART_IT_TC); // 打开TC中断，让硬件告诉你什么时候发完了
 	}

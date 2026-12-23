@@ -213,31 +213,38 @@ eMBErrorCode
 eMBTCPInit(USHORT ucTCPPort)
 {
     eMBErrorCode eStatus = MB_ENOERR;
-
+    // 初始化Modbus_TCP端站
     if ((eStatus = eMBTCPDoInit(ucTCPPort)) != MB_ENOERR)
     {
         eMBState = STATE_DISABLED;
     }
-    else if (!xMBPortEventInit())
+    else if (!xMBPortEventInit()) // 初始化Modbus端口事件模块失败
     {
         /* Port dependent event module initalization failed. */
         eStatus = MB_EPORTERR;
     }
-    else
+    else // 初始化成功
     {
-        pvMBFrameStartCur = eMBTCPStart;
-        pvMBFrameStopCur = eMBTCPStop;
-        peMBFrameReceiveCur = eMBTCPReceive;
-        peMBFrameSendCur = eMBTCPSend;
+        pvMBFrameStartCur = eMBTCPStart;     // 启用Modbus_TCP从站
+        pvMBFrameStopCur = eMBTCPStop;       // 停用Modbus_TCP从站
+        peMBFrameReceiveCur = eMBTCPReceive; // 接收Modbus_TCP数据
+        peMBFrameSendCur = eMBTCPSend;       // 发送Modbus_TCP数据
+        // 关闭Modbus_TCP端口
         pvMBFrameCloseCur = MB_PORT_HAS_CLOSE ? vMBTCPPortClose : NULL;
-        ucMBAddress = MB_TCP_PSEUDO_ADDRESS;
-        eMBCurrentMode = MB_TCP;
-        eMBState = STATE_DISABLED;
+        ucMBAddress = MB_TCP_PSEUDO_ADDRESS; // Modbus_TCP伪站地址
+        eMBCurrentMode = MB_TCP;             // Modbus_TCP模式
+        eMBState = STATE_DISABLED;           // Modbus_TCP从站已初始化
     }
     return eStatus;
 }
 #endif
 
+/**
+ * @brief 注册Modbus函数处理回调
+ * @param ucFunctionCode Modbus函数码
+ * @param pxHandler Modbus函数处理回调
+ * @retval eMBErrorCode 注册状态
+ */
 eMBErrorCode
 eMBRegisterCB(UCHAR ucFunctionCode, pxMBFunctionHandler pxHandler)
 {
@@ -283,7 +290,10 @@ eMBRegisterCB(UCHAR ucFunctionCode, pxMBFunctionHandler pxHandler)
     }
     return eStatus;
 }
-
+/**
+ * @brief 关闭Modbus端口
+ * @retval eMBErrorCode 关闭状态
+ */
 eMBErrorCode
 eMBClose(void)
 {
@@ -321,7 +331,10 @@ eMBEnable(void)
     }
     return eStatus;
 }
-
+/**
+ * @brief 禁用Modbus协议栈
+ * @retval eMBErrorCode 禁用状态
+ */
 eMBErrorCode
 eMBDisable(void)
 {
@@ -343,7 +356,11 @@ eMBDisable(void)
     }
     return eStatus;
 }
-//     eMBRTUReceive()
+
+/**
+ * @brief 轮询Modbus从站
+ * @retval eMBErrorCode 轮询状态
+ */
 eMBErrorCode
 eMBPoll(void)
 {
@@ -372,11 +389,10 @@ eMBPoll(void)
         // printf("event=%d\r\n", eEvent);
         switch (eEvent)
         {
-        case EV_READY:
+        case EV_READY: // Modbus协议栈准备就绪事件
             break;
-
-        case EV_FRAME_RECEIVED: // Modbus数据帧接收事件
-            eStatus = peMBFrameReceiveCur(&ucRcvAddress, &ucMBFrame, &usLength);
+        case EV_FRAME_RECEIVED:                                                  // Modbus数据帧接收事件
+            eStatus = peMBFrameReceiveCur(&ucRcvAddress, &ucMBFrame, &usLength); // 接收Modbus数据帧
             // printf("接收事件 frame addr=0x%02X len=%u myAddr=0x%02X\r\n", ucRcvAddress, usLength, ucMBAddress);
             if (eStatus == MB_ENOERR)
             {
@@ -392,7 +408,6 @@ eMBPoll(void)
                 // }
             }
             break;
-
         case EV_EXECUTE:                                 // Modbus执行事件
             ucFunctionCode = ucMBFrame[MB_PDU_FUNC_OFF]; // 获取Modbus功能码
             eException = MB_EX_ILLEGAL_FUNCTION;
@@ -440,8 +455,7 @@ eMBPoll(void)
                 eStatus = peMBFrameSendCur(ucMBAddress, ucMBFrame, usLength); // 发送Modbus数据帧当前帧
             }
             break;
-
-        case EV_FRAME_SENT:
+        case EV_FRAME_SENT: // Modbus数据帧发送事件
             break;
         }
     }
@@ -458,8 +472,10 @@ void eMBsend_Error(void)
     //============485发送超时故障处理============
     if (g_b_485_send_Error == 1)
     {
-        // // 1.强制释放485总线
-        // RS485_DE_LOW_OFF;
+// // 1.强制释放485总线
+#if freertos_modbus_rtu_DE
+        RS485_DE_LOW_OFF;
+#endif
         // g_485_tx_busy = 0;// 485总线释放
         // 2.关闭所有发送相关中断（超时可能发生在发送中途）
         __HAL_UART_DISABLE_IT(&huart2, UART_IT_TXE); // ← 新增！防止TXE还在触发
@@ -479,8 +495,10 @@ void eMBsend_Error(void)
     }
     else if (g_b_485_receive_Error == 1) //============485接收错误处理============
     {
-        // // 1.强制释放485总线
-        // RS485_DE_LOW_OFF;
+// // 1.强制释放485总线
+#if freertos_modbus_rtu_DE
+        RS485_DE_LOW_OFF; // 二次强制拉低DE，避免一直占用主线
+#endif
 
         // 2.接收出错时也要确保发送中断关闭
         __HAL_UART_DISABLE_IT(&huart2, UART_IT_TXE); //

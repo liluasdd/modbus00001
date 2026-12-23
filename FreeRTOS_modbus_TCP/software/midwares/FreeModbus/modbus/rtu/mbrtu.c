@@ -407,7 +407,9 @@ BOOL xMBRTUTimerT35Expired(void)
 void Modbus_ResetRx(void) // 重置接收状态机
 {
     ENTER_CRITICAL_SECTION(); // 进入临界区
-    // RS485_DE_LOW_OFF;                           // 二次强制拉低DE，避免一直占用主线
+#if freertos_modbus_rtu_DE
+    RS485_DE_LOW_OFF;                           // 二次强制拉低DE，避免一直占用主线
+#endif
     eRcvState = STATE_RX_IDLE;                  // ① 接收状态机复位
     usRcvBufferPos = 0;                         // ② 接收缓冲区清零
     vMBPortTimersDisable();                     // ③ 关定时器

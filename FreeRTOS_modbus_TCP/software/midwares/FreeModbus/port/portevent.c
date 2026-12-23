@@ -55,7 +55,7 @@ BOOL xMBPortEventInit(void)
 #if freertos_modbus_tcp
     if (xEventQueue == NULL)
     {
-        xEventQueue = xQueueCreate(4, sizeof(eMBEventType));
+        xEventQueue = xQueueCreate(8, sizeof(eMBEventType));
     }
     return (xEventQueue != NULL) ? TRUE : FALSE;
 

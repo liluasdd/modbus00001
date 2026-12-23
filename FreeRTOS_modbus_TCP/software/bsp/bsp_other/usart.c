@@ -223,8 +223,9 @@ void USART2_IRQHandler(void)
     __HAL_UART_CLEAR_FLAG(&huart2, UART_FLAG_TC);
     __HAL_UART_DISABLE_IT(&huart2, UART_IT_TC);
     __HAL_UART_DISABLE_IT(&huart2, UART_IT_TXE); // 必须关 TXE！防止死循环触发
-
+#if freertos_modbus_rtu_DE
     RS485_DE_LOW_OFF; // 切回接收
+#endif
     g_b_485_send_Error = 0;
     g_b_485_send_tick = 0;
 
@@ -264,7 +265,9 @@ void USART2_IRQHandler(void)
     __HAL_UART_CLEAR_FLAG(&huart2, UART_FLAG_TC); // 清 TC 标志
     __HAL_UART_DISABLE_IT(&huart2, UART_IT_TC);   // 关 TC 中断
 
-    // RS485_DE_LOW_OFF; // 现在可以安全切回接收了
+#if freertos_modbus_rtu_DE
+    RS485_DE_LOW_OFF; // 切回接收
+#endif
     g_b_485_send_Error = 0;
     g_b_485_send_tick = 0; // 清除发送标志
 
