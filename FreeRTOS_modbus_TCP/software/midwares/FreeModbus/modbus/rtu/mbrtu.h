@@ -43,6 +43,8 @@ BOOL            xMBRTUReceiveFSM( void );
 BOOL            xMBRTUTransmitFSM( void );
 BOOL            xMBRTUTimerT35Expired( void );
 void Modbus_ResetRx(void);
+void Modbus_ResetRx_Request(void); /* ← 新增：中断安全版，只置标志 */
+void Modbus_ResetRx_Process(void); /* ← 新增：任务上下文版，真正执行复位 */
 
 #ifdef __cplusplus
 PR_END_EXTERN_C

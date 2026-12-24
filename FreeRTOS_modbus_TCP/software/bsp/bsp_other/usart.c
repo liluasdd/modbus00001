@@ -177,7 +177,7 @@ void USART2_IRQHandler(void)
 // 发生溢出说明丢数据了，直接丢弃当前帧，等待下一帧
 #if freertos_modbus_rtu_DE
     if (!g_b_485_send_tick) /*发送计时标志位，0表示标志，不在发送*/
-      Modbus_ResetRx();     // Modbus 复位函数 /* 只有接收态才复位协议栈 */
+      Modbus_ResetRx_Request(); /* ← 改：原为 Modbus_ResetRx()；中断里不能调 taskENTER_CRITICAL，改为只置标志，由任务上下文执行复位 */
 #endif
   }
 

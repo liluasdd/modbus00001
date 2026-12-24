@@ -408,7 +408,7 @@ void Modbus_ResetRx(void) // 重置接收状态机
 {
     ENTER_CRITICAL_SECTION(); // 进入临界区
 #if freertos_modbus_rtu_DE
-    RS485_DE_LOW_OFF;                           // 二次强制拉低DE，避免一直占用主线
+    RS485_DE_LOW_OFF; // 二次强制拉低DE，避免一直占用主线
 #endif
     eRcvState = STATE_RX_IDLE;                  // ① 接收状态机复位
     usRcvBufferPos = 0;                         // ② 接收缓冲区清零
@@ -418,6 +418,27 @@ void Modbus_ResetRx(void) // 重置接收状态机
     vMBPortSerialEnable(TRUE, FALSE);           // ⑥ 开RXNE + 关TXE + 开TC
     __HAL_UART_DISABLE_IT(&huart2, UART_IT_TC); // ← 再关一次，保险
     EXIT_CRITICAL_SECTION();                    // 退出临界区
+}
+
+/* ← 新增：中断里只置这个标志，真正的复位动作留给任务上下文执行
+ *   原因：Modbus_ResetRx 内部调用了 taskENTER_CRITICAL()，而 taskENTER_CRITICAL
+ *   是任务级 API，在中断服务函数里调用会触发 configASSERT 断言失败并死锁 */
+static volatile BOOL g_b_modbus_resetRx_req = FALSE;
+
+/* ← 新增：ISR 安全版，只置标志，不做任何临界区/耗时操作 */
+void Modbus_ResetRx_Request(void)
+{
+    g_b_modbus_resetRx_req = TRUE;
+}
+
+/* ← 新增：任务上下文版，有请求才真正复位，没请求立即返回（无额外开销） */
+void Modbus_ResetRx_Process(void)
+{
+    if (g_b_modbus_resetRx_req)
+    {
+        g_b_modbus_resetRx_req = FALSE;
+        Modbus_ResetRx();
+    }
 }
 
 /* 必须引入 FreeModbus 内部的变量声明，如果是在 mbrtu.c 本身加的，直接写即可 */

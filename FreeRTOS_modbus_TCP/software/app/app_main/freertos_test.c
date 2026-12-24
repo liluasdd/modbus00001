@@ -73,6 +73,8 @@ void task1(void *pvParams)
     {
         task_heartbeat[0] = HAL_GetTick(); // 更新心跳
 #if freertos_modbus_rtu
+        /* ← 新增：在任务上下文执行中断里请求的接收状态机复位（ISR 不能调临界区 API） */
+        Modbus_ResetRx_Process();
         /* 发送超时故障处理 */
         eMBsend_Error();
         /* 轮询Modbus从站 */
