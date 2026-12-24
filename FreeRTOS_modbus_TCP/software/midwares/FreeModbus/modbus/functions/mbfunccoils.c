@@ -207,7 +207,6 @@ eMBFuncWriteCoil(UCHAR *pucFrame, USHORT *usLen)
 #if MB_FUNC_WRITE_MULTIPLE_COILS_ENABLED > 0
 /**
  * @brief 写入多个线圈
- *
  * @param pucFrame Modbus frame data
  * @param usLen Modbus frame length
  * @return eMBException Modbus exception code
@@ -246,7 +245,9 @@ eMBFuncWriteMultipleCoils(UCHAR *pucFrame, USHORT *usLen)
 
         if ((usCoilCnt >= 1) &&
             (usCoilCnt <= MB_PDU_FUNC_WRITE_MUL_COILCNT_MAX) &&
-            (ucByteCountVerify == ucByteCount))
+            (ucByteCountVerify == ucByteCount) &&
+            (*usLen == (USHORT)(MB_PDU_FUNC_WRITE_MUL_VALUES_OFF + ucByteCount)) /* ← 新增：帧长必须等于帧头声明的数据量 */
+        )
         {
             eRegStatus =
                 eMBRegCoilsCB(&pucFrame[MB_PDU_FUNC_WRITE_MUL_VALUES_OFF],

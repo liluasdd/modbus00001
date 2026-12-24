@@ -218,7 +218,7 @@ eMBErrorCode eMBDisable(void);
  */
 eMBErrorCode eMBPoll(void);
 
-extern void eMBsend_Error(void); // 新加 发送超时故障处理函数
+extern void eMBsend_Error(void); // 新加 发送超时故障�?�理函数
 
 /*! \ingroup modbus
  * \brief Configure the slave id of the device.

@@ -158,7 +158,9 @@ eMBFuncWriteMultipleHoldingRegister(UCHAR *pucFrame, USHORT *usLen) // Ð´Èë¶à¸ö±
 
         if ((usRegCount >= 1) &&
             (usRegCount <= MB_PDU_FUNC_WRITE_MUL_REGCNT_MAX) &&
-            (ucRegByteCount == (UCHAR)(2 * usRegCount)))
+            (ucRegByteCount == (UCHAR)(2 * usRegCount)) &&
+            (*usLen == (USHORT)(MB_PDU_FUNC_WRITE_MUL_VALUES_OFF + ucRegByteCount)) /* ¡û ÐÂÔö£ºÖ¡³¤±ØÐëµÈÓÚÖ¡Í·ÉùÃ÷µÄÊý¾ÝÁ¿ */
+        )
         {
             /* Make callback to update the register values. */
             eRegStatus =
@@ -317,7 +319,9 @@ eMBFuncReadWriteMultipleHoldingRegister(UCHAR *pucFrame, USHORT *usLen)
 
         if ((usRegReadCount >= 1) && (usRegReadCount <= 0x7D) &&
             (usRegWriteCount >= 1) && (usRegWriteCount <= 0x79) &&
-            ((2 * usRegWriteCount) == ucRegWriteByteCount))
+            ((2 * usRegWriteCount) == ucRegWriteByteCount) &&
+            (*usLen == (USHORT)(MB_PDU_FUNC_READWRITE_WRITE_VALUES_OFF + ucRegWriteByteCount)) /* ¡û ÐÂÔö£ºÖ¡³¤±ØÐëµÈÓÚÖ¡Í·ÉùÃ÷µÄÊý¾ÝÁ¿ */
+        )
         {
             /* Make callback to update the register values. */
             eRegStatus = eMBRegHoldingCB(&pucFrame[MB_PDU_FUNC_READWRITE_WRITE_VALUES_OFF],

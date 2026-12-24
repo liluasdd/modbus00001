@@ -68,7 +68,7 @@ void Watchdog_Monitor(void)
 
 void task1(void *pvParams)
 {
-//    eMBEnable(); /* 加这一行，协议栈使能，只调一次 */
+    //    eMBEnable(); /* 加这一行，协议栈使能，只调一次 main.c已调用 */
     while (1)
     {
         task_heartbeat[0] = HAL_GetTick(); // 更新心跳
@@ -80,16 +80,16 @@ void task1(void *pvParams)
 #endif
 #if freertos_modbus_tcp
 #if LWIP_TCP_KEEPALIVE // 开启TCP保活
-
+                       /* 本工程用 W5500 硬件保活（porttcp.c 中 Sn_KPALVTR=2），
+                        * 此宏为 lwIP 遗留配置，本工程未使用 lwIP，块内无需任何代码。 */
 #endif
 #if MB_TCP_ENABLED > 0
-        xMBTCPPortPollRequest();
+        xMBTCPPortPollRequest(); // 轮询TCP端口，处理数据接收和发送
 #endif
         eMBPoll(); // 核心：轮询处理 Modbus TCP 请求和响应
 #endif
-#if freertos_canopen
-
-#endif
+        // #if freertos_canopen // 开启CANopen协议栈
+        // #endif
 
         // stack_high_min = uxTaskGetStackHighWaterMark(NULL);// 获取任务栈高水位线，单位为字节
 

@@ -50,13 +50,20 @@ BOOL xMBTCPPortGetRequest(UCHAR **ppucMBTCPFrame, USHORT *usTCPLength)
 {
     uint16_t rx_len, frame_len, room;
 
-    for (;;)
+    for (;;) // 切帧、算长度、防非法。
     {
-        // 1. 暂存区里已经有完整帧，按 MBAP 的 Length 字段只取一帧
+        /* 1. 暂存区里已经有完整帧，按 MBAP 的 Length 字段只取一帧
+         *    MBAP 头 = 7 字节 = TID(2) + PID(2) + Length(2) + UID(1)
+         *    门槛 7：拿到 UID 才算"头齐了"，才有资格去读 [4][5] 的 Length 字段
+         *    frame_len = Length + 6：Length 从 UID 起算(已含 UID)，而它前面的
+         *    TID+PID+Length 这 6 字节它不统计，所以补 6（补 7 会把 UID 数两遍）
+         *    门槛 8 = 7(MBAP头) + 1(最小PDU=功能码)：Length 为 0/1 的帧没有功能码，
+         *    属非法帧，整块丢弃，避免读到缓冲区残留字节
+         */
         if (usStageLen >= 7)
         {
             frame_len = (((USHORT)aucRxStage[4] << 8) | aucRxStage[5]) + 6;
-            if (frame_len < 7 || frame_len > MB_TCP_BUF_SIZE)
+            if (frame_len < 8 || frame_len > MB_TCP_BUF_SIZE) /* ← 新增：7变成8；8 = MBAP头7 + 最小PDU1 */
             {
                 usStageLen = 0; // 非法帧，整块丢弃，避免永久错位
                 return FALSE;
@@ -123,7 +130,7 @@ void vMBTCPPortDisable(void)
  */
 BOOL xMBTCPPortPollRequest(void)
 {
-
+    // 1. 检查 Socket 状态
     u8 sr = getSn_SR(MB_TCP_SOCKET);
     static u8 last_status = 0xFF;
     // 【新增】静态变量，记录上次尝试重连的时间
@@ -196,8 +203,8 @@ BOOL xMBTCPPortPollRequest(void)
         case SOCK_CLOSED:
         {
             socket(MB_TCP_SOCKET, Sn_MR_TCP, usMBTCPPort, 0x00); // 1. 开 Socket
-            IINCHIP_WRITE(Sn_KPALVTR(MB_TCP_SOCKET), 2); // 2. 配心跳
-            listen(MB_TCP_SOCKET);                       // 3. 进 LISTEN
+            IINCHIP_WRITE(Sn_KPALVTR(MB_TCP_SOCKET), 2);         // 2. 配心跳
+            listen(MB_TCP_SOCKET);                               // 3. 进 LISTEN
 #if UART_ENABLE
             printf("!! [W5500] 状态: 连接已关闭 (CLOSED)\r\n");
 #endif
@@ -240,9 +247,9 @@ BOOL xMBTCPPortPollRequest(void)
     // 防抖机制：距离上次重连必须超过 2 秒，防止网络故障时 CPU 100% 空转
     if ((now - last_reconnect_tick) > reconnect_interval)
     {
-        
+
 #if UART_ENABLE // 打印日志（可选，方便调试）
-        // printf("Socket Error (SR=0x%02X), Reconnecting...\r\n", sr);
+                // printf("Socket Error (SR=0x%02X), Reconnecting...\r\n", sr);
 #endif
 
         // 彻底关闭旧 Socket，释放 W5500 内部资源
@@ -250,8 +257,8 @@ BOOL xMBTCPPortPollRequest(void)
 
         // 重新创建并监听
         socket(MB_TCP_SOCKET, Sn_MR_TCP, usMBTCPPort, 0x00); // 1. 开 Socket
-        IINCHIP_WRITE(Sn_KPALVTR(MB_TCP_SOCKET), 2); // 2. 配心跳
-        listen(MB_TCP_SOCKET);                       // 3. 进 LISTEN
+        IINCHIP_WRITE(Sn_KPALVTR(MB_TCP_SOCKET), 2);         // 2. 配心跳
+        listen(MB_TCP_SOCKET);                               // 3. 进 LISTEN
 
         // 【关键】重新开启 Keep-Alive（因为 close 会清空寄存器配置）
         // setSn_KPALVTR(MB_TCP_SOCKET, 1);

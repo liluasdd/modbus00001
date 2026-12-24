@@ -393,7 +393,8 @@ eMBPoll(void)
             break;
         case EV_FRAME_RECEIVED:                                                  // Modbus数据帧接收事件
             eStatus = peMBFrameReceiveCur(&ucRcvAddress, &ucMBFrame, &usLength); // 接收Modbus数据帧
-            // printf("接收事件 frame addr=0x%02X len=%u myAddr=0x%02X\r\n", ucRcvAddress, usLength, ucMBAddress);
+            // printf("接收事件 frame addr=0x%02X len=%u myAddr=0x%02X\r\n", 
+            // ucRcvAddress, usLength, ucMBAddress);
             if (eStatus == MB_ENOERR)
             {
                 /* Check if the frame is for us. If not ignore the frame. */

@@ -84,21 +84,21 @@ eMBTCPReceive(UCHAR *pucRcvAddress, UCHAR **ppucFrame, USHORT *pusLength)
     USHORT usPID;
 
     // 从Modbus_TCP从站端口获取数据
-    if (xMBTCPPortGetRequest(&pucMBTCPFrame, &usLength) != FALSE)
+    if (xMBTCPPortGetRequest(&pucMBTCPFrame, &usLength) != FALSE) /* 拿到整帧 */
     {
-        usPID = pucMBTCPFrame[MB_TCP_PID] << 8U;
+        usPID = pucMBTCPFrame[MB_TCP_PID] << 8U; /* 校验 PID */
         usPID |= pucMBTCPFrame[MB_TCP_PID + 1];
 
-        if (usPID == MB_TCP_PROTOCOL_ID)
+        if (usPID == MB_TCP_PROTOCOL_ID) /* 必须为 0 */
         {
-            *ppucFrame = &pucMBTCPFrame[MB_TCP_FUNC]; // 指向Modbus函数码的指针
-            *pusLength = usLength - MB_TCP_FUNC;      // 接收数据长度
-            eStatus = MB_ENOERR;
+            *ppucFrame = &pucMBTCPFrame[MB_TCP_FUNC]; /* 指针 +7：指向功能码 */ // 指向Modbus函数码的指针
+            *pusLength = usLength - MB_TCP_FUNC; /* 长度 -7：变成 PDU 长度 */   // 接收数据长度
+            eStatus = MB_ENOERR;                                                // 无错误
 
             /* Modbus TCP does not use any addresses. Fake the source address such
              * that the processing part deals with this frame.
              */
-            *pucRcvAddress = MB_TCP_PSEUDO_ADDRESS;
+            *pucRcvAddress = MB_TCP_PSEUDO_ADDRESS; /* 伪地址 1（TCP 无地址概念）*/
             // printf("TCP recv len=%u pid=%u pseudoAddr=0x%02X\r\n",
             //        *pusLength, usPID, *pucRcvAddress);
         }
@@ -120,8 +120,8 @@ eMBErrorCode
 eMBTCPSend(UCHAR _unused, const UCHAR *pucFrame, USHORT usLength)
 {
     eMBErrorCode eStatus = MB_ENOERR;
-    UCHAR *pucMBTCPFrame = (UCHAR *)pucFrame - MB_TCP_FUNC;
-    USHORT usTCPLength = usLength + MB_TCP_FUNC;
+    UCHAR *pucMBTCPFrame = (UCHAR *)pucFrame - MB_TCP_FUNC; /* ① 指针回退 7 */
+    USHORT usTCPLength = usLength + MB_TCP_FUNC;            /* ② 整帧长度 = PDU + 7 */
 
     /* The MBAP header is already initialized because the caller calls this
      * function with the buffer returned by the previous call. Therefore we
@@ -129,9 +129,9 @@ eMBTCPSend(UCHAR _unused, const UCHAR *pucFrame, USHORT usLength)
      * header includes the size of the Modbus PDU and the UID Byte. Therefore
      * the length is usLength plus one.
      */
-    pucMBTCPFrame[MB_TCP_LEN] = (usLength + 1) >> 8U;                // 数据长度高字节
-    pucMBTCPFrame[MB_TCP_LEN + 1] = (usLength + 1) & 0xFF;           // 数据长度
-    if (xMBTCPPortSendResponse(pucMBTCPFrame, usTCPLength) == FALSE) // 发送数据
+    pucMBTCPFrame[MB_TCP_LEN] = (usLength + 1) >> 8U; /* ③ Length 高字节 */      // 数据长度高字节
+    pucMBTCPFrame[MB_TCP_LEN + 1] = (usLength + 1) & 0xFF; /* ④ Length 低字节 */ // 数据长度低字节
+    if (xMBTCPPortSendResponse(pucMBTCPFrame, usTCPLength) == FALSE)             // 发送数据
     {
         eStatus = MB_EIO;
     }

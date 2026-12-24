@@ -174,9 +174,11 @@ void USART2_IRQHandler(void)
   if (__HAL_UART_GET_FLAG(&huart2, UART_FLAG_ORE) != RESET)
   {
     __HAL_UART_CLEAR_OREFLAG(&huart2); // 清除 ORE 标志（先读 SR 再读 DR）
-    // 发生溢出说明丢数据了，直接丢弃当前帧，等待下一帧
+// 发生溢出说明丢数据了，直接丢弃当前帧，等待下一帧
+#if freertos_modbus_rtu_DE
     if (!g_b_485_send_tick) /*发送计时标志位，0表示标志，不在发送*/
       Modbus_ResetRx();     // Modbus 复位函数 /* 只有接收态才复位协议栈 */
+#endif
   }
 
   // 2. 接收中断
