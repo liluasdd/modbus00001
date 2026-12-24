@@ -369,7 +369,7 @@ eMBPoll(void)
     static UCHAR ucFunctionCode;    /* Modbus功能码变量 */
     static USHORT usLength;         /* Modbus数据帧长度变量 */
     static eMBException eException; /* Modbus异常变量 */
-
+    UCHAR ucFuncFound;              /* ← 新增：是否查到功能码处理函数 */
     int i;
     eMBErrorCode eStatus = MB_ENOERR;
     eMBEventType eEvent;
@@ -393,7 +393,7 @@ eMBPoll(void)
             break;
         case EV_FRAME_RECEIVED:                                                  // Modbus数据帧接收事件
             eStatus = peMBFrameReceiveCur(&ucRcvAddress, &ucMBFrame, &usLength); // 接收Modbus数据帧
-            // printf("接收事件 frame addr=0x%02X len=%u myAddr=0x%02X\r\n", 
+            // printf("接收事件 frame addr=0x%02X len=%u myAddr=0x%02X\r\n",
             // ucRcvAddress, usLength, ucMBAddress);
             if (eStatus == MB_ENOERR)
             {
@@ -412,6 +412,7 @@ eMBPoll(void)
         case EV_EXECUTE:                                 // Modbus执行事件
             ucFunctionCode = ucMBFrame[MB_PDU_FUNC_OFF]; // 获取Modbus功能码
             eException = MB_EX_ILLEGAL_FUNCTION;
+            ucFuncFound = FALSE; /* ← 新增：先假定没查到 */
             for (i = 0; i < MB_FUNC_HANDLERS_MAX; i++)
             {
                 /* No more function handlers registered. Abort. */
@@ -421,13 +422,14 @@ eMBPoll(void)
                 }
                 else if (xFuncHandlers[i].ucFunctionCode == ucFunctionCode) // 功能码匹配
                 {
+                    ucFuncFound = TRUE; /* ← 新增：查到 */
                     // 调用Modbus功能码处理函数
                     eException = xFuncHandlers[i].pxHandler(ucMBFrame, &usLength);
                     break;
                 }
             }
             /* added content 非法功能码打点  */
-            if (eException == MB_EX_ILLEGAL_FUNCTION)
+            if (ucFuncFound == FALSE) /* ← 改：只在"查表没命中"时才计数 */
             {
                 diag_inc(DIAG_ILLEGAL_FUNC);                 // 非法功能码计数 +1
                 diag_set(DIAG_LAST_ERRCODE, ucFunctionCode); // 记下是哪个功能码
@@ -460,7 +462,8 @@ eMBPoll(void)
             break;
         }
     }
-    return MB_ENOERR;
+
+    return eStatus; /* ← 改：原为 return MB_ENOERR; 恒报成功，接收/发送失败被吞掉 */
 }
 
 #if MB_RTU_ENABLED

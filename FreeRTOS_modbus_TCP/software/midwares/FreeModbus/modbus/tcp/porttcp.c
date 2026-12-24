@@ -109,8 +109,9 @@ BOOL xMBTCPPortSendResponse(const UCHAR *pucMBTCPFrame, USHORT usTCPLength)
     // 调用 W5500 发送函数
     // // 注意：send_tcp_socket_data 内部通常会处理发送缓冲区满的情况
     // send(MB_TCP_SOCKET, (UCHAR *)pucMBTCPFrame, usTCPLength);
-
     // return TRUE;
+
+    /** 3. 发送响应帧 */
     if (send(MB_TCP_SOCKET, (UCHAR *)pucMBTCPFrame, usTCPLength) != usTCPLength)
         return FALSE;
     return TRUE;

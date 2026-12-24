@@ -208,7 +208,7 @@ u16 send(u8 s, const u8 *buf, u16 len)
   IINCHIP_WRITE(Sn_CR(s), Sn_CR_SEND);
 
   /* wait to process the command... */
-  while (IINCHIP_READ(Sn_CR(s)))
+  while (IINCHIP_READ(Sn_CR(s)))// 等待发送完成
     ;
 
   {
