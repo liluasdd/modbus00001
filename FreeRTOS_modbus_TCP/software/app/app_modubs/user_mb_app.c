@@ -251,7 +251,6 @@ eMBErrorCode eMBRegCoilsCB(UCHAR *pucRegBuffer, USHORT usAddress,
 
 /**
  * Modbus slave discrete callback function.
- *
  * @param pucRegBuffer discrete buffer
  * @param usAddress discrete address
  * @param usNDiscrete discrete number

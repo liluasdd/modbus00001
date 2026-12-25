@@ -463,7 +463,11 @@ eMBPoll(void)
         }
     }
 
-    return eStatus; /* ← 改：原为 return MB_ENOERR; 恒报成功，接收/发送失败被吞掉 */
+    /* ← 改：原为 return MB_ENOERR;（恒报成功，接收/发送失败被吞掉）
+     * 注意：MB_EIO 只代表"本轮没拿到有效帧"（TCP 半帧/分段、CRC 错、
+     * 客户端断开等常态），不代表设备故障。调用方不得据此触发重连或计数，
+     * 否则 9ms 轮询会造成误报风暴。 */
+    return eStatus;
 }
 
 #if MB_RTU_ENABLED
