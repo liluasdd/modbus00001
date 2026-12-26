@@ -13,14 +13,14 @@ volatile uint16_t adc_result[2 * ADC_GROUP_PER_HALF][ADC_CH_NUM];
 
 volatile bit_flag flag1 = {0}, flag2 = {0}, flag3 = {0}, flag4 = {0}, flag5 = {0}, flag6 = {0}, flag7 = {0};
 
-// /* 离散输入缓冲区（只读） */
-// extern UCHAR ucSDiscInBuf[S_DISCRETE_INPUT_NDISCRETES / 8];
-// /* 线圈缓冲区（读写） */
-// extern UCHAR ucSCoilBuf[S_COIL_NCOILS / 8];
-// /* 输入寄存器缓冲区（只读） */
-// extern USHORT usSRegInBuf[S_REG_INPUT_NREGS];
-// /* 保持寄存器缓冲区（读写） */
-// extern USHORT usSRegHoldBuf[S_REG_HOLDING_NREGS];
+/* 离散输入缓冲区（只读） */
+extern UCHAR ucSDiscInBuf[];
+/* 线圈缓冲区（读写） */
+extern UCHAR ucSCoilBuf[];
+/* 输入寄存器缓冲区（只读） */
+extern USHORT usSRegInBuf[];
+/* 保持寄存器缓冲区（读写） */
+extern USHORT usSRegHoldBuf[];
 
 u8 adc_value = 0;
 u8 w5500_ver = 0;

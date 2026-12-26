@@ -129,6 +129,9 @@ static xMBFunctionHandler xFuncHandlers[MB_FUNC_HANDLERS_MAX] = {
 #if MB_FUNC_READ_DISCRETE_INPUTS_ENABLED > 0
     {MB_FUNC_READ_DISCRETE_INPUTS, eMBFuncReadDiscreteInputs}, /*02,读取离散输入*/
 #endif
+#if MB_FUNC_DIAG_ENABLED > 0
+    {MB_FUNC_DIAG_DIAGNOSTIC, eMBFuncDiagnostics}, /*08,诊断*/
+#endif
 };
 
 /* ----------------------- Start implementation -----------------------------*/
@@ -321,7 +324,7 @@ eMBEnable(void)
 
     if (eMBState == STATE_DISABLED) // Modbus协议栈未初始化
     {
-        
+
 #if MB_FUNC_OTHER_REP_SLAVEID_ENABLED > 0
         /* ← 新增：FC17 报告从站ID 的静态内容，必须在启用前配置好
          * 参数：站号（跟随当前模式）、运行中标志、无附加数据 */

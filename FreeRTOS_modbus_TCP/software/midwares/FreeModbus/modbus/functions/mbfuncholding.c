@@ -42,21 +42,6 @@
 /* ----------------------- added content ÐÂ¼Ó ----------------------------------*/
 #include "modbus_diag.h"
 
-// volatile uint16_t modbusbuff_error[MODBUS_BUFF_SIZE]; // È«0³õÊ¼»¯
-
-void vDiag_Uptime_Update(void)
-{
-    // ±ØÐë¼ÓÁÙ½çÇø±£»¤£¬·ÀÖ¹ModbusÖÐ¶Ï/ÈÎÎñ¶ÁÈ¡Ê±±»´ò¶Ïµ¼ÖÂÊý¾Ý´íÂÒ
-    taskENTER_CRITICAL();
-
-    uint32_t sec = ((uint32_t)usSRegHoldBuf[DIAG_UPTIME_H] << 16) | usSRegHoldBuf[DIAG_UPTIME_L];
-    sec++;
-    usSRegHoldBuf[DIAG_UPTIME_L] = sec & 0xFFFF;
-    usSRegHoldBuf[DIAG_UPTIME_H] = (sec >> 16) & 0xFFFF;
-
-    taskEXIT_CRITICAL();
-}
-
 /* ----------------------- Defines ------------------------------------------*/
 #define MB_PDU_FUNC_READ_ADDR_OFF (MB_PDU_DATA_OFF + 0)
 #define MB_PDU_FUNC_READ_REGCNT_OFF (MB_PDU_DATA_OFF + 2)
@@ -117,7 +102,7 @@ eMBFuncWriteHoldingRegister(UCHAR *pucFrame, USHORT *usLen) // Ð´Èë±£³Ö¼Ä´æÆ÷
         {
             /* added content  µØÖ·Ô½½ç/»Øµ÷±¨´í ¡ú ·Ç·¨µØÖ·¼ÆÊý +1 */
             diag_inc(DIAG_ILLEGAL_ADDR);
-            diag_set(DIAG_LAST_ERRCODE, 0x02);
+            diag_set(DIAG_LAST_ERRCODE, 0x06);
 
             eStatus = prveMBError2Exception(eRegStatus);
         }
@@ -195,7 +180,7 @@ eMBFuncWriteMultipleHoldingRegister(UCHAR *pucFrame, USHORT *usLen) // Ð´Èë¶à¸ö±
         {
             // added content   ÊýÁ¿·Ç·¨µÄ
             diag_inc(DIAG_MALFORMED_PKT);
-            diag_set(DIAG_LAST_ERRCODE, 0x03);
+            diag_set(DIAG_LAST_ERRCODE, 0x02);
 
             eStatus = MB_EX_ILLEGAL_DATA_VALUE;
         }
@@ -264,7 +249,7 @@ eMBFuncReadHoldingRegister(UCHAR *pucFrame, USHORT *usLen) // ¶ÁÈ¡±£³Ö¼Ä´æÆ÷
             {
                 /*  added content µØÖ·Ô½½ç/»Øµ÷±¨´í ¡ú ·Ç·¨µØÖ·¼ÆÊý +1 */
                 diag_inc(DIAG_MALFORMED_PKT);
-                diag_set(DIAG_LAST_ERRCODE, 0x02);
+                diag_set(DIAG_LAST_ERRCODE, 0x06);
 
                 eStatus = prveMBError2Exception(eRegStatus);
             }
@@ -277,7 +262,7 @@ eMBFuncReadHoldingRegister(UCHAR *pucFrame, USHORT *usLen) // ¶ÁÈ¡±£³Ö¼Ä´æÆ÷
         {
             /* added content ¶ÁÈ¡ÊýÁ¿·Ç·¨£¨<1 »ò >125£©¡ú ·Ç·¨Êý¾ÝÖµ */
             diag_inc(DIAG_ILLEGAL_ADDR);
-            diag_set(DIAG_LAST_ERRCODE, 0x03);
+            diag_set(DIAG_LAST_ERRCODE, 0x02);
 
             eStatus = MB_EX_ILLEGAL_DATA_VALUE;
         }
@@ -296,8 +281,8 @@ eMBFuncReadHoldingRegister(UCHAR *pucFrame, USHORT *usLen) // ¶ÁÈ¡±£³Ö¼Ä´æÆ÷
 #endif
 
 #if MB_FUNC_READWRITE_HOLDING_ENABLED > 0
-/*  
- * @brief ¶ÁÈ¡¶à¸ö±£³Ö¼Ä´æÆ÷  FC23  0x17
+/*
+ * @brief ¶ÁÈ¡¶à¸ö±£³Ö¼Ä´æÆ÷ ¶ÁÐ´ FC23  0x17
  * @param pucFrame Modbus PDUÊý¾ÝÖ¸Õë
  * @param usLen Modbus PDUÊý¾Ý³¤¶ÈÖ¸Õë
  * @return eMBException ModbusÒì³£Âë
@@ -364,18 +349,28 @@ eMBFuncReadWriteMultipleHoldingRegister(UCHAR *pucFrame, USHORT *usLen)
                 {
                     *usLen += 2 * usRegReadCount;
                 }
+                else // ¡û ÐÂÔö
+                {
+                    diag_inc(DIAG_ILLEGAL_ADDR);       // ¡û ÐÂÔö
+                    diag_set(DIAG_LAST_ERRCODE, 0x04); /* ¡û ÐÂÔö£º¶Á¶ÎÊ§°Ü */
+                }
+            }
+            else // ¡û ÐÂÔö
+            {
+                diag_inc(DIAG_ILLEGAL_ADDR);       // ¡û ÐÂÔö
+                diag_set(DIAG_LAST_ERRCODE, 0x03); /* ¡û Ð´¶ÎÊ§°Ü */
             }
             if (eRegStatus != MB_ENOERR) // ¡û ÐÂÔö
             {
-                diag_inc(DIAG_ILLEGAL_ADDR);                 // ¡û ÐÂÔö
-                diag_set(DIAG_LAST_ERRCODE, 0x02);           // ¡û ÐÂÔö
+                // diag_inc(DIAG_ILLEGAL_ADDR);                 // ¡û ÐÂÔö
+                // diag_set(DIAG_LAST_ERRCODE, 0x03);           // ¡û ÐÂÔö
                 eStatus = prveMBError2Exception(eRegStatus); // ¡û ÐÂÔö
             }
         }
         else
         {
             diag_inc(DIAG_MALFORMED_PKT);      // ¡û ÐÂÔö
-            diag_set(DIAG_LAST_ERRCODE, 0x03); // ¡û ÐÂÔö
+            diag_set(DIAG_LAST_ERRCODE, 0x02); // ¡û ÐÂÔö
             eStatus = MB_EX_ILLEGAL_DATA_VALUE;
         }
     }

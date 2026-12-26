@@ -2,7 +2,8 @@
 #define __MODBUS_DIAG_H__
 
 #include "FreeRTOS.h"
-#include "task.h"
+#include "task.h" 
+#include "user_mb_app.h"
 
 /* ========== 1. 诊断区下标（对应 Modbus 地址 40100 起） ========== */
 #define DIAG_BASE 99 // 40100 = 数组下标99
@@ -21,25 +22,31 @@
 // extern volatile uint16_t modbusbuff_error[MODBUS_BUFF_SIZE];
 extern USHORT usSRegHoldBuf[];
 
-/* ========== 3. 两个内联函数（写在这就到处能用） ========== */
+// /* ========== 3. 两个内联函数（写在这就到处能用） ========== */
 
-/* 原子 +1，到 0xFFFF 不回绕 */
-static inline void diag_inc(uint16_t idx)
-{
-    taskENTER_CRITICAL();
-    if (usSRegHoldBuf[idx] < 0xFFFF)
-        usSRegHoldBuf[idx]++;
-    taskEXIT_CRITICAL();
-}
+// /* 原子 +1，到 0xFFFF 不回绕 */
+// static inline void diag_inc(uint16_t idx)
+// {
+//     taskENTER_CRITICAL();
+//     if (usSRegHoldBuf[idx] < 0xFFFF)
+//         usSRegHoldBuf[idx]++;
+//     taskEXIT_CRITICAL();
+// }
 
-/* 原子赋值 */
-static inline void diag_set(uint16_t idx, uint16_t val)
-{
-    taskENTER_CRITICAL();
-    usSRegHoldBuf[idx] = val;
-    taskEXIT_CRITICAL();
-}
+// /* 原子赋值 */
+// /* modbus ERROR           DIAG_LAST_ERRCODE 最近错误码
+// 0x01 请求长度不对 0x02 读取数量非法  0x03 写段失败  0x04 读段失败
+// 0x05 非法功能码  0x06 非法地址  0x07 非法数据值  0x08 设备故障
+// */
+// static inline void diag_set(uint16_t idx, uint16_t val)
+// {
+//     taskENTER_CRITICAL();
+//     usSRegHoldBuf[idx] = val;
+//     taskEXIT_CRITICAL();
+// }
 
 void vDiag_Uptime_Update(void);
+void diag_inc(uint16_t idx);
+void diag_set(uint16_t idx, uint16_t val);
 
 #endif /* __MODBUS_DIAG_H__ */

@@ -52,7 +52,8 @@
 eMBException    prveMBError2Exception( eMBErrorCode eErrorCode );
 
 /* ----------------------- Start implementation -----------------------------*/
-#if MB_FUNC_READ_INPUT_ENABLED > 0
+// #if MB_FUNC_READ_INPUT_ENABLED > 0
+#if MB_FUNC_READ_DISCRETE_INPUTS_ENABLED > 0
 
 /**
  * @brief  ¶ÁÈ¡ÊäÈë¼Ä´æÆ÷ FC04

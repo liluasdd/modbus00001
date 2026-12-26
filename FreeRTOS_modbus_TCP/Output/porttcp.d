@@ -78,13 +78,13 @@
 ..\..\output\porttcp.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
 ..\..\output\porttcp.o: ..\..\software\bsp\bsp_w5500\socket.h
 ..\..\output\porttcp.o: ..\..\software\midwares\FreeModbus\modbus\include\modbus_diag.h
-..\..\output\porttcp.o: ..\..\software\bsp\bsp_other\gpio.h
-..\..\output\porttcp.o: ..\..\Users\main.h
-..\..\output\porttcp.o: ..\..\software\app\sys_monitor.h
 ..\..\output\porttcp.o: ..\..\software\app\app_modubs\user_mb_app.h
 ..\..\output\porttcp.o: ..\..\software\midwares\FreeModbus\modbus\include\mbconfig.h
 ..\..\output\porttcp.o: ..\..\software\midwares\FreeModbus\modbus\include\mbframe.h
 ..\..\output\porttcp.o: ..\..\software\midwares\FreeModbus\modbus\include\mbutils.h
+..\..\output\porttcp.o: ..\..\software\bsp\bsp_other\gpio.h
+..\..\output\porttcp.o: ..\..\Users\main.h
+..\..\output\porttcp.o: ..\..\software\app\sys_monitor.h
 ..\..\output\porttcp.o: ..\..\software\midwares\FreeROTS_2024\inc\semphr.h
 ..\..\output\porttcp.o: ..\..\software\midwares\FreeROTS_2024\inc\queue.h
 ..\..\output\porttcp.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h

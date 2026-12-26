@@ -75,6 +75,7 @@ PR_BEGIN_EXTERN_C
 #define MB_ASCII_TIMEOUT_WAIT_BEFORE_SEND_MS    ( 0 )
 #endif
 
+
 /*! \brief Maximum number of Modbus functions codes the protocol stack
  *    should support.
  *
@@ -94,35 +95,38 @@ PR_BEGIN_EXTERN_C
  */
 #define MB_FUNC_OTHER_REP_SLAVEID_BUF           ( 32 )
 
-/*! \brief If the <em>Report Slave ID</em> function should be enabled. */
+/*! \brief If the <em>Report Slave ID</em>(FC17) function should be enabled. */
 #define MB_FUNC_OTHER_REP_SLAVEID_ENABLED       (  1 )
 
-/*! \brief If the <em>Read Input Registers</em> function should be enabled. */
+/*! \brief If the <em>Read Input Registers</em>(FC04) function should be enabled. */
 #define MB_FUNC_READ_INPUT_ENABLED              (  1 )
 
-/*! \brief If the <em>Read Holding Registers</em> function should be enabled. */
+/*! \brief If the <em>Read Holding Registers</em>(FC03) function should be enabled. */
 #define MB_FUNC_READ_HOLDING_ENABLED            (  1 )
 
-/*! \brief If the <em>Write Single Register</em> function should be enabled. */
+/*! \brief If the <em>Write Single Register</em> (FC06) function should be enabled. */
 #define MB_FUNC_WRITE_HOLDING_ENABLED           (  1 )
 
-/*! \brief If the <em>Write Multiple registers</em> function should be enabled. */
+/*! \brief If the <em>Write Multiple registers</em> (FC16) function should be enabled. */
 #define MB_FUNC_WRITE_MULTIPLE_HOLDING_ENABLED  (  1 )
 
-/*! \brief If the <em>Read Coils</em> function should be enabled. */
+/*! \brief If the <em>Read Coils</em>(FC01) function should be enabled. */
 #define MB_FUNC_READ_COILS_ENABLED              (  1 )
 
-/*! \brief If the <em>Write Coils</em> function should be enabled. */
+/*! \brief If the <em>Write Coils</em> (FC05) function should be enabled. */
 #define MB_FUNC_WRITE_COIL_ENABLED              (  1 )
 
-/*! \brief If the <em>Write Multiple Coils</em> function should be enabled. */
+/*! \brief If the <em>Write Multiple Coils</em> (FC15) function should be enabled. */
 #define MB_FUNC_WRITE_MULTIPLE_COILS_ENABLED    (  1 )
 
-/*! \brief If the <em>Read Discrete Inputs</em> function should be enabled. */
+/*! \brief If the <em>Read Discrete Inputs</em>(FC02) function should be enabled. */
 #define MB_FUNC_READ_DISCRETE_INPUTS_ENABLED    (  1 )
 
-/*! \brief If the <em>Read/Write Multiple Registers</em> function should be enabled. */
+/*! \brief If the <em>Read/Write Multiple Registers</em> (FC23)function should be enabled. */
 #define MB_FUNC_READWRITE_HOLDING_ENABLED       (  1 )
+
+/*! \brief If the <em>Diagnostics</em> (FC08) function should be enabled. */
+#define MB_FUNC_DIAG_ENABLED                    (  1 )
 
 /*! @} */
 #ifdef __cplusplus
