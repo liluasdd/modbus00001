@@ -53,8 +53,7 @@ eMBException    prveMBError2Exception( eMBErrorCode eErrorCode );
 
 #if MB_FUNC_READ_COILS_ENABLED > 0
 /**
- * @brief 读取离散输入
- * 
+ * @brief 读取离散输入  FC02
  * @param pucFrame Modbus frame data
  * @param usLen Modbus frame length
  * @return eMBException Modbus exception code
@@ -105,7 +104,7 @@ eMBFuncReadDiscreteInputs( UCHAR * pucFrame, USHORT * usLen )
             }
             *pucFrameCur++ = ucNBytes;
             *usLen += 1;
-
+            // 读取多个散输入
             eRegStatus =
                 eMBRegDiscreteCB( pucFrameCur, usRegAddress, usDiscreteCnt );
 

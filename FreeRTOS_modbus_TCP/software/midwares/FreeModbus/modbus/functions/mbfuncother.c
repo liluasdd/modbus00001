@@ -47,7 +47,14 @@ static UCHAR    ucMBSlaveID[MB_FUNC_OTHER_REP_SLAVEID_BUF];
 static USHORT   usMBSlaveIDLen;
 
 /* ----------------------- Start implementation -----------------------------*/
-
+/**
+ * @brief  设置从站ID  FC17   0x11
+ * @param  ucSlaveID: 从站ID
+ * @param  xIsRunning: 是否运行运行
+ * @param  pucAdditional: 额外数据指针
+ * @param  usAdditionalLen: 额外数据长度
+ * @return eMBErrorCode Modbus异常码
+ */
 eMBErrorCode
 eMBSetSlaveID( UCHAR ucSlaveID, BOOL xIsRunning,
                UCHAR const *pucAdditional, USHORT usAdditionalLen )

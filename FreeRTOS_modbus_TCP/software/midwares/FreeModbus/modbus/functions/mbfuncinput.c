@@ -55,7 +55,7 @@ eMBException    prveMBError2Exception( eMBErrorCode eErrorCode );
 #if MB_FUNC_READ_INPUT_ENABLED > 0
 
 /**
- * @brief  ¶ÁÈ¡ÊäÈë¼Ä´æÆ÷
+ * @brief  ¶ÁÈ¡ÊäÈë¼Ä´æÆ÷ FC04
  * @param  pucFrame: Modbus frame buffer
  * @param  usLen: Pointer to the length of the frame buffer
  * @return MB_EX_NONE
@@ -83,7 +83,7 @@ eMBFuncReadInputRegister( UCHAR * pucFrame, USHORT * usLen )
          * return Modbus illegal data value exception. 
          */
         if( ( usRegCount >= 1 )
-            && ( usRegCount < MB_PDU_FUNC_READ_REGCNT_MAX ) )
+            && ( usRegCount <= MB_PDU_FUNC_READ_REGCNT_MAX ) )
         {
             /* Set the current PDU data pointer to the beginning. */
             pucFrameCur = &pucFrame[MB_PDU_FUNC_OFF];

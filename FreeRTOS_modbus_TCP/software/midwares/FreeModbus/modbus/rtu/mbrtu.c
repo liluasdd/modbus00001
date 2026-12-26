@@ -460,10 +460,8 @@ void vMBRTUReceiveBufferFlush(void)
 //     {
 //         mb_blackbox[mb_box_idx][1] = (uint8_t)eRcvState; // ½ÓÊÕ×´Ì¬
 //         mb_blackbox[mb_box_idx][2] = (uint8_t)eSndState; // ·¢ËÍ×´Ì¬
-
 //         Log_Printf("RcvState:%d | SndState:%d\r\n",
 //                    eRcvState, eSndState);
-
 //         mb_box_idx++;
 //     }
 // }

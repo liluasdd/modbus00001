@@ -90,7 +90,7 @@ eMBException prveMBError2Exception(eMBErrorCode eErrorCode);
 #if MB_FUNC_WRITE_HOLDING_ENABLED > 0
 
 /*
- * @brief Ğ´Èë±£³Ö¼Ä´æÆ÷
+ * @brief Ğ´Èë±£³Ö¼Ä´æÆ÷  FC06
  * @param pucFrame Modbus PDUÊı¾İÖ¸Õë
  * @param usLen Modbus PDUÊı¾İ³¤¶ÈÖ¸Õë
  * @return eMBException ModbusÒì³£Âë
@@ -135,6 +135,12 @@ eMBFuncWriteHoldingRegister(UCHAR *pucFrame, USHORT *usLen) // Ğ´Èë±£³Ö¼Ä´æÆ÷
 #endif
 
 #if MB_FUNC_WRITE_MULTIPLE_HOLDING_ENABLED > 0
+/*
+ * @brief Ğ´Èë¶à¸ö±£³Ö¼Ä´æÆ÷  FC16  0x10
+ * @param pucFrame Modbus PDUÊı¾İÖ¸Õë
+ * @param usLen Modbus PDUÊı¾İ³¤¶ÈÖ¸Õë
+ * @return eMBException ModbusÒì³£Âë
+ */
 eMBException
 eMBFuncWriteMultipleHoldingRegister(UCHAR *pucFrame, USHORT *usLen) // Ğ´Èë¶à¸ö±£³Ö¼Ä´æÆ÷
 {
@@ -207,7 +213,12 @@ eMBFuncWriteMultipleHoldingRegister(UCHAR *pucFrame, USHORT *usLen) // Ğ´Èë¶à¸ö±
 #endif
 
 #if MB_FUNC_READ_HOLDING_ENABLED > 0
-
+/*
+ * @brief ¶ÁÈ¡±£³Ö¼Ä´æÆ÷  FC03
+ * @param pucFrame Modbus PDUÊı¾İÖ¸Õë
+ * @param usLen Modbus PDUÊı¾İ³¤¶ÈÖ¸Õë
+ * @return eMBException ModbusÒì³£Âë
+ */
 eMBException
 eMBFuncReadHoldingRegister(UCHAR *pucFrame, USHORT *usLen) // ¶ÁÈ¡±£³Ö¼Ä´æÆ÷
 {
@@ -285,7 +296,12 @@ eMBFuncReadHoldingRegister(UCHAR *pucFrame, USHORT *usLen) // ¶ÁÈ¡±£³Ö¼Ä´æÆ÷
 #endif
 
 #if MB_FUNC_READWRITE_HOLDING_ENABLED > 0
-
+/*  
+ * @brief ¶ÁÈ¡¶à¸ö±£³Ö¼Ä´æÆ÷  FC23  0x17
+ * @param pucFrame Modbus PDUÊı¾İÖ¸Õë
+ * @param usLen Modbus PDUÊı¾İ³¤¶ÈÖ¸Õë
+ * @return eMBException ModbusÒì³£Âë
+ */
 eMBException /* ¶ÁÈ¡¶à¸ö±£³Ö¼Ä´æÆ÷ */
 eMBFuncReadWriteMultipleHoldingRegister(UCHAR *pucFrame, USHORT *usLen)
 {

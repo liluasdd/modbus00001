@@ -254,7 +254,6 @@ eMBErrorCode eMBRegCoilsCB(UCHAR *pucRegBuffer, USHORT usAddress,
  * @param pucRegBuffer discrete buffer
  * @param usAddress discrete address
  * @param usNDiscrete discrete number
- *
  * @return result
  */
 /* 功能码：0x05 离散输入寄存器回调函数，用于处理对离散输入（Discrete Input）的读操作 */

@@ -63,7 +63,12 @@ eMBException prveMBError2Exception(eMBErrorCode eErrorCode);
 /* ----------------------- Start implementation -----------------------------*/
 
 #if MB_FUNC_READ_COILS_ENABLED > 0
-
+/**
+ * @brief 读取线圈  FC01
+ * @param pucFrame Modbus frame data
+ * @param usLen Modbus frame length
+ * @return eMBException Modbus exception code
+ */
 eMBException
 eMBFuncReadCoils(UCHAR *pucFrame, USHORT *usLen) // 读取线圈
 {
@@ -145,8 +150,7 @@ eMBFuncReadCoils(UCHAR *pucFrame, USHORT *usLen) // 读取线圈
 
 #if MB_FUNC_WRITE_COIL_ENABLED > 0
 /**
- * @brief 写入线圈
- *
+ * @brief 写入线圈  FC05
  * @param pucFrame Modbus frame data
  * @param usLen Modbus frame length
  * @return eMBException Modbus exception code
@@ -206,7 +210,7 @@ eMBFuncWriteCoil(UCHAR *pucFrame, USHORT *usLen)
 
 #if MB_FUNC_WRITE_MULTIPLE_COILS_ENABLED > 0
 /**
- * @brief 写入多个线圈
+ * @brief 写入多个线圈  FC15  0x0F
  * @param pucFrame Modbus frame data
  * @param usLen Modbus frame length
  * @return eMBException Modbus exception code
@@ -249,6 +253,7 @@ eMBFuncWriteMultipleCoils(UCHAR *pucFrame, USHORT *usLen)
             (*usLen == (USHORT)(MB_PDU_FUNC_WRITE_MUL_VALUES_OFF + ucByteCount)) /* ← 新增：帧长必须等于帧头声明的数据量 */
         )
         {
+            // 写入多个线圈
             eRegStatus =
                 eMBRegCoilsCB(&pucFrame[MB_PDU_FUNC_WRITE_MUL_VALUES_OFF],
                               usRegAddress, usCoilCnt, MB_REG_WRITE);

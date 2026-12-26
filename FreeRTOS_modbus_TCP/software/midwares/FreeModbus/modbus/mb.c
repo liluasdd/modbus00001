@@ -319,8 +319,15 @@ eMBEnable(void)
 {
     eMBErrorCode eStatus = MB_ENOERR;
 
-    if (eMBState == STATE_DISABLED)
+    if (eMBState == STATE_DISABLED) // Modbus协议栈未初始化
     {
+        
+#if MB_FUNC_OTHER_REP_SLAVEID_ENABLED > 0
+        /* ← 新增：FC17 报告从站ID 的静态内容，必须在启用前配置好
+         * 参数：站号（跟随当前模式）、运行中标志、无附加数据 */
+        eMBSetSlaveID(ucMBAddress, TRUE, NULL, 0);
+#endif
+
         /* Activate the protocol stack. */
         pvMBFrameStartCur();      // 启用Modbus协议栈
         eMBState = STATE_ENABLED; // 启用Modbus协议栈
