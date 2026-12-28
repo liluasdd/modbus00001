@@ -9,6 +9,9 @@
 #include "modbus_diag.h"
 #include "gpio.h"
 
+static TickType_t s_last_rx_tick = 0;
+#define MB_TCP_FRAME_TIMEOUT_MS 500
+
 // 交给协议栈的单帧缓冲区
 static UCHAR aucTCPBuf[MB_TCP_BUF_SIZE];
 // W5500 RX 数据暂存区（一次可能读到多帧，需要在这里切开）
@@ -17,6 +20,32 @@ static UCHAR aucRxStage[MB_TCP_BUF_SIZE];
 static USHORT usStageLen = 0;
 // 当前监听端口：由 xMBTCPPortInit 传入并缓存，重连时复用，避免端口写死
 static USHORT usMBTCPPort = 502;
+
+/* 判断暂存区里是否已经攒够一帧（与 GetRequest 内部同一套算法）
+ * 返回 TRUE = 可以立刻交给协议栈；FALSE = 还需要更多字节 */
+static BOOL prvStageHasFullFrame(void)
+{
+    USHORT fl;
+    if (usStageLen < 7)
+        return FALSE;
+    fl = (USHORT)((((USHORT)aucRxStage[4] << 8) | aucRxStage[5]) + 6);
+    if (fl < 8 || fl > MB_TCP_BUF_SIZE)
+        return FALSE; /* 非法帧，交给 GetRequest 去清 */
+    return (usStageLen >= fl) ? TRUE : FALSE;
+}
+
+/* 半帧超时：暂存区有残留、且超过 MB_TCP_FRAME_TIMEOUT_MS 没有新字节 → 丢弃
+ * 注意：本函数必须由 poll 每轮调用，因为 GetRequest 只在"有新数据"时才执行 */
+static BOOL prvStageTimeout(void)
+{
+    if (usStageLen == 0)
+        return FALSE;
+    if ((xTaskGetTickCount() - s_last_rx_tick) <= pdMS_TO_TICKS(MB_TCP_FRAME_TIMEOUT_MS))
+        return FALSE;
+    usStageLen = 0;
+    diag_inc(DIAG_MALFORMED_PKT); /* 半帧超时计入"报文错误" */
+    return TRUE;
+}
 
 /**
  * @brief 初始化 Modbus TCP 端口
@@ -49,6 +78,13 @@ BOOL xMBTCPPortInit(USHORT usTCPPort)
 BOOL xMBTCPPortGetRequest(UCHAR **ppucMBTCPFrame, USHORT *usTCPLength)
 {
     uint16_t rx_len, frame_len, room;
+
+    if (usStageLen > 0 &&
+        (xTaskGetTickCount() - s_last_rx_tick) > pdMS_TO_TICKS(MB_TCP_FRAME_TIMEOUT_MS))
+    {
+        usStageLen = 0;
+        diag_inc(DIAG_MALFORMED_PKT); /* 半帧超时计入"报文错误" */
+    }
 
     for (;;) // 切帧、算长度、防非法。
     {
@@ -94,7 +130,10 @@ BOOL xMBTCPPortGetRequest(UCHAR **ppucMBTCPFrame, USHORT *usTCPLength)
         }
         if (rx_len > room)
             rx_len = room;
-        recv(MB_TCP_SOCKET, aucRxStage + usStageLen, rx_len);
+        // 新增：判断是否读取到完整数据 原：recv(MB_TCP_SOCKET, aucRxStage + usStageLen, rx_len);
+        if (recv(MB_TCP_SOCKET, aucRxStage + usStageLen, rx_len) != rx_len)
+            return FALSE; /* 必须 return，不能只是跳过累加 */
+        s_last_rx_tick = xTaskGetTickCount();
         usStageLen += rx_len;
     }
 }
@@ -123,6 +162,7 @@ BOOL xMBTCPPortSendResponse(const UCHAR *pucMBTCPFrame, USHORT usTCPLength)
 void vMBTCPPortDisable(void)
 {
     close(MB_TCP_SOCKET);
+    usStageLen = 0; /* 关闭端口即丢残留半帧 */
 }
 
 /**
@@ -151,7 +191,8 @@ BOOL xMBTCPPortPollRequest(void)
         if (!link_up)
         {
             diag_inc(DIAG_CONN_DISCONNECT); // added content 断线一次
-            close(MB_TCP_SOCKET);
+            close(MB_TCP_SOCKET);           // 关闭 Socket
+            usStageLen = 0;                 /* 拔网线：丢残留半帧 */
             // 等待芯片真正关闭完成，否则下面 socket() 会被忽略
             uint32_t t0 = xTaskGetTickCount();
             while (getSn_SR(MB_TCP_SOCKET) != SOCK_CLOSED &&
@@ -188,6 +229,7 @@ BOOL xMBTCPPortPollRequest(void)
             //             printf(">> [W5500] 状态: 连接成功 (ESTABLISHED)! 本端IP: %d.%d.%d.%d\r\n",
             //                    peer_ip[0], peer_ip[1], peer_ip[2], peer_ip[3]);
             // #endif
+            usStageLen = 0; /* 新连接建立：清掉上一条连接的残留半帧 */
             uint8_t remote_ip[4];
             getSn_DIPR(MB_TCP_SOCKET, remote_ip); // 获取远端 IP 地址
 #if UART_ENABLE
@@ -203,14 +245,13 @@ BOOL xMBTCPPortPollRequest(void)
             break;
         case SOCK_CLOSED:
         {
+            usStageLen = 0;                                      /* 重开前丢残留半帧 */
             socket(MB_TCP_SOCKET, Sn_MR_TCP, usMBTCPPort, 0x00); // 1. 开 Socket
             IINCHIP_WRITE(Sn_KPALVTR(MB_TCP_SOCKET), 2);         // 2. 配心跳
             listen(MB_TCP_SOCKET);                               // 3. 进 LISTEN
 #if UART_ENABLE
             printf("!! [W5500] 状态: 连接已关闭 (CLOSED)\r\n");
 #endif
-
-            IINCHIP_WRITE(Sn_KPALVTR(MB_TCP_SOCKET), 2); // 2. 配心跳
             last_reconnect_tick = xTaskGetTickCount();
             // last_reconnect_tick = now;
         }
@@ -227,13 +268,27 @@ BOOL xMBTCPPortPollRequest(void)
     // 1. 正常连接状态：检查是否有数据
     if (sr == SOCK_ESTABLISHED)
     {
-        if (getSn_RX_RSR(MB_TCP_SOCKET) > 0)
+        /* ① 半帧超时：每 9ms 无条件检查一次，无新数据也能清掉残留 */
+        (void)prvStageTimeout();
+
+        /* ② 硬件缓冲够一个最小帧，或暂存区里已有完整帧 → 立刻通知协议栈
+         *    后者解决"一个 TCP 段装两帧，第二帧被卡在暂存区"的丢帧问题 */
+        if (getSn_RX_RSR(MB_TCP_SOCKET) > 0 || prvStageHasFullFrame())
         {
             xMBPortEventPost(EV_FRAME_RECEIVED);
             return TRUE;
         }
         return FALSE; // 连接正常但无数据
     }
+    // if (sr == SOCK_ESTABLISHED)
+    // {
+    //     if (getSn_RX_RSR(MB_TCP_SOCKET) > 0)
+    //     {
+    //         xMBPortEventPost(EV_FRAME_RECEIVED);
+    //         return TRUE;
+    //     }
+    //     return FALSE; // 连接正常但无数据
+    // }
 
     // 2. 正常过渡状态：监听中、握手中，直接返回，不做处理
     if (sr == SOCK_LISTEN || sr == SOCK_SYNRECV)
@@ -255,7 +310,7 @@ BOOL xMBTCPPortPollRequest(void)
 
         // 彻底关闭旧 Socket，释放 W5500 内部资源
         close(MB_TCP_SOCKET);
-
+        usStageLen = 0; /* 断连即丢残留半帧，避免跨连接污染 */
         // 重新创建并监听
         socket(MB_TCP_SOCKET, Sn_MR_TCP, usMBTCPPort, 0x00); // 1. 开 Socket
         IINCHIP_WRITE(Sn_KPALVTR(MB_TCP_SOCKET), 2);         // 2. 配心跳

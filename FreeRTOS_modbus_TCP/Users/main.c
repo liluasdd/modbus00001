@@ -150,13 +150,13 @@ void Error_Handler(void)
 /* 声明为 weak，防止和其他库冲突 */
 __weak void vAssertCalled(const char *pcFile, int line)
 {
-    // 1. 如果你有调试串口，可以把错误打印出来
+    // 1.把错误打印出来
     // printf("FreeRTOS Assert Failed! File: %s, Line: %d\r\n", pcFile, line);
 
     // 2. 关闭中断
     taskDISABLE_INTERRUPTS();
 
-    // 3. 死循环，等待调试器接管
+    // 3. 死循环，等待调试器接管或看门狗复位
     for (;;)
         ;
 }
@@ -197,5 +197,5 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 //      ========`-.____`-.___\_____/___.-`____.-'========         //
 //                           `=---='                              //
 //      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^        //
-//         佛祖保佑       永无BUG     永不修改                    //
+//         佛祖保佑       永无BUG     永不修改                      //
 ////////////////////////////////////////////////////////////////////

@@ -32,10 +32,10 @@
 
 SPI_HandleTypeDef g_w5500_spi;
 
-uint8_t SPI_SendByte(uint8_t byte)
+static uint8_t SPI_SendByte(uint8_t byte)
 {
   uint8_t rx_byte = 0xFF;
-  HAL_SPI_TransmitReceive(&g_w5500_spi, &byte, &rx_byte, 1, 100);
+  HAL_SPI_TransmitReceive(&g_w5500_spi, &byte, &rx_byte, 1, 10); /* 100 → 10 */
   return rx_byte;
 }
 
@@ -224,10 +224,10 @@ void gpio_for_w5500_config(void)
   // g_w5500_spi.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_128;
   // g_w5500_spi.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_32; // 36MHz/32 = 1.MHz
   g_w5500_spi.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16; // 36MHz/16 = 2.25MHz
-  g_w5500_spi.Init.FirstBit = SPI_FIRSTBIT_MSB; // 最高位先发送
-  g_w5500_spi.Init.TIMode = SPI_TIMODE_DISABLE; // 禁用TIM模式
-  g_w5500_spi.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE; // 禁用CRC校验
-  g_w5500_spi.Init.CRCPolynomial = 7; // 即使关闭了CRC，也建议写上默认值，保持结构体完整
+  g_w5500_spi.Init.FirstBit = SPI_FIRSTBIT_MSB;                  // 最高位先发送
+  g_w5500_spi.Init.TIMode = SPI_TIMODE_DISABLE;                  // 禁用TIM模式
+  g_w5500_spi.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;  // 禁用CRC校验
+  g_w5500_spi.Init.CRCPolynomial = 7;                            // 即使关闭了CRC，也建议写上默认值，保持结构体完整
 
   if (HAL_SPI_Init(&g_w5500_spi) != HAL_OK)
     while (1)
@@ -330,42 +330,95 @@ void reset_w5500(void)
   // delay_ms(1600);
 }
 
+#define WIZ_SPI_TIMEOUT_MS 10u /* 单次 burst 超时，64 字节 @2.25MHz 约 228us */
+#define WIZ_SPI_BURST_MAX 64u  /* 单次 burst 最大字节数 */
+
+/* 分块 burst 传输：tx 为 NULL 表示只收，rx 为 NULL 表示只发 */
+static u8 wiz_spi_burst(const u8 *tx, u8 *rx, u16 len)
+{
+
+  u16 done = 0;
+  u16 n;
+  HAL_StatusTypeDef st;
+
+  while (done < len)
+  {
+    n = (u16)(len - done);
+    if (n > WIZ_SPI_BURST_MAX)
+      n = WIZ_SPI_BURST_MAX;
+
+    if ((tx != NULL) && (rx != NULL))
+      st = HAL_SPI_TransmitReceive(&g_w5500_spi, (uint8_t *)(tx + done), (uint8_t *)(rx + done), n, WIZ_SPI_TIMEOUT_MS);
+    else if (tx != NULL)
+      st = HAL_SPI_Transmit(&g_w5500_spi, (uint8_t *)(tx + done), n, WIZ_SPI_TIMEOUT_MS);
+    else if (rx != NULL)
+      st = HAL_SPI_Receive(&g_w5500_spi, (uint8_t *)(rx + done), n, WIZ_SPI_TIMEOUT_MS);
+    else
+      return 0;
+
+    if (st != HAL_OK)
+    {
+      __HAL_SPI_CLEAR_OVRFLAG(&g_w5500_spi);   /* 补坑 1：无论哪种失败都清 OVR */
+      g_w5500_spi.State = HAL_SPI_STATE_READY; /* 补坑 2：无论哪种失败都复位 State */
+      return 0;
+    }
+    done = (u16)(done + n);
+  }
+  return 1;
+}
+
 /* 连续写 */
 u16 wiz_write_buf(u32 addrbsb, u8 *buf, u16 len)
 {
-  u16 i;
+  u8 hdr[3];
+
   if (len == 0)
     return 0;
+
+  hdr[0] = (u8)((addrbsb >> 16) & 0xFF);
+  hdr[1] = (u8)((addrbsb >> 8) & 0xFF);
+  hdr[2] = (u8)((addrbsb & 0xF8) | 0x04);
+
   WIZ_CS_LOW;
   __NOP();
   __NOP();
   __NOP();
-  SPI_SendByte((u8)((addrbsb >> 16) & 0xFF));
-  SPI_SendByte((u8)((addrbsb >> 8) & 0xFF));
-  SPI_SendByte((u8)(addrbsb & 0xF8) | 0x04);
-  for (i = 0; i < len; i++)
-    SPI_SendByte(buf[i]);
+
+  if (wiz_spi_burst(hdr, NULL, 3) && wiz_spi_burst(buf, NULL, len))
+  {
+    WIZ_CS_HIGH;
+    return len;
+  }
+
   WIZ_CS_HIGH;
-  return len;
+  return 0;
 }
 
 /* 连续读 */
 u16 wiz_read_buf(u32 addrbsb, u8 *buf, u16 len)
 {
-  u16 i;
+  u8 hdr[3];
+
   if (len == 0)
     return 0;
+
+  hdr[0] = (u8)((addrbsb >> 16) & 0xFF);
+  hdr[1] = (u8)((addrbsb >> 8) & 0xFF);
+  hdr[2] = (u8)(addrbsb & 0xF8);
+
   WIZ_CS_LOW;
   __NOP();
   __NOP();
   __NOP();
-  SPI_SendByte((u8)((addrbsb >> 16) & 0xFF));
-  SPI_SendByte((u8)((addrbsb >> 8) & 0xFF));
-  SPI_SendByte((u8)(addrbsb & 0xF8));
-  for (i = 0; i < len; i++)
-    buf[i] = SPI_SendByte(0xFF);
+
+  if (wiz_spi_burst(hdr, NULL, 3) && wiz_spi_burst(NULL, buf, len))
+  {
+    WIZ_CS_HIGH;
+    return len;
+  }
+
   WIZ_CS_HIGH;
-  return len;
+  return 0;
 }
 
 void W5500_PHY_Check(void)
@@ -514,7 +567,6 @@ void ntp_timer_init(void)
 //   Jump_To_Application();
 // }
 
-
 void w5500_init(void)
 {
 #if 1
@@ -575,16 +627,16 @@ void w5500_init(void)
  * 注意：内部会复位 W5500 并重开 socket，当前 TCP 连接会被断开。 */
 void w5500_apply_params(const u8 *ip, const u8 *sub, const u8 *gw, const u8 *mac_addr, u16 port)
 {
-    if (ip != 0 && sub != 0 && gw != 0 && mac_addr != 0)
-    {
-        memcpy(local_ip, ip, 4);
-        memcpy(subnet, sub, 4);
-        memcpy(gateway, gw, 4);
-        memcpy(mac, mac_addr, 6);
-    }
+  if (ip != 0 && sub != 0 && gw != 0 && mac_addr != 0)
+  {
+    memcpy(local_ip, ip, 4);
+    memcpy(subnet, sub, 4);
+    memcpy(gateway, gw, 4);
+    memcpy(mac, mac_addr, 6);
+  }
 
-    if (port != 0u)
-        local_port = port;
+  if (port != 0u)
+    local_port = port;
 
-    w5500_init(); /* 复位芯片 + 重设 MAC/IP + 分配缓冲 + 重开 socket + listen */
+  w5500_init(); /* 复位芯片 + 重设 MAC/IP + 分配缓冲 + 重开 socket + listen */
 }

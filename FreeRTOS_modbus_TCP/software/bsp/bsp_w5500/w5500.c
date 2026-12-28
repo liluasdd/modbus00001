@@ -24,11 +24,11 @@ u8 txsize[MAX_SOCK_NUM] = {2, 2, 2, 2, 2, 2, 2, 2}; // tx buffer set	K bits
 u8 rxsize[MAX_SOCK_NUM] = {2, 2, 2, 2, 2, 2, 2, 2}; // rx buffet set  K bits
 
 /**
-*@brief  This function is to get the peer IP address of the socket
-*@param  sn: socket number
-*@param  dipr: buffer to store the 4-byte peer IP
-*@return None
-*/
+ *@brief  This function is to get the peer IP address of the socket
+ *@param  sn: socket number
+ *@param  dipr: buffer to store the 4-byte peer IP
+ *@return None
+ */
 void getSn_DIPR(uint8_t sn, uint8_t *dipr)
 {
   dipr[0] = IINCHIP_READ(Sn_DIPR0(sn));
@@ -312,7 +312,7 @@ u16 getSn_RX_RSR(u8 s)
 *@param		len: data length
 *@return  socket TX free buf size
 */
-void send_data_processing(u8 s, u8 *data, u16 len)
+u8 send_data_processing(u8 s, u8 *data, u16 len) // 新增：返回值 0 表示写失败  void -> u8
 {
   u16 ptr = 0;
   u32 addrbsb = 0;
@@ -321,18 +321,21 @@ void send_data_processing(u8 s, u8 *data, u16 len)
 #if UART_ENABLE
     printf("CH: %d Unexpected1 length 0\r\n", s);
 #endif
-    return;
+    return 0;
   }
 
   ptr = IINCHIP_READ(Sn_TX_WR0(s));
   ptr = ((ptr & 0x00ff) << 8) + IINCHIP_READ(Sn_TX_WR1(s));
 
   addrbsb = (u32)(ptr << 8) + (s << 5) + 0x10;
-  wiz_write_buf(addrbsb, data, len);
+  /* 新增：写失败就别提交 原：wiz_write_buf(addrbsb, data, len);*/
+  if (wiz_write_buf(addrbsb, data, len) == 0)
+    return 0;
 
   ptr += len;
   IINCHIP_WRITE(Sn_TX_WR0(s), (u8)((ptr & 0xff00) >> 8));
   IINCHIP_WRITE(Sn_TX_WR1(s), (u8)(ptr & 0x00ff));
+  return 1;
 }
 
 /**
@@ -345,7 +348,7 @@ void send_data_processing(u8 s, u8 *data, u16 len)
 *@param		len: data length
 *@return  None
 */
-void recv_data_processing(u8 s, u8 *data, u16 len)
+u8 recv_data_processing(u8 s, u8 *data, u16 len) // 新增：返回值 0 表示读失败  void -> u8
 {
   u16 ptr = 0;
   u32 addrbsb = 0;
@@ -355,18 +358,21 @@ void recv_data_processing(u8 s, u8 *data, u16 len)
 #if UART_ENABLE
     printf("CH: %d Unexpected2 length 0\r\n", s);
 #endif
-    return;
+    return 0;
   }
 
   ptr = IINCHIP_READ(Sn_RX_RD0(s));
   ptr = ((ptr & 0x00ff) << 8) + IINCHIP_READ(Sn_RX_RD1(s));
 
   addrbsb = (u32)(ptr << 8) + (s << 5) + 0x18;
-  wiz_read_buf(addrbsb, data, len);
+  /* 新增：读失败就别提交 原：wiz_read_buf(addrbsb, data, len);*/
+  if (wiz_read_buf(addrbsb, data, len) == 0)
+    return 0;
   ptr += len;
 
   IINCHIP_WRITE(Sn_RX_RD0(s), (u8)((ptr & 0xff00) >> 8));
   IINCHIP_WRITE(Sn_RX_RD1(s), (u8)(ptr & 0x00ff));
+  return 1;
 }
 
 /**

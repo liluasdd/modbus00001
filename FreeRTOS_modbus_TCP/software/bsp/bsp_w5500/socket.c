@@ -162,9 +162,12 @@ void disconnect(u8 s)
 {
   IINCHIP_WRITE(Sn_CR(s), Sn_CR_DISCON);
 
-  /* wait to process the command... */
-  while (IINCHIP_READ(Sn_CR(s)))
-    ;
+  /* wait to process the command... 加超时 */
+  {
+    u32 t = 0;
+    while (IINCHIP_READ(Sn_CR(s)) && (++t < 10000)) // 等待断开完成  && (++t < 10000)是加的
+      ;
+  }
   /* ------- */
 }
 
@@ -180,7 +183,7 @@ u16 send(u8 s, const u8 *buf, u16 len)
   u8 status = 0;
   u16 ret = 0;
   u16 freesize = 0;
-
+  u32 t = 0;
   if (len > getIINCHIP_TxMAX(s))
     ret = getIINCHIP_TxMAX(s); // check size not to exceed MAX size.
   else
@@ -188,7 +191,7 @@ u16 send(u8 s, const u8 *buf, u16 len)
 
   // if freebuf is available, start. 加超时，防止 TX 缓冲满时永久卡死
   {
-    u32 t = 0;
+    t = 0;
     do
     {
       freesize = getSn_TX_FSR(s);
@@ -199,20 +202,31 @@ u16 send(u8 s, const u8 *buf, u16 len)
         break;
       }
     } while ((freesize < ret) && (++t < 1000));
-    if (freesize < ret)
-      ret = 0;
+    if ((ret == 0) || (freesize < ret))
+      return 0;
   }
 
   // copy data
-  send_data_processing(s, (u8 *)buf, ret);
+  /* 新增 加判断  原：send_data_processing(s, (u8 *)buf, ret) ; */
+  if (send_data_processing(s, (u8 *)buf, ret) == 0)
+    return 0; 
   IINCHIP_WRITE(Sn_CR(s), Sn_CR_SEND);
 
-  /* wait to process the command... */
-  while (IINCHIP_READ(Sn_CR(s)))// 等待发送完成
+  /* wait to process the command... 加超时，防止 W5500 内部挂死时死等 */
+  t = 0;
+  while (IINCHIP_READ(Sn_CR(s)) && (++t < 10000)) // 等待发送完成  && (++t < 10000)是加的
     ;
+  if (IINCHIP_READ(Sn_CR(s))) /* 超时后仍非零 = 芯片异常 */
+  {
+#if UART_ENABLE
+    printf("SEND_CMD Timeout!!\r\n");
+#endif
+    close(s);
+    return 0;
+  }
 
   {
-    u32 t = 0;
+    t = 0;
     while ((IINCHIP_READ(Sn_IR(s)) & Sn_IR_SEND_OK) != Sn_IR_SEND_OK)
     {
       status = IINCHIP_READ(Sn_SR(s));
@@ -258,11 +272,16 @@ u16 recv(u8 s, u8 *buf, u16 len)
   u16 ret = 0;
   if (len > 0)
   {
-    recv_data_processing(s, buf, len);
+
+    if (recv_data_processing(s, buf, len) == 0) /* 新增 加判断 原：recv_data_processing(s, buf, len); */
+      return 0;                             
     IINCHIP_WRITE(Sn_CR(s), Sn_CR_RECV);
-    /* wait to process the command... */
-    while (IINCHIP_READ(Sn_CR(s)))
-      ;
+    /* wait to process the command... 加超时 */
+    {
+      u32 t = 0;
+      while (IINCHIP_READ(Sn_CR(s)) && (++t < 10000)) // 等待接收完成  && (++t < 10000)是新增的
+        ;
+    }
     /* ------- */
     ret = len;
   }

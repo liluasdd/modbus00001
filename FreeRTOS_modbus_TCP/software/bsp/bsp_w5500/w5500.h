@@ -268,8 +268,9 @@ u16 getSn_TX_FSR(u8 s); // get socket TX free buf size
 u16 getSn_RX_RSR(u8 s); // get socket RX recv buf size
 u8 getSn_SR(u8 s);
 void setSn_TTL(u8 s, u8 ttl);
-void send_data_processing(u8 s, u8 *wizdata, u16 len);
-void recv_data_processing(u8 s, u8 *wizdata, u16 len);
+
+u8 send_data_processing(u8 s, u8 *wizdata, u16 len);   /* void ¡ú u8 */
+u8 recv_data_processing(u8 s, u8 *wizdata, u16 len);   /* void ¡ú u8 */
 
 void setGAR(u8 * addr); // set gateway address
 void setSUBR(u8 * addr); // set subnet mask address
