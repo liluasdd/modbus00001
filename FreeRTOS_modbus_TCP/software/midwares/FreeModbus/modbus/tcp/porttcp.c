@@ -217,7 +217,7 @@ BOOL xMBTCPPortPollRequest(void)
         {
         case SOCK_LISTEN:
 #if UART_ENABLE
-            printf(">> [W5500] 状态: 监听中 (LISTEN), 等待客户端连接...\r\n");
+            printf(">> [W5500] 状态: 监听中 (LISTEN) 0x%02X, 等待客户端连接...\r\n", sr);
 #endif
             break;
         case SOCK_ESTABLISHED:
@@ -233,14 +233,14 @@ BOOL xMBTCPPortPollRequest(void)
             uint8_t remote_ip[4];
             getSn_DIPR(MB_TCP_SOCKET, remote_ip); // 获取远端 IP 地址
 #if UART_ENABLE
-            printf(">> [W5500] 状态: 连接成功 (ESTABLISHED)! 远端IP: %d.%d.%d.%d\r\n",
-                   remote_ip[0], remote_ip[1], remote_ip[2], remote_ip[3]);
+            printf(">> [W5500] 状态: 连接成功 (ESTABLISHED) 0x%02X! 远端IP: %d.%d.%d.%d\r\n",
+                   sr, remote_ip[0], remote_ip[1], remote_ip[2], remote_ip[3]);
 #endif
             break;
         }
         case SOCK_CLOSE_WAIT:
 #if UART_ENABLE
-            printf("!! [W5500] 状态: 对方请求关闭 (CLOSE_WAIT), 准备断开...\r\n");
+            printf("!! [W5500] 状态: 对方请求关闭 (CLOSE_WAIT) 0x%02X, 准备断开...\r\n", sr);
 #endif
             break;
         case SOCK_CLOSED:
@@ -250,7 +250,7 @@ BOOL xMBTCPPortPollRequest(void)
             IINCHIP_WRITE(Sn_KPALVTR(MB_TCP_SOCKET), 2);         // 2. 配心跳
             listen(MB_TCP_SOCKET);                               // 3. 进 LISTEN
 #if UART_ENABLE
-            printf("!! [W5500] 状态: 连接已关闭 (CLOSED)\r\n");
+            printf("!! [W5500] 状态: 连接已关闭 (CLOSED) 0x%02X\r\n", sr);
 #endif
             last_reconnect_tick = xTaskGetTickCount();
             // last_reconnect_tick = now;
@@ -258,7 +258,13 @@ BOOL xMBTCPPortPollRequest(void)
         break;
         default:
 #if UART_ENABLE
-            printf("-- [W5500] 状态: 0x%02X\r\n", sr);
+            printf("-- [W5500] 状态: SR=0x%02X MR=0x%02X IR=0x%02X PHY=0x%02X VER=0x%02X\r\n",
+                   sr,
+                   IINCHIP_READ(Sn_MR(MB_TCP_SOCKET)),
+                   IINCHIP_READ(Sn_IR(MB_TCP_SOCKET)),
+                   IINCHIP_READ(PHYCFGR),
+                   IINCHIP_READ(VERSIONR));
+            // printf("-- [W5500] 状态: 0x%02X\r\n", sr);
 #endif
             break;
         }

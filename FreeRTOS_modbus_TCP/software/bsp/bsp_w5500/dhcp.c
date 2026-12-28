@@ -787,7 +787,7 @@ void do_dhcp(void)
 
     u8 dhcpret = 0;
     ip_from = IP_FROM_DHCP; /*IP配置方法选择为DHCP*/
-    dhcp_timer_init();      /*初始化DHCP定时器*/
+    // dhcp_timer_init();      /*初始化DHCP定时器*/
     if (Conflict_flag == 1)
     {
         init_dhcp_client(); /*初始化DHCP客户端*/

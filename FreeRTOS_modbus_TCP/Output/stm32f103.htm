@@ -3,7 +3,7 @@
 <title>Static Call Graph - [..\..\Output\stm32f103.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image ..\..\Output\stm32f103.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060750: Last Updated: Mon Dec 28 13:47:26 2026
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060750: Last Updated: Mon Dec 28 15:35:55 2026
 <BR><P>
 <H3>Maximum Stack Usage =        536 bytes + Unknown(Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -1550,11 +1550,11 @@ Global Symbols
 <BR>[Address Reference Count : 1]<UL><LI> startup_stm32f101xb.o(RESET)
 </UL>
 <P><STRONG><a name="[36]"></a>USART2_IRQHandler</STRONG> (Thumb, 308 bytes, Stack size 8 bytes, usart.o(i.USART2_IRQHandler))
-<BR><BR>[Stack]<UL><LI>Max Depth = 16<LI>Call Chain = USART2_IRQHandler &rArr; prvvUARTRxISR
+<BR><BR>[Stack]<UL><LI>Max Depth = 16<LI>Call Chain = USART2_IRQHandler &rArr; prvvUARTTxReadyISR
 </UL>
-<BR>[Calls]<UL><LI><a href="#[fc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvvUARTRxISR
+<BR>[Calls]<UL><LI><a href="#[fd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvvUARTTxReadyISR
+<LI><a href="#[fc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvvUARTRxISR
 <LI><a href="#[fb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Modbus_ResetRx_Request
-<LI><a href="#[fd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvvUARTTxReadyISR
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> startup_stm32f101xb.o(RESET)
 </UL>
@@ -2420,7 +2420,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[47]"></a>task1</STRONG> (Thumb, 26 bytes, Stack size 0 bytes, freertos_test.o(i.task1))
-<BR><BR>[Stack]<UL><LI>Max Depth = 232<LI>Call Chain = task1 &rArr; xMBTCPPortPollRequest &rArr; socket &rArr; close &rArr; IINCHIP_WRITE &rArr; SPI_SendByte &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
+<BR><BR>[Stack]<UL><LI>Max Depth = 248<LI>Call Chain = task1 &rArr; xMBTCPPortPollRequest &rArr; socket &rArr; close &rArr; IINCHIP_WRITE &rArr; SPI_SendByte &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[188]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xMBTCPPortPollRequest
 <LI><a href="#[189]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskDelay
@@ -2976,8 +2976,8 @@ Global Symbols
 <LI><a href="#[12f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;eMBTCPDoInit
 </UL>
 
-<P><STRONG><a name="[188]"></a>xMBTCPPortPollRequest</STRONG> (Thumb, 440 bytes, Stack size 32 bytes, porttcp.o(i.xMBTCPPortPollRequest))
-<BR><BR>[Stack]<UL><LI>Max Depth = 232<LI>Call Chain = xMBTCPPortPollRequest &rArr; socket &rArr; close &rArr; IINCHIP_WRITE &rArr; SPI_SendByte &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
+<P><STRONG><a name="[188]"></a>xMBTCPPortPollRequest</STRONG> (Thumb, 494 bytes, Stack size 48 bytes, porttcp.o(i.xMBTCPPortPollRequest))
+<BR><BR>[Stack]<UL><LI>Max Depth = 248<LI>Call Chain = xMBTCPPortPollRequest &rArr; socket &rArr; close &rArr; IINCHIP_WRITE &rArr; SPI_SendByte &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[11b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;close
 <LI><a href="#[168]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskGetTickCount

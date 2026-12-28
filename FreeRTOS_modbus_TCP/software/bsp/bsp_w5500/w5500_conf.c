@@ -482,11 +482,11 @@ uint8_t W5500_ReadVersion(void)
   //   return ver;
 }
 
-/**
- *@brief		写配置信息到EEPROM
- *@param		无
- *@return	无
- */
+// /**
+//  *@brief		写配置信息到EEPROM
+//  *@param		无
+//  *@return	无
+//  */
 // void write_config_to_eeprom(void)
 // {
 // //  u16 dAddr = 0;
@@ -514,27 +514,24 @@ uint8_t W5500_ReadVersion(void)
 //   //	TIM2_NVIC_Configuration();															/* 定时器的中断优先级 */
 //   //	RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM2 , ENABLE);		/* TIM2 重新开时钟，开始计时 */
 // }
-
-/**
- *@brief		dhcp用到的定时器初始化
- *@param		无
- *@return	无
- */
-void dhcp_timer_init(void)
-{
-  // timer2_init();
-}
-
-/**
- *@brief		ntp用到的定时器初始化
- *@param		无
- *@return	无
- */
-void ntp_timer_init(void)
-{
-  // timer2_init();
-}
-
+// /**
+//  *@brief		dhcp用到的定时器初始化
+//  *@param		无
+//  *@return	无
+//  */
+// void dhcp_timer_init(void)
+// {
+//   // timer2_init();
+// }
+// /**
+//  *@brief		ntp用到的定时器初始化
+//  *@param		无
+//  *@return	无
+//  */
+// void ntp_timer_init(void)
+// {
+//   // timer2_init();
+// }
 // /**
 //  *@brief		定时器2中断函数
 //  *@param		无
