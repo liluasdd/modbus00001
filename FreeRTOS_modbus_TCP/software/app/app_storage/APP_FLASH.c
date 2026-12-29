@@ -943,7 +943,7 @@ void PS_Init(void)
     bool flash_ok = W25Q128_Init(); // 初始化 W25Q128 存储器（内部含读 ID 校验）
     if (!flash_ok)                  // 初始化失败，再试一次
     {
-        bool flash_ok = W25Q128_Init();
+        flash_ok = W25Q128_Init();
     }
 
 #if UART_ENABLE

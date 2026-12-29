@@ -65,6 +65,7 @@ extern void vAssertCalled(const char *file, int line);
  * 三、内存管理
  *==============================================================*/
 #define configSUPPORT_DYNAMIC_ALLOCATION 1          /* 动态内存分配 */
+#define configSUPPORT_STATIC_ALLOCATION 0           /* 静态内存分配 */
 #define configTOTAL_HEAP_SIZE ((size_t)(12 * 1024)) /*总堆大小*/
 #define configUSE_TASK_NOTIFICATIONS 1              /* 任务通知 */
 

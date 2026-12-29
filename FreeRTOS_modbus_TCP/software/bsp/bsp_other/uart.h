@@ -27,14 +27,14 @@
         taskEXIT_CRITICAL();          \
     } while (0)
 
-extern SemaphoreHandle_t g_spiMutex;   /* SPI 总线锁（Flash 用） */
+extern SemaphoreHandle_t g_spiMutex;    /* SPI 总线锁（Flash 用） */
 extern SemaphoreHandle_t g_modbusMutex; /* Modbus RTU/TCP 共用锁 */
 #if UART1_LOCK
 extern SemaphoreHandle_t xLogMutex; /* UART1 打印锁 */
 #endif
 
-void uart_init(uint32_t bound); /* 串口初始化函数 */
-void Mutex_Init(void);          /* 创建 g_spiMutex / g_modbusMutex / xLogMutex */
-void Log_Printf(const char *format, ...);
+extern void uart_init(uint32_t bound);           /* 串口初始化函数 */
+extern void Mutex_Init(void);                    /* 创建 g_spiMutex / g_modbusMutex / xLogMutex */
+extern int Log_Printf(const char *format, ...); /* UART 打印函数 */
 
 #endif

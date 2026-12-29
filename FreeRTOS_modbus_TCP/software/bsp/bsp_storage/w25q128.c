@@ -143,32 +143,43 @@ w25q_err_t w25q128_wait_busy(uint32_t timeout_ms)
 {
     uint32_t start = HAL_GetTick();
     uint32_t err0 = g_w25q_spi_err_cnt;
-
+    uint8_t sr1;
     /* 判断调度器是否已启动，决定使用哪种延时策略 */
     bool scheduler_running = (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED);
     /* 等待 WIP 位清零 */
-    while ((w25q128_read_sr1() & W25Q_SR1_WIP_MASK) != 0u)
+    // while ((w25q128_read_sr1() & W25Q_SR1_WIP_MASK) != 0u)
+    for (;;)
     {
+        sr1 = w25q128_read_sr1();
+
         /* 1. SPI 硬件故障检测 */
         if (g_w25q_spi_err_cnt != err0)
             return W25Q_ERR_SPI; // SPI 通信出错
 
-        /* 2. 超时检测 (无符号相减防回绕) */
+        /* 2. 芯片无响应：SR1 保留位恒为 0，读出 0xFF 说明 MISO 恒高，
+         *    不能当成"忙"去等满超时 */
+        if (sr1 == 0xFFu)
+            return W25Q_ERR_SPI;
+
+        /* 3. 已空闲  WIP 位清零 */
+        if ((sr1 & W25Q_SR1_WIP_MASK) == 0u)
+            return W25Q_OK;
+
+        /* 4. 超时检测 (无符号相减防回绕) */
         if ((HAL_GetTick() - start) >= timeout_ms)
             return W25Q_ERR_TIMEOUT; // 超时
 
-        /* 3. 调度策略：调度器运行则挂起 1ms 省电，未运行则死等 */
+        /* 5. 调度策略：调度器运行则挂起 1ms ，未运行则死等 */
         if (scheduler_running)
         {
             vTaskDelay(pdMS_TO_TICKS(1));
         }
         else
         {
-            /* 调度器未启动时，使用 HAL_Delay 或空循环防止死锁 */
-            HAL_Delay(1);
+            HAL_Delay(1); /* 调度器未启动时，使用 HAL_Delay 或空循环防止死锁 */
         }
     }
-    return W25Q_OK; // 已空闲
+//    return W25Q_OK; // 已空闲
 }
 
 /**

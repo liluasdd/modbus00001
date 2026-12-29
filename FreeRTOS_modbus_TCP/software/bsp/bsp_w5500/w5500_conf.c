@@ -336,7 +336,6 @@ void reset_w5500(void)
 /* 分块 burst 传输：tx 为 NULL 表示只收，rx 为 NULL 表示只发 */
 static u8 wiz_spi_burst(const u8 *tx, u8 *rx, u16 len)
 {
-
   u16 done = 0;
   u16 n;
   HAL_StatusTypeDef st;
@@ -347,14 +346,15 @@ static u8 wiz_spi_burst(const u8 *tx, u8 *rx, u16 len)
     if (n > WIZ_SPI_BURST_MAX)
       n = WIZ_SPI_BURST_MAX;
 
-    if ((tx != NULL) && (rx != NULL))
+    /* 按 tx / rx 是否为空选传输方式：NULL 表示该方向不参与本次事务 */
+    if ((tx != NULL) && (rx != NULL)) /* 双向：发收同步，本工程暂未使用 */
       st = HAL_SPI_TransmitReceive(&g_w5500_spi, (uint8_t *)(tx + done), (uint8_t *)(rx + done), n, WIZ_SPI_TIMEOUT_MS);
-    else if (tx != NULL)
+    else if (tx != NULL) /* 只发：写帧头/写寄存器/写 TX 缓冲，时钟由发送产生 */
       st = HAL_SPI_Transmit(&g_w5500_spi, (uint8_t *)(tx + done), n, WIZ_SPI_TIMEOUT_MS);
-    else if (rx != NULL)
+    else if (rx != NULL) /* 只收：读寄存器/读 RX 缓冲，主机 2LINES 下 HAL 内部会转成 TransmitReceive 以产生时钟 */
       st = HAL_SPI_Receive(&g_w5500_spi, (uint8_t *)(rx + done), n, WIZ_SPI_TIMEOUT_MS);
     else
-      return 0;
+      return 0; /* 两个指针都为空：非法调用，直接失败 */
 
     if (st != HAL_OK)
     {
@@ -383,7 +383,7 @@ u16 wiz_write_buf(u32 addrbsb, u8 *buf, u16 len)
   __NOP();
   __NOP();
   __NOP();
-
+  // 先发帧头，再收数据
   if (wiz_spi_burst(hdr, NULL, 3) && wiz_spi_burst(buf, NULL, len))
   {
     WIZ_CS_HIGH;
@@ -410,7 +410,7 @@ u16 wiz_read_buf(u32 addrbsb, u8 *buf, u16 len)
   __NOP();
   __NOP();
   __NOP();
-
+  // 先发帧头，再收数据
   if (wiz_spi_burst(hdr, NULL, 3) && wiz_spi_burst(NULL, buf, len))
   {
     WIZ_CS_HIGH;

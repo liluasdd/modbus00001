@@ -382,7 +382,7 @@ bool W25Q128_LogRecover(void)
             }
             /* 调度器可能未启动，不要用 vTaskDelay/HAL_Delay；
                如确需延时，用不依赖 SysTick 的短空循环 */
-            for (volatile uint32_t d = 0; d < 1000u; d++)
+            for (volatile uint16_t d = 0; d < 1000u; d++) ///uint32_t -uint16_t
             {
             }
         }

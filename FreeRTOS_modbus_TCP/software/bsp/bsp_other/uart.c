@@ -11,6 +11,7 @@ extern UART_HandleTypeDef huart3; /* UART3句柄 */
 /* 声明局部全局变量 */
 uint8_t uart1_rx_buf[256];
 uint16_t uart1_rx_len = 0;
+// uint16_t g_log_drop_cnt = 0;
 
 static uint8_t log_buf[UART1_RX_BUF_SIZE];
 static volatile uint16_t log_head = 0; // 写指针
@@ -34,6 +35,8 @@ int fputc(int ch, FILE *f)
         if (next_head == current_tail)
         {
             taskEXIT_CRITICAL();
+            // if (g_log_drop_cnt < 65530) // 计数器溢出保护 
+            //     g_log_drop_cnt++;
             return ch; // 缓冲区满，丢弃
         }
         log_buf[log_head] = (uint8_t)ch;
@@ -162,7 +165,7 @@ void Mutex_Init(void)
     if (xLogMutex == NULL)
     {
         /* 串口1锁：保护打印日志，避免被中断打断 */
-        xLogMutex = xSemaphoreCreateMutex(); 
+        xLogMutex = xSemaphoreCreateMutex();
     }
 #endif
 }
@@ -178,22 +181,24 @@ void uart1_rx_clear(void)
     uart1_rx_len = 0;                              /* 接收计数器清零 */
 }
 
-void Log_Printf(const char *format, ...)
+int Log_Printf(const char *format, ...) /// UART 打印函数 void-int
 {
+    int n = 0;
     va_list args;
 #if g_uart_Mutex_on
     /* 1. 拿锁（阻塞等待，保证一条日志完整打印完，不被打断） */
     if (xSemaphoreTake(xLogMutex, portMAX_DELAY) == pdPASS)
 #endif
     {
-        va_start(args, format); // 初始化 va_list 类型的参数 args
-        vprintf(format, args);  // 会连续调用多次 fputc
-        va_end(args);           // 结束 va_list 类型的参数 args
+        va_start(args, format);    // 初始化 va_list 类型的参数 args
+        n = vprintf(format, args); // 会连续调用多次 fputc
+        va_end(args);              // 结束 va_list 类型的参数 args
 #if g_uart_Mutex_on
         /* 2. 放锁 */
         xSemaphoreGive(xLogMutex);
 #endif
     }
+    return n;
 }
 
 /**
@@ -267,4 +272,3 @@ void USART1_IRQHandler(void)
     //         __HAL_UART_CLEAR_IDLEFLAG(&huart1); /* 清除UART总线空闲中断 */
     //     }
 }
-

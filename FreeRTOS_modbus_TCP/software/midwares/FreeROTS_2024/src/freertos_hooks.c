@@ -59,7 +59,10 @@ void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
     }
 }
 
-
+/**
+ * @brief 栈溢出标志位检查函数
+ * @details 检查栈溢出标志位是否被设置，若被设置则打印溢出任务名并清除标志位
+ */
 void stack_overflow_flag(void)
 {
     if (g_stack_overflow_flag == 0xDEAD)// 栈溢出标志位被设置

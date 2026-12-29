@@ -165,6 +165,7 @@ void vMBTCPPortDisable(void)
     usStageLen = 0; /* 关闭端口即丢残留半帧 */
 }
 
+extern uint8_t remote_mubiao_ip;
 /**
  * @brief 轮询 Modbus TCP 端口，检查是否有新的请求
  * @return TRUE 如果有新的请求，FALSE 否则
@@ -231,7 +232,9 @@ BOOL xMBTCPPortPollRequest(void)
             // #endif
             usStageLen = 0; /* 新连接建立：清掉上一条连接的残留半帧 */
             uint8_t remote_ip[4];
+            remote_mubiao_ip = 0;
             getSn_DIPR(MB_TCP_SOCKET, remote_ip); // 获取远端 IP 地址
+            remote_mubiao_ip = remote_ip[3];
 #if UART_ENABLE
             printf(">> [W5500] 状态: 连接成功 (ESTABLISHED) 0x%02X! 远端IP: %d.%d.%d.%d\r\n",
                    sr, remote_ip[0], remote_ip[1], remote_ip[2], remote_ip[3]);

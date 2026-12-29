@@ -3,7 +3,7 @@
 <title>Static Call Graph - [..\..\Output\stm32f103.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image ..\..\Output\stm32f103.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060750: Last Updated: Mon Dec 28 15:35:55 2026
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060750: Last Updated: Tue Dec 29 19:34:54 2026
 <BR><P>
 <H3>Maximum Stack Usage =        536 bytes + Unknown(Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -1143,8 +1143,7 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[c1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SPI_SendByte
 </UL>
-<BR>[Called By]<UL><LI><a href="#[11b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;close
-<LI><a href="#[188]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xMBTCPPortPollRequest
+<BR>[Called By]<UL><LI><a href="#[188]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xMBTCPPortPollRequest
 <LI><a href="#[183]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;set_w5500_ip
 <LI><a href="#[13f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;getSn_SR
 <LI><a href="#[13e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;getSn_RX_RSR
@@ -1156,6 +1155,7 @@ Global Symbols
 <LI><a href="#[17b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;send
 <LI><a href="#[178]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;recv
 <LI><a href="#[142]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;listen
+<LI><a href="#[11b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;close
 <LI><a href="#[19b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;w5500_init
 <LI><a href="#[109]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W5500_PHY_Check
 </UL>
@@ -1165,8 +1165,7 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[c1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SPI_SendByte
 </UL>
-<BR>[Called By]<UL><LI><a href="#[11b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;close
-<LI><a href="#[ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xMBTCPPortInit
+<BR>[Called By]<UL><LI><a href="#[ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xMBTCPPortInit
 <LI><a href="#[188]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xMBTCPPortPollRequest
 <LI><a href="#[186]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;socket_buf_init
 <LI><a href="#[17d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;send_data_processing
@@ -1175,6 +1174,7 @@ Global Symbols
 <LI><a href="#[17b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;send
 <LI><a href="#[178]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;recv
 <LI><a href="#[142]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;listen
+<LI><a href="#[11b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;close
 </UL>
 
 <P><STRONG><a name="[f8]"></a>JudgeKey</STRONG> (Thumb, 596 bytes, Stack size 0 bytes, key.o(i.JudgeKey))
@@ -1295,8 +1295,8 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[48]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task2
 </UL>
 
-<P><STRONG><a name="[d0]"></a>Log_Printf</STRONG> (Thumb, 26 bytes, Stack size 24 bytes, uart.o(i.Log_Printf))
-<BR><BR>[Stack]<UL><LI>Max Depth = 24<LI>Call Chain = Log_Printf
+<P><STRONG><a name="[d0]"></a>Log_Printf</STRONG> (Thumb, 30 bytes, Stack size 32 bytes, uart.o(i.Log_Printf))
+<BR><BR>[Stack]<UL><LI>Max Depth = 32<LI>Call Chain = Log_Printf
 </UL>
 <BR>[Calls]<UL><LI><a href="#[d1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vprintf
 </UL>
@@ -1367,7 +1367,7 @@ Global Symbols
 <LI><a href="#[48]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task2
 </UL>
 
-<P><STRONG><a name="[df]"></a>PS_Init</STRONG> (Thumb, 242 bytes, Stack size 32 bytes, app_flash.o(i.PS_Init))
+<P><STRONG><a name="[df]"></a>PS_Init</STRONG> (Thumb, 240 bytes, Stack size 32 bytes, app_flash.o(i.PS_Init))
 <BR><BR>[Stack]<UL><LI>Max Depth = 504<LI>Call Chain = PS_Init &rArr; Params_LoadAtPowerOn &rArr; PS_Load &rArr; ps_load_zone &rArr; ps_load_rec &rArr; ps_rec_read &rArr; W25Q128_ReadBuffer &rArr; w25q128_read_data &rArr; w25q128_wait_busy &rArr; w25q128_read_sr1 &rArr; w25q128_spi_swap_byte &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[e6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;w5500_apply_params
@@ -1585,7 +1585,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[df]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;PS_Init
 </UL>
 
-<P><STRONG><a name="[e3]"></a>W25Q128_LogRecover</STRONG> (Thumb, 144 bytes, Stack size 40 bytes, app_w25q128.o(i.W25Q128_LogRecover))
+<P><STRONG><a name="[e3]"></a>W25Q128_LogRecover</STRONG> (Thumb, 150 bytes, Stack size 40 bytes, app_w25q128.o(i.W25Q128_LogRecover))
 <BR><BR>[Stack]<UL><LI>Max Depth = 264<LI>Call Chain = W25Q128_LogRecover &rArr; W25Q128_ReadBuffer &rArr; w25q128_read_data &rArr; w25q128_wait_busy &rArr; w25q128_read_sr1 &rArr; w25q128_spi_swap_byte &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[102]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_ReadBuffer
@@ -2308,12 +2308,12 @@ Global Symbols
 <P><STRONG><a name="[17b]"></a>send</STRONG> (Thumb, 330 bytes, Stack size 32 bytes, socket.o(i.send))
 <BR><BR>[Stack]<UL><LI>Max Depth = 272<LI>Call Chain = send &rArr; send_data_processing &rArr; wiz_write_buf &rArr; wiz_spi_burst &rArr; HAL_SPI_Receive &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
-<BR>[Calls]<UL><LI><a href="#[11b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;close
-<LI><a href="#[17d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;send_data_processing
+<BR>[Calls]<UL><LI><a href="#[17d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;send_data_processing
 <LI><a href="#[140]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;getSn_TX_FSR
 <LI><a href="#[17c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;getIINCHIP_TxMAX
 <LI><a href="#[c2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IINCHIP_WRITE
 <LI><a href="#[c0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IINCHIP_READ
+<LI><a href="#[11b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;close
 <LI><a href="#[e1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__2printf
 </UL>
 <BR>[Called By]<UL><LI><a href="#[133]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xMBTCPPortSendResponse
@@ -2389,9 +2389,9 @@ Global Symbols
 <P><STRONG><a name="[185]"></a>socket</STRONG> (Thumb, 208 bytes, Stack size 32 bytes, socket.o(i.socket))
 <BR><BR>[Stack]<UL><LI>Max Depth = 200<LI>Call Chain = socket &rArr; close &rArr; IINCHIP_WRITE &rArr; SPI_SendByte &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
-<BR>[Calls]<UL><LI><a href="#[11b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;close
-<LI><a href="#[c2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IINCHIP_WRITE
+<BR>[Calls]<UL><LI><a href="#[c2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IINCHIP_WRITE
 <LI><a href="#[c0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IINCHIP_READ
+<LI><a href="#[11b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;close
 </UL>
 <BR>[Called By]<UL><LI><a href="#[ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xMBTCPPortInit
 <LI><a href="#[188]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xMBTCPPortPollRequest
@@ -2429,7 +2429,7 @@ Global Symbols
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> freertos_test.o(i.freertos_test)
 </UL>
-<P><STRONG><a name="[48]"></a>task2</STRONG> (Thumb, 736 bytes, Stack size 80 bytes, freertos_test.o(i.task2))
+<P><STRONG><a name="[48]"></a>task2</STRONG> (Thumb, 864 bytes, Stack size 80 bytes, freertos_test.o(i.task2))
 <BR><BR>[Stack]<UL><LI>Max Depth = 536<LI>Call Chain = task2 &rArr; PS_Load &rArr; ps_load_zone &rArr; ps_load_rec &rArr; ps_rec_read &rArr; W25Q128_ReadBuffer &rArr; w25q128_read_data &rArr; w25q128_wait_busy &rArr; w25q128_read_sr1 &rArr; w25q128_spi_swap_byte &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[68]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Show_Str
@@ -2837,7 +2837,7 @@ Global Symbols
 <LI><a href="#[196]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;w25q128_read_sr1
 </UL>
 
-<P><STRONG><a name="[197]"></a>w25q128_wait_busy</STRONG> (Thumb, 94 bytes, Stack size 24 bytes, w25q128.o(i.w25q128_wait_busy))
+<P><STRONG><a name="[197]"></a>w25q128_wait_busy</STRONG> (Thumb, 108 bytes, Stack size 24 bytes, w25q128.o(i.w25q128_wait_busy))
 <BR><BR>[Stack]<UL><LI>Max Depth = 168<LI>Call Chain = w25q128_wait_busy &rArr; w25q128_read_sr1 &rArr; w25q128_spi_swap_byte &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskGetSchedulerState
@@ -2976,11 +2976,10 @@ Global Symbols
 <LI><a href="#[12f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;eMBTCPDoInit
 </UL>
 
-<P><STRONG><a name="[188]"></a>xMBTCPPortPollRequest</STRONG> (Thumb, 494 bytes, Stack size 48 bytes, porttcp.o(i.xMBTCPPortPollRequest))
+<P><STRONG><a name="[188]"></a>xMBTCPPortPollRequest</STRONG> (Thumb, 508 bytes, Stack size 48 bytes, porttcp.o(i.xMBTCPPortPollRequest))
 <BR><BR>[Stack]<UL><LI>Max Depth = 248<LI>Call Chain = xMBTCPPortPollRequest &rArr; socket &rArr; close &rArr; IINCHIP_WRITE &rArr; SPI_SendByte &rArr; HAL_SPI_TransmitReceive &rArr; SPI_EndRxTxTransaction &rArr; SPI_WaitFlagStateUntilTimeout
 </UL>
-<BR>[Calls]<UL><LI><a href="#[11b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;close
-<LI><a href="#[168]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskGetTickCount
+<BR>[Calls]<UL><LI><a href="#[168]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskGetTickCount
 <LI><a href="#[189]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskDelay
 <LI><a href="#[13f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;getSn_SR
 <LI><a href="#[13e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;getSn_RX_RSR
@@ -2989,6 +2988,7 @@ Global Symbols
 <LI><a href="#[c0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IINCHIP_READ
 <LI><a href="#[185]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;socket
 <LI><a href="#[142]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;listen
+<LI><a href="#[11b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;close
 <LI><a href="#[12c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xMBPortEventPost
 <LI><a href="#[11d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;diag_inc
 <LI><a href="#[167]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvStageTimeout

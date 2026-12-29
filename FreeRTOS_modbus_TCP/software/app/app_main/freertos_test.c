@@ -29,6 +29,7 @@ uint32_t task_heartbeat[TASK_COUNT] = {0, 0, 0};
 extern u8 s_tim_500ms;
 u8 read_val = 0;
 u8 Flash_have = 0;
+uint8_t remote_mubiao_ip;
 extern u8 led_num;
 extern u8 w5500_ver;
 extern SPI_HandleTypeDef g_w5500_spi;
@@ -170,18 +171,39 @@ void task2(void *pvParams)
                             g_save_params.tcp_ip[0] = 192u;
                             g_save_params.tcp_ip[1] = 168u;
                             g_save_params.tcp_ip[2] = 18u;
-                            if (g_save_params.tcp_ip[3] > 10)
+                            if (key_value1 == KEY_ADD && g_save_params.tcp_ip[3] > 10)
                             {
                                 g_save_params.tcp_ip[3] -= 10u;
                             }
-                            if (g_save_params.tcp_ip[3] == 66u)
+                            else if (key_value1 == KEY_SUB && g_save_params.tcp_ip[3] < 230)
                             {
-                                g_save_params.tcp_ip[3] = 68u;
+                                g_save_params.tcp_ip[3] += 10u;
                             }
-                            if (g_save_params.tcp_ip[3] < 10)
+                            if (g_save_params.tcp_ip[3] == remote_mubiao_ip)
                             {
-                                g_save_params.tcp_ip[3] = 230u;
+                                g_save_params.tcp_ip[3] = remote_mubiao_ip + 1;
+                                if (remote_mubiao_ip > 250u)
+                                {
+                                    g_save_params.tcp_ip[3] = remote_mubiao_ip - 1;
+                                }
                             }
+                            else if (g_save_params.tcp_ip[3] < 2u)
+                            {
+                                g_save_params.tcp_ip[3] = 253u;
+                                if (remote_mubiao_ip > 250u)
+                                {
+                                    g_save_params.tcp_ip[3] = remote_mubiao_ip - 1;
+                                }
+                            }
+                            else if (g_save_params.tcp_ip[3] >= 253u)
+                            {
+                                g_save_params.tcp_ip[3] = 1u;
+                                if (remote_mubiao_ip < 2u)
+                                {
+                                    g_save_params.tcp_ip[3] = remote_mubiao_ip + 1;
+                                }
+                            }
+
                             BKP_Unlock_Save_CRC();
                             W25Q_Bus_Lock();                       /* 与日志、OTA 等 Flash 访问互斥 */
                             PS_Result r = PS_Save(&g_save_params); /* 整包追加写：主区 + 备份区 */
@@ -279,7 +301,7 @@ void task2(void *pvParams)
             key_value1 = 0;
         }
 
-        vTaskDelay(pdMS_TO_TICKS(10));
+        vTaskDelay(pdMS_TO_TICKS(9));
     }
 }
 
@@ -342,7 +364,7 @@ void task3(void *pvParams)
             Log_Printf("[%s] %s\r\n", level_str[msg.level], msg.msg);
 #endif
         }
-        vTaskDelay(pdMS_TO_TICKS(10));
+        vTaskDelay(pdMS_TO_TICKS(9));
 #endif
 
         // vTaskDelayUntil(&lastWakeTime, period);
