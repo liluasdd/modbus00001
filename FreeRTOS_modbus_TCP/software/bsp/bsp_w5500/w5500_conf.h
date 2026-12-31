@@ -10,11 +10,11 @@
 
 typedef void (*pFunction)(void);
 
-extern u8 remote_ip[4]; /* Ô¶¶ËIPµØÖ·                   */
-extern u16 remote_port; /* Ô¶¶Ë¶Ë¿ÚºÅ                   */
-extern u16 local_port;  /* ¶¨Òå±¾µØ¶Ë¿Ú                 */
-extern u8 use_dhcp;     /* ÊÇ·ñÊ¹ÓÃDHCP»ñÈ¡IP           */
-extern u8 use_eeprom;   /* ÊÇ·ñÊ¹ÓÃEEPROMÖÐµÄIPÅäÖÃÐÅÏ¢ */
+extern u8 remote_ip[4]; /* Ô¶ï¿½ï¿½IPï¿½ï¿½Ö·                   */
+extern u16 remote_port; /* Ô¶ï¿½Ë¶Ë¿Úºï¿½                   */
+extern u16 local_port;  /* ï¿½ï¿½ï¿½å±¾ï¿½Ø¶Ë¿ï¿½                 */
+extern u8 use_dhcp;     /* ï¿½Ç·ï¿½Ê¹ï¿½ï¿½DHCPï¿½ï¿½È¡IP           */
+extern u8 use_eeprom;   /* ï¿½Ç·ï¿½Ê¹ï¿½ï¿½EEPROMï¿½Ðµï¿½IPï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ */
 
 #define WIZ_CS_PIN GPIO_PIN_12
 #define WIZ_CS_PORT GPIOB
@@ -22,14 +22,14 @@ extern u8 use_eeprom;   /* ÊÇ·ñÊ¹ÓÃEEPROMÖÐµÄIPÅäÖÃÐÅÏ¢ */
 #define WIZ_INT_PORT GPIOB
 #define WIZ_RST_PIN GPIO_PIN_10
 #define WIZ_RST_PORT GPIOB
-#define WIZ_CS_LOW (WIZ_CS_PORT->BRR = WIZ_CS_PIN)      /* À­µÍ£ºÑ¡ÖÐ */
-#define WIZ_CS_HIGH (WIZ_CS_PORT->BSRR = WIZ_CS_PIN)    /* À­¸ß£ºÊÍ·Å */
-#define WIZ_RST_LOW (WIZ_RST_PORT->BRR = WIZ_RST_PIN)   /* À­µÍ£º¸´Î» */
-#define WIZ_RST_HIGH (WIZ_RST_PORT->BSRR = WIZ_RST_PIN) /* À­¸ß£ºÕý³£ */
-#define WIZ_INT_STATE (WIZ_INT_PORT->IDR & WIZ_INT_PIN) /* ¶Á INT µçÆ½ */
+#define WIZ_CS_LOW (WIZ_CS_PORT->BRR = WIZ_CS_PIN)      /* ï¿½ï¿½ï¿½Í£ï¿½Ñ¡ï¿½ï¿½ */
+#define WIZ_CS_HIGH (WIZ_CS_PORT->BSRR = WIZ_CS_PIN)    /* ï¿½ï¿½ï¿½ß£ï¿½ï¿½Í·ï¿½ */
+#define WIZ_RST_LOW (WIZ_RST_PORT->BRR = WIZ_RST_PIN)   /* ï¿½ï¿½ï¿½Í£ï¿½ï¿½ï¿½Î» */
+#define WIZ_RST_HIGH (WIZ_RST_PORT->BSRR = WIZ_RST_PIN) /* ï¿½ï¿½ï¿½ß£ï¿½ï¿½ï¿½ï¿½ï¿½ */
+#define WIZ_INT_STATE (WIZ_INT_PORT->IDR & WIZ_INT_PIN) /* ï¿½ï¿½ INT ï¿½ï¿½Æ½ */
 
 #if 0
-#define WIZ_SPI SPI1 /* ¶¨ÒåW5500ËùÓÃµÄSPI½Ó¿Ú       */
+#define WIZ_SPI SPI1 /* ï¿½ï¿½ï¿½ï¿½W5500ï¿½ï¿½ï¿½Ãµï¿½SPIï¿½Ó¿ï¿½       */
 #define WIZ_SPI_CLK_ENABLE() __HAL_RCC_SPI1_CLK_ENABLE()
 #define WIZ_SPI_GPIO_CLK_ENABLE() __HAL_RCC_GPIOA_CLK_ENABLE()
 #define WIZ_SPI_SCLK_PIN GPIO_PIN_5
@@ -49,12 +49,12 @@ extern u8 use_eeprom;   /* ÊÇ·ñÊ¹ÓÃEEPROMÖÐµÄIPÅäÖÃÐÅÏ¢ */
 #define WIZ_SPI_MOSI_PIN GPIO_PIN_15 // 5
 #define WIZ_SPI_MOSI_PORT GPIOB
 #endif
-#define WIZ_SPI_SCLK_LOW (WIZ_SPI_SCLK_PORT->BRR = WIZ_SPI_SCLK_PIN)   /* À­µÍ£ºÑ¡ÖÐ */
-#define WIZ_SPI_SCLK_HIGH (WIZ_SPI_SCLK_PORT->BSRR = WIZ_SPI_SCLK_PIN) /* À­¸ß£ºÊÍ·Å */
-#define WIZ_SPI_MISO_LOW (WIZ_SPI_MISO_PORT->BRR = WIZ_SPI_MISO_PIN)   /* À­µÍ£ºÑ¡ÖÐ */
-#define WIZ_SPI_MISO_HIGH (WIZ_SPI_MISO_PORT->BSRR = WIZ_SPI_MISO_PIN) /* À­¸ß£ºÊÍ·Å */
-#define WIZ_SPI_MOSI_LOW (WIZ_SPI_MOSI_PORT->BRR = WIZ_SPI_MOSI_PIN)   /* À­µÍ£ºÑ¡ÖÐ */
-#define WIZ_SPI_MOSI_HIGH (WIZ_SPI_MOSI_PORT->BSRR = WIZ_SPI_MOSI_PIN) /* À­¸ß£ºÊÍ·Å */
+#define WIZ_SPI_SCLK_LOW (WIZ_SPI_SCLK_PORT->BRR = WIZ_SPI_SCLK_PIN)   /* ï¿½ï¿½ï¿½Í£ï¿½Ñ¡ï¿½ï¿½ */
+#define WIZ_SPI_SCLK_HIGH (WIZ_SPI_SCLK_PORT->BSRR = WIZ_SPI_SCLK_PIN) /* ï¿½ï¿½ï¿½ß£ï¿½ï¿½Í·ï¿½ */
+#define WIZ_SPI_MISO_LOW (WIZ_SPI_MISO_PORT->BRR = WIZ_SPI_MISO_PIN)   /* ï¿½ï¿½ï¿½Í£ï¿½Ñ¡ï¿½ï¿½ */
+#define WIZ_SPI_MISO_HIGH (WIZ_SPI_MISO_PORT->BSRR = WIZ_SPI_MISO_PIN) /* ï¿½ï¿½ï¿½ß£ï¿½ï¿½Í·ï¿½ */
+#define WIZ_SPI_MOSI_LOW (WIZ_SPI_MOSI_PORT->BRR = WIZ_SPI_MOSI_PIN)   /* ï¿½ï¿½ï¿½Í£ï¿½Ñ¡ï¿½ï¿½ */
+#define WIZ_SPI_MOSI_HIGH (WIZ_SPI_MOSI_PORT->BSRR = WIZ_SPI_MOSI_PIN) /* ï¿½ï¿½ï¿½ß£ï¿½ï¿½Í·ï¿½ */
 
 
 #define FW_VER_HIGH 1
@@ -64,69 +64,69 @@ extern u8 use_eeprom;   /* ÊÇ·ñÊ¹ÓÃEEPROMÖÐµÄIPÅäÖÃÐÅÏ¢ */
 #define HIGH 1
 #define LOW 0
 
-#define MAX_BUF_SIZE 1460  /*¶¨ÒåÃ¿¸öÊý¾Ý°üµÄ´óÐ¡*/
+#define MAX_BUF_SIZE 1460  /*ï¿½ï¿½ï¿½ï¿½Ã¿ï¿½ï¿½ï¿½ï¿½ï¿½Ý°ï¿½ï¿½Ä´ï¿½Ð¡*/
 #define KEEP_ALIVE_TIME 30 // 30sec
 #define TX_RX_MAX_BUF_SIZE 2048
 #define EEPROM_MSG_LEN sizeof(EEPROM_MSG)
 
-#define IP_FROM_DEFINE 0 /*Ê¹ÓÃ³õÊ¼¶¨ÒåµÄIPÐÅÏ¢*/
-#define IP_FROM_DHCP 1   /*Ê¹ÓÃDHCP»ñÈ¡IPÐÅÏ¢*/
-#define IP_FROM_EEPROM 2 /*Ê¹ÓÃEEPROM¶¨ÒåµÄIPÐÅÏ¢*/
-extern u8 ip_from;       /*Ñ¡ÔñIPÐÅÏ¢ÅäÖÃÔ´*/
+#define IP_FROM_DEFINE 0 /*Ê¹ï¿½Ã³ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½IPï¿½ï¿½Ï¢*/
+#define IP_FROM_DHCP 1   /*Ê¹ï¿½ï¿½DHCPï¿½ï¿½È¡IPï¿½ï¿½Ï¢*/
+#define IP_FROM_EEPROM 2 /*Ê¹ï¿½ï¿½EEPROMï¿½ï¿½ï¿½ï¿½ï¿½IPï¿½ï¿½Ï¢*/
+extern u8 ip_from;       /*Ñ¡ï¿½ï¿½IPï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½Ô´*/
 #pragma pack(1)
-/*´Ë½á¹¹Ìå¶¨ÒåÁËW5500¿É¹©ÅäÖÃµÄÖ÷Òª²ÎÊý*/
+/*ï¿½Ë½á¹¹ï¿½å¶¨ï¿½ï¿½ï¿½ï¿½W5500ï¿½É¹ï¿½ï¿½ï¿½ï¿½Ãµï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½*/
 typedef struct _CONFIG_MSG
 {
-  u8 mac[6];    /*MACµØÖ·*/
-  u8 lip[4];    /*local IP±¾µØIPµØÖ·*/
-  u8 sub[4];    /*×ÓÍøÑÚÂë*/
-  u8 gw[4];     /*Íø¹Ø*/
-  u8 dns[4];    /*DNS·þÎñÆ÷µØÖ·*/
-  u8 rip[4];    /*remote IPÔ¶³ÌIPµØÖ·*/
-  u8 sw_ver[2]; /*Èí¼þ°æ±¾ºÅ*/
+  u8 mac[6];    /*MACï¿½ï¿½Ö·*/
+  u8 lip[4];    /*local IPï¿½ï¿½ï¿½ï¿½IPï¿½ï¿½Ö·*/
+  u8 sub[4];    /*ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½*/
+  u8 gw[4];     /*ï¿½ï¿½ï¿½ï¿½*/
+  u8 dns[4];    /*DNSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö·*/
+  u8 rip[4];    /*remote IPÔ¶ï¿½ï¿½IPï¿½ï¿½Ö·*/
+  u8 sw_ver[2]; /*ï¿½ï¿½ï¿½ï¿½æ±¾ï¿½ï¿½*/
 
 } CONFIG_MSG;
 #pragma pack()
 
 #pragma pack(1)
-/*´Ë½á¹¹Ìå¶¨ÒåÁËeepromÐ´ÈëµÄ¼¸¸ö±äÁ¿£¬¿É°´ÐèÐÞ¸Ä*/
+/*ï¿½Ë½á¹¹ï¿½å¶¨ï¿½ï¿½ï¿½ï¿½eepromÐ´ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É°ï¿½ï¿½ï¿½ï¿½Þ¸ï¿½*/
 typedef struct _EEPROM_MSG
 {
-  u8 mac[6]; /*MACµØÖ·*/
-  u8 lip[4]; /*local IP±¾µØIPµØÖ·*/
-  u8 sub[4]; /*×ÓÍøÑÚÂë*/
-  u8 gw[4];  /*Íø¹Ø*/
+  u8 mac[6]; /*MACï¿½ï¿½Ö·*/
+  u8 lip[4]; /*local IPï¿½ï¿½ï¿½ï¿½IPï¿½ï¿½Ö·*/
+  u8 sub[4]; /*ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½*/
+  u8 gw[4];  /*ï¿½ï¿½ï¿½ï¿½*/
 } EEPROM_MSG_STR;
 #pragma pack()
 
 extern EEPROM_MSG_STR EEPROM_MSG;
 extern CONFIG_MSG ConfigMsg;
-extern u8 dhcp_ok;    /*DHCP»ñÈ¡³É¹¦*/
-extern u32 dhcp_time; /*DHCPÔËÐÐ¼ÆÊý*/
-extern u8 ntptimer;   /*NPTÃë¼ÆÊý*/
+extern u8 dhcp_ok;    /*DHCPï¿½ï¿½È¡ï¿½É¹ï¿½*/
+extern u32 dhcp_time; /*DHCPï¿½ï¿½ï¿½Ð¼ï¿½ï¿½ï¿½*/
+extern u8 ntptimer;   /*NPTï¿½ï¿½ï¿½ï¿½ï¿½*/
 
-/*MCUÅäÖÃÏà¹Øº¯Êý*/
-void gpio_for_w5500_config(void);   /*SPI½Ó¿Úreset ¼°ÖÐ¶ÏÒý½Å*/
-void timer2_init(void);             /*STM32¶¨Ê±Æ÷2³õÊ¼»¯*/
-void timer2_isr(void);              /*¶¨Ê±Æ÷ÖÐ¶ÏÖ´ÐÐµÄº¯Êý*/
-void reboot(void);                  /*STM32Èí¸´Î»*/
-void write_config_to_eeprom(void);  /*Ð´ÅäÖÃÐÅÏ¢µ½EEPROMÖÐ*/
-void read_config_from_eeprom(void); /*´ÓEEPROMÖÐ¶Á³öÐÅÏ¢*/
+/*MCUï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Øºï¿½ï¿½ï¿½*/
+void gpio_for_w5500_config(void);   /*SPIï¿½Ó¿ï¿½reset ï¿½ï¿½ï¿½Ð¶ï¿½ï¿½ï¿½ï¿½ï¿½*/
+void timer2_init(void);             /*STM32ï¿½ï¿½Ê±ï¿½ï¿½2ï¿½ï¿½Ê¼ï¿½ï¿½*/
+void timer2_isr(void);              /*ï¿½ï¿½Ê±ï¿½ï¿½ï¿½Ð¶ï¿½Ö´ï¿½ÐµÄºï¿½ï¿½ï¿½*/
+void reboot(void);                  /*STM32ï¿½ï¿½ï¿½Î»*/
+void write_config_to_eeprom(void);  /*Ð´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½EEPROMï¿½ï¿½*/
+void read_config_from_eeprom(void); /*ï¿½ï¿½EEPROMï¿½Ð¶ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢*/
 
-/*W5500SPIÏà¹Øº¯Êý*/
-void IINCHIP_WRITE(u32 addrbsb, u8 data);         /*Ð´ÈëÒ»¸ö8Î»Êý¾Ýµ½W5500*/
-u8 IINCHIP_READ(u32 addrbsb);                     /*´ÓW5500¶Á³öÒ»¸ö8Î»Êý¾Ý*/
-u16 wiz_write_buf(u32 addrbsb, u8 *buf, u16 len); /*ÏòW5500Ð´Èëlen×Ö½ÚÊý¾Ý*/
-u16 wiz_read_buf(u32 addrbsb, u8 *buf, u16 len);  /*´ÓW5500¶Á³ölen×Ö½ÚÊý¾Ý*/
+/*W5500SPIï¿½ï¿½Øºï¿½ï¿½ï¿½*/
+void IINCHIP_WRITE(u32 addrbsb, u8 data);         /*Ð´ï¿½ï¿½Ò»ï¿½ï¿½8Î»ï¿½ï¿½ï¿½Ýµï¿½W5500*/
+u8 IINCHIP_READ(u32 addrbsb);                     /*ï¿½ï¿½W5500ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½8Î»ï¿½ï¿½ï¿½ï¿½*/
+u16 wiz_write_buf(u32 addrbsb, u8 *buf, u16 len); /*ï¿½ï¿½W5500Ð´ï¿½ï¿½lenï¿½Ö½ï¿½ï¿½ï¿½ï¿½ï¿½*/
+u16 wiz_read_buf(u32 addrbsb, u8 *buf, u16 len);  /*ï¿½ï¿½W5500ï¿½ï¿½ï¿½ï¿½lenï¿½Ö½ï¿½ï¿½ï¿½ï¿½ï¿½*/
 
-/*W5500»ù±¾ÅäÖÃÏà¹Øº¯Êý*/
-void reset_w5500(void);   /*Ó²¸´Î»W5500*/
-void set_w5500_mac(void); /*ÅäÖÃW5500µÄMACµØÖ·*/
-void set_w5500_ip(void);  /*ÅäÖÃW5500µÄIPµØÖ·*/
+/*W5500ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Øºï¿½ï¿½ï¿½*/
+void reset_w5500(void);   /*Ó²ï¿½ï¿½Î»W5500*/
+void set_w5500_mac(void); /*ï¿½ï¿½ï¿½ï¿½W5500ï¿½ï¿½MACï¿½ï¿½Ö·*/
+void set_w5500_ip(void);  /*ï¿½ï¿½ï¿½ï¿½W5500ï¿½ï¿½IPï¿½ï¿½Ö·*/
 
-/*ÐèÒªÓÃ¶¨Ê±µÄµÄÓ¦ÓÃº¯Êý*/
-void dhcp_timer_init(void); /*dhcpÓÃµ½µÄ¶¨Ê±Æ÷³õÊ¼»¯*/
-void ntp_timer_init(void);  /*nptÓÃµ½µÄ¶¨Ê±Æ÷³õÊ¼»¯*/
+/*ï¿½ï¿½Òªï¿½Ã¶ï¿½Ê±ï¿½Äµï¿½Ó¦ï¿½Ãºï¿½ï¿½ï¿½*/
+void dhcp_timer_init(void); /*dhcpï¿½Ãµï¿½ï¿½Ä¶ï¿½Ê±ï¿½ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½*/
+void ntp_timer_init(void);  /*nptï¿½Ãµï¿½ï¿½Ä¶ï¿½Ê±ï¿½ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½*/
 
 void W5500_GPIO_Init(void);
 void W5500_SPI_Init(void);
@@ -136,8 +136,16 @@ uint8_t W5500_ReadVersion(void);
 
 uint8_t SPI_SendByte(uint8_t byte);
 void w5500_init(void);
-/* ÓÃÐÂ²ÎÊýÖØÅä W5500£º¸üÐÂÈ«¾Ö IP/ÑÚÂë/Íø¹Ø/MAC ºóÖØÐÂ³õÊ¼»¯£¨¸´Î» + ÖØÉèÍøÂç + ÖØ¿ª socket + listen£© */
+/* ï¿½ï¿½ï¿½Â²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ W5500ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È«ï¿½ï¿½ IP/ï¿½ï¿½ï¿½ï¿½/ï¿½ï¿½ï¿½ï¿½/MAC ï¿½ï¿½ï¿½ï¿½ï¿½Â³ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î» + ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ + ï¿½Ø¿ï¿½ socket + listenï¿½ï¿½ */
 void w5500_apply_params(const u8 *ip, const u8 *sub, const u8 *gw, const u8 *mac_addr, u16 port);
+
+/* W5500 ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿Ú£ï¿½ï¿½Ö³ï¿½"Ö»ï¿½Ðºï¿½ï¿½ï¿½ï¿½/ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½"Ê±ï¿½ï¿½ï¿½ï¿½Ð©ï¿½ï¿½ï¿½ï¿½ï¿½È»ï¿½ï¿½ï¿½ï¿½ï¿½ */
+extern u32 g_wiz_spi_err;      /* ï¿½ï¿½ï¿½Ö½ï¿½ SPI ï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü´ï¿½ï¿½ï¿½ */
+u8 w5500_chip_alive(void);     /* ï¿½ï¿½ VERSIONRï¿½ï¿½ï¿½Ð¶ï¿½Ð¾Æ¬ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½ */
+u8 w5500_link_up(void);        /* ï¿½ï¿½ PHYCFGR ï¿½ï¿½ LINK Î» */
+void w5500_phy_restart(void);  /* ï¿½ï¿½ï¿½ï¿½ PHY ï¿½ï¿½Ð­ï¿½ï¿½ */
+u8 w5500_open_listen(u16 port); /* ï¿½ï¿½ socket + ï¿½ï¿½ï¿½ï¿½ + LISTENï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÖµÐ£ï¿½ï¿½ */
+u8 w5500_reinit_fast(void);    /* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î» + ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ + ï¿½Ø¿ï¿½ï¿½ï¿½ï¿½ï¿½ */
 
 
 #endif

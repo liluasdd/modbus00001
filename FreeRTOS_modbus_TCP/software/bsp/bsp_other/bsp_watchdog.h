@@ -1,5 +1,5 @@
 
-#if 1 // 全局宏开关
+#if 1 // 全局宏开�?
 
 #ifndef __BSP_WATCHDOG_H
 #define __BSP_WATCHDOG_H
@@ -11,6 +11,7 @@ extern "C" {
 #include "main.h"
 
 extern void feed_watchdog(void);
+extern volatile uint32_t g_wdt_last_feed_tick;
 extern void watchdog_on(void);
 extern void watchdog_off(void);
 extern void watchdog_reset(void);

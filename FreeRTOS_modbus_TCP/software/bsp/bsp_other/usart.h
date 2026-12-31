@@ -48,6 +48,8 @@
 
 
 extern UART_HandleTypeDef huart2;
+extern volatile uint32_t g_esp_uart2_err_count;
+extern volatile uint32_t g_esp_uart2_rx_bytes;
 
 /* USER CODE BEGIN Private defines */
 

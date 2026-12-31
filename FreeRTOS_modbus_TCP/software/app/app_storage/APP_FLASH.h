@@ -167,7 +167,7 @@ typedef enum
 } PS_Result;
 
 /* ================= EEPROM 配置 ================= */
-
+extern void Flash_have_req(void);
 extern void PS_Init(void);
 /* 全局参数（RAM 副本），上电由 PS_Load 填充，业务代码只操作它 */
 extern SaveParams_t g_save_params;

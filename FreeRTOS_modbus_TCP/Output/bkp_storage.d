@@ -57,3 +57,4 @@
 ..\..\output\bkp_storage.o: ..\..\Drivers\STM32F1xx_HAL_Driver\Inc\stm32f1xx_hal_mmc.h
 ..\..\output\bkp_storage.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
 ..\..\output\bkp_storage.o: ..\..\Users\usertype.h
+..\..\output\bkp_storage.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h

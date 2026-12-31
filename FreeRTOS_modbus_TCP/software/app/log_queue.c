@@ -10,8 +10,10 @@ void LogQueue_Init(void)
     logQueue = xQueueCreate(10, sizeof(LogMsg_t));
     if (logQueue == NULL)
     {
-        while (1)
-            ;
+        /* 以前这里是 while(1)：堆不够时任务直接死循环，中断被 vApplicationMallocFailedHook
+         * 关掉、喂狗也停，表现为 6.4 秒一次的 IWDG 复位，日志里只有 [CRASH] reason=2。
+         * 队列建不起来不该拖垮整个系统，这里只放弃日志功能，让任务继续跑 */
+        return;
     }
 }
 

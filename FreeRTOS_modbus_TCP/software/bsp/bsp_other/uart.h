@@ -33,8 +33,9 @@ extern SemaphoreHandle_t g_modbusMutex; /* Modbus RTU/TCP 共用锁 */
 extern SemaphoreHandle_t xLogMutex; /* UART1 打印锁 */
 #endif
 
-extern void uart_init(uint32_t bound);           /* 串口初始化函数 */
-extern void Mutex_Init(void);                    /* 创建 g_spiMutex / g_modbusMutex / xLogMutex */
+extern void uart1_init(uint32_t baudrate);      /* 串口初始化函数 */
+extern void uart2_init(uint32_t baudrate);      /* 串口初始化函数 */
+extern void Mutex_Init(void);                   /* 创建 g_spiMutex / g_modbusMutex / xLogMutex */
 extern int Log_Printf(const char *format, ...); /* UART 打印函数 */
 
 #endif

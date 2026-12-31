@@ -1,5 +1,6 @@
 #include "bkp_storage.h"
 #include "usertype.h"
+#include <stdio.h> /* printf：BKP_Crash_Report 要打印复位原因，缺这个头会报 #223-D 隐式声明 */
 // #include "stm32f1xx_hal.h"
 
 RTC_HandleTypeDef hrtc; // 这是真正的定义，分配了内存
@@ -297,3 +298,135 @@ void BKP_Unlock_moren(void)
 //         BKP_SaveParams(&myParams);
 //     }
 // }
+
+/* Crash record uses DR1..DR10. Normal params use DR1..DR10 with magic 0xA55A,
+ * so crash magic 0xDEAD is intentionally different. Reset is preserved by IWDG/POR. */
+#define BKP_CRASH_MAGIC 0xDEADu
+
+static void bkp_crash_unlock(void)
+{
+    __HAL_RCC_PWR_CLK_ENABLE();
+    __HAL_RCC_BKP_CLK_ENABLE();
+    HAL_PWR_EnableBkUpAccess();
+}
+
+void BKP_Crash_Set(uint16_t code, const char *name, uint32_t detail)
+{
+    __IO uint16_t *dr;
+    uint16_t i;
+
+    bkp_crash_unlock();
+    dr = (__IO uint16_t *)&BKP->DR1;
+    for (i = 0; i < 8; i++)
+    {
+        dr[i] = 0u;
+    }
+
+    if (code == 1u)
+    {
+        /* Stack overflow: store up to 16 task-name characters in DR1..DR8. */
+        for (i = 0; i < 8; i++)
+        {
+            uint16_t w = 0u;
+            uint8_t lo = 0u;
+            uint8_t hi = 0u;
+            if (name != NULL)
+            {
+                lo = (uint8_t)name[i * 2u];
+                hi = (uint8_t)name[i * 2u + 1u];
+            }
+            w = (uint16_t)lo | ((uint16_t)hi << 8);
+            dr[i] = w;
+        }
+    }
+    else
+    {
+        /* Other hooks: first 12 chars in DR1..DR6, detail in DR7/DR8. */
+        uint16_t n;
+        for (n = 0; (n < 12u) && (name != NULL) && (name[n] != '\0'); n++)
+        {
+            uint16_t reg = n >> 1;
+            uint16_t shift = (n & 1u) * 8u;
+            dr[reg] |= (uint16_t)((uint16_t)(uint8_t)name[n] << shift);
+        }
+        dr[6] = (uint16_t)(detail & 0xFFFFu);
+        dr[7] = (uint16_t)((detail >> 16) & 0xFFFFu);
+    }
+
+    BKP->DR10 = code;
+    BKP->DR9 = BKP_CRASH_MAGIC;
+}
+
+void BKP_Crash_SetFault(uint16_t code, uint32_t cfsr, uint32_t hfsr, uint32_t pc)
+{
+    __IO uint16_t *dr;
+
+    bkp_crash_unlock();
+    dr = (__IO uint16_t *)&BKP->DR1;
+    dr[0] = (uint16_t)(cfsr & 0xFFFFu);
+    dr[1] = (uint16_t)((cfsr >> 16) & 0xFFFFu);
+    dr[2] = (uint16_t)(hfsr & 0xFFFFu);
+    dr[3] = (uint16_t)((hfsr >> 16) & 0xFFFFu);
+    dr[4] = (uint16_t)(pc & 0xFFFFu);
+    dr[5] = (uint16_t)((pc >> 16) & 0xFFFFu);
+    dr[6] = 0u;
+    dr[7] = 0u;
+    BKP->DR10 = code;
+    BKP->DR9 = BKP_CRASH_MAGIC;
+}
+
+void BKP_Crash_Report(void)
+{
+    __IO uint16_t *dr;
+    uint16_t code;
+    uint16_t i;
+    char text[17];
+    uint32_t detail;
+
+    bkp_crash_unlock();
+    if (BKP->DR9 != BKP_CRASH_MAGIC)
+    {
+        return;
+    }
+
+    dr = (__IO uint16_t *)&BKP->DR1;
+    code = BKP->DR10;
+    printf("[CRASH] reason=%u", (unsigned)code);
+
+    if (code == 1u)
+    {
+        for (i = 0; i < 8u; i++)
+        {
+            text[i * 2u] = (char)(dr[i] & 0xFFu);
+            text[i * 2u + 1u] = (char)((dr[i] >> 8) & 0xFFu);
+        }
+        text[16] = '\0';
+        printf(" stack_task=%s", text);
+    }
+    else if (code >= 4u)
+    {
+        printf(" CFSR=%04X%04X HFSR=%04X%04X PC=%04X%04X",
+               (unsigned)dr[1], (unsigned)dr[0],
+               (unsigned)dr[3], (unsigned)dr[2],
+               (unsigned)dr[5], (unsigned)dr[4]);
+    }
+    else
+    {
+        for (i = 0; i < 6u; i++)
+        {
+            text[i * 2u] = (char)(dr[i] & 0xFFu);
+            text[i * 2u + 1u] = (char)((dr[i] >> 8) & 0xFFu);
+        }
+        text[12] = '\0';
+        detail = (uint32_t)dr[6] | ((uint32_t)dr[7] << 16);
+        printf(" name/file=%s detail=%lu", text, (unsigned long)detail);
+    }
+    printf("\r\n");
+
+    for (i = 0; i < 8u; i++)
+    {
+        dr[i] = 0u;
+    }
+    BKP->DR10 = 0u;
+    BKP->DR9 = 0u;
+}

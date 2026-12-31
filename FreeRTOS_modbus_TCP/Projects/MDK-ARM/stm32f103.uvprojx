@@ -468,6 +468,11 @@
               <FileType>1</FileType>
               <FilePath>..\..\software\app\app_other\app_time.c</FilePath>
             </File>
+            <File>
+              <FileName>APPESP_01S.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\software\app\APPESP_01S.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

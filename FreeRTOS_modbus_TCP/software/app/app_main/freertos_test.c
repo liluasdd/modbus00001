@@ -11,6 +11,9 @@
 #include "APP_FLASH.h"
 #include "gpio.h"
 #include "app_w25q128.h"
+#if esp8266_01s_ON
+#include "APPESP01S.h" /* esp_at_task 原型 */
+#endif
 /* ----------------------- added content 新加 ----------------------------------*/
 #include "modbus_diag.h"
 
@@ -103,6 +106,21 @@ void task1(void *pvParams)
 }
 
 // 以500ms频率闪烁LED2
+/**
+ * @brief 任务2主循环：负责屏幕显示、LED扫描、ADC采集、日志打印及参数保存。
+ *
+ * 初始化后进入无限循环，以约 9ms 周期执行以下操作：
+ * - 更新任务心跳时间戳，并响应定时标志执行按键扫描、看门狗监控与喂狗；
+ * - 响应 1 秒定时标志，执行 LED 扫描、ADC 采集、参数持久化（Flash 读写与回读校验）
+ *   及屏幕显示刷新；
+ * - 根据按键状态更新 LED 编号；
+ * - 递增任务循环计数 R_Task，并清零按键值。
+ *
+ * 该函数不会返回。
+ *
+ * @param pvParams FreeRTOS 任务参数，当前函数内未使用该参数。
+ * @return 无返回值（函数内为无限循环，不会退出）。
+ */
 void task2(void *pvParams)
 {
     // BaseType_t ret = 0;
@@ -122,7 +140,7 @@ void task2(void *pvParams)
             // if (R_Task == 0)
             {
                 TaskKey();
-                Watchdog_Monitor();
+                Watchdog_Monitor();// 监控看门狗
                 feed_watchdog(); // 喂狗
             }
 
@@ -162,103 +180,8 @@ void task2(void *pvParams)
                         read_val = 0;
                         // Log_Send(LOG_INFO, "BAT:%d", g_bat_v); // 发送给任务三，打印电池电压
                         Log_Send(LOG_INFO, "BAT:%d have:%d", g_bat_v, Flash_have); // 发送给任务三，打印电池电压
-                        // BKP_Unlock_Save_CRC();
-                        if (g_b_flash_have_req && !Flash_have)
-                        {
-                            Flash_have = 1;
-                            g_b_flash_have_req = 0;
-                            /*数据保存*/
-                            g_save_params.tcp_ip[0] = 192u;
-                            g_save_params.tcp_ip[1] = 168u;
-                            g_save_params.tcp_ip[2] = 18u;
-                            if (key_value1 == KEY_ADD && g_save_params.tcp_ip[3] > 10)
-                            {
-                                g_save_params.tcp_ip[3] -= 10u;
-                            }
-                            else if (key_value1 == KEY_SUB && g_save_params.tcp_ip[3] < 230)
-                            {
-                                g_save_params.tcp_ip[3] += 10u;
-                            }
-                            if (g_save_params.tcp_ip[3] == remote_mubiao_ip)
-                            {
-                                g_save_params.tcp_ip[3] = remote_mubiao_ip + 1;
-                                if (remote_mubiao_ip > 250u)
-                                {
-                                    g_save_params.tcp_ip[3] = remote_mubiao_ip - 1;
-                                }
-                            }
-                            else if (g_save_params.tcp_ip[3] < 2u)
-                            {
-                                g_save_params.tcp_ip[3] = 253u;
-                                if (remote_mubiao_ip > 250u)
-                                {
-                                    g_save_params.tcp_ip[3] = remote_mubiao_ip - 1;
-                                }
-                            }
-                            else if (g_save_params.tcp_ip[3] >= 253u)
-                            {
-                                g_save_params.tcp_ip[3] = 1u;
-                                if (remote_mubiao_ip < 2u)
-                                {
-                                    g_save_params.tcp_ip[3] = remote_mubiao_ip + 1;
-                                }
-                            }
 
-                            BKP_Unlock_Save_CRC();
-                            W25Q_Bus_Lock();                       /* 与日志、OTA 等 Flash 访问互斥 */
-                            PS_Result r = PS_Save(&g_save_params); /* 整包追加写：主区 + 备份区 */
-                            W25Q_Bus_Unlock();
-
-                            /*打印更新后的数据：从 Flash 回读校验，确认已持久化*/
-                            {
-                                SaveParams_t rb;
-                                PS_Result lr;
-                                W25Q_Bus_Lock();
-                                lr = PS_Load(&rb); /* 读回最新一条记录 */
-                                W25Q_Bus_Unlock();
-
-                                if (lr == PS_OK || lr == PS_MIGRATED)
-                                {
-                                    /* 每次保存后打印一行最新地址，方便直接看出变化 */
-                                    Log_Send(LOG_INFO, ">>> LATEST ADDR: %u.%u.%u.%u <<<",
-                                             (unsigned)rb.tcp_ip[0], (unsigned)rb.tcp_ip[1],
-                                             (unsigned)rb.tcp_ip[2], (unsigned)rb.tcp_ip[3]);
-
-                                    Log_Send(LOG_INFO, "IP  : %u.%u.%u.%u",
-                                             (unsigned)rb.tcp_ip[0], (unsigned)rb.tcp_ip[1],
-                                             (unsigned)rb.tcp_ip[2], (unsigned)rb.tcp_ip[3]);
-                                    Log_Send(LOG_INFO, "MASK: %u.%u.%u.%u GW: %u.%u.%u.%u",
-                                             (unsigned)rb.subnet_mask[0], (unsigned)rb.subnet_mask[1],
-                                             (unsigned)rb.subnet_mask[2], (unsigned)rb.subnet_mask[3],
-                                             (unsigned)rb.gateway[0], (unsigned)rb.gateway[1],
-                                             (unsigned)rb.gateway[2], (unsigned)rb.gateway[3]);
-                                    Log_Send(LOG_INFO, "MAC : %02X:%02X:%02X:%02X:%02X:%02X PORT:%u",
-                                             (unsigned)rb.mac_addr[0], (unsigned)rb.mac_addr[1],
-                                             (unsigned)rb.mac_addr[2], (unsigned)rb.mac_addr[3],
-                                             (unsigned)rb.mac_addr[4], (unsigned)rb.mac_addr[5],
-                                             (unsigned)rb.tcp_port);
-                                }
-                                else
-                                {
-                                    Log_Send(LOG_ERROR, "PS load back FAIL r=%d", (int)lr);
-                                }
-                                /*打印保存结果*/
-                                if (r == PS_OK)
-                                {
-                                    uint32_t addr = 0u, seq = 0u;
-                                    uint8_t zone = 0u;
-                                    PS_GetActiveInfo(&addr, &seq, &zone); // 获取当前活动记录的地址、序号和备份区
-                                    Log_Send(LOG_INFO, "PS save OK seq=%lu zone=%s addr=0x%06lX",
-                                             (unsigned long)seq, zone ? "bak" : "main",
-                                             (unsigned long)addr);
-                                }
-                                else
-                                {
-                                    Log_Send(LOG_ERROR, "PS save FAIL r=%d", (int)r);
-                                }
-                            }
-                        }
-
+                        Flash_have_req();
 #if W25Q_ENABLE_SELF_TEST
                         {
                             static bool s_w25q_tested = false; // 存储测试只跑一次，避免反复擦写
@@ -376,6 +299,7 @@ void vHeartbeatTask(void *pvParameters)
 {
     /* 任务内部变量 */
     TickType_t xLastWakeTime;
+    static uint8_t heap_logged = 0;
 
     /* 初始化最后一次唤醒时间，确保周期准确 */
     xLastWakeTime = xTaskGetTickCount();
@@ -384,6 +308,16 @@ void vHeartbeatTask(void *pvParameters)
     {
 
         Watchdog_Monitor(); // 监控看门狗状态
+
+        /* 开机 3 秒后只打一次堆水位：heap 剩余接近 0 就说明任务栈开太大，
+         * 后面随便一次 pvPortMalloc 都会失败 → [MALLOC FAIL] → 软件复位 */
+        if ((heap_logged == 0u) && (xTaskGetTickCount() >= pdMS_TO_TICKS(3000)))
+        {
+            heap_logged = 1u;
+            printf("[HEAP] free=%u B, heartbeat hwm=%u words\r\n",
+                   (unsigned)xPortGetFreeHeapSize(),
+                   (unsigned)uxTaskGetStackHighWaterMark(NULL));
+        }
 
         /* 3. 阻塞延时 500ms，让出 CPU 给其他任务
               使用 vTaskDelayUntil 可以保证严格的 500ms 周期，
@@ -404,7 +338,7 @@ void freertos_test(void)
 
     xTaskCreate(task1,          // 任务函数指针
                 "task1",        // 任务名称
-                128 * 6,        // 任务堆栈大小
+                128 * 3,        // 任务堆栈大小（原 128*6：实测最大栈深仅 248 字节，6KB 白占堆）
                 NULL,           // 传入任务函数的参数
                 4,              // 任务优先级
                 &task1_handle); // 任务句柄
@@ -429,4 +363,16 @@ void freertos_test(void)
                 NULL,
                 tskIDLE_PRIORITY + 1,
                 NULL);
+
+#if esp8266_01s_ON
+    /* ESP-01S：AT 建链 + TCP 收发 + Modbus TCP 切帧
+     * 栈里要放 tmp[260] + line[64] + at_wait_expect 的 line[256]，实测栈深约 424 字节，
+     * 128*3 = 1.5KB 足够；原来给 128*6 会把 12KB 堆吃穿，导致 task2 里 xQueueCreate 失败 */
+    xTaskCreate(esp_at_task,
+                "esp_at",
+                128 * 4,
+                NULL,
+                3,
+                NULL);
+#endif
 }

@@ -22,7 +22,7 @@ extern "C"
 #define adc_dma_max 12
 #define freertos_modbus 1
 #define freertos_modbus_rtu 0
-#define freertos_modbus_rtu_DE 1 /* ← 改：原为 0，导致 RS485_DE_LOW_OFF 被裁掉，复位时无法真正释放 485 总线 */
+#define freertos_modbus_rtu_DE 0 // RTU手动切换方向
 #define freertos_modbus_tcp 1
 #define LWIP_TCP_KEEPALIVE  1
 #define FreeRTOS_W25Q_Bus_Unlock_ONOFF 1
@@ -31,6 +31,7 @@ extern "C"
 #define BKP_Unlock_ONOFF 1
 #define TASK_COUNT 3
 #define TASK_WAIT_TIMEOUT_MS 1000
+#define esp8266_01s_ON 1
 
 
 #define ADC_GROUP_PER_HALF 8

@@ -1,7 +1,7 @@
 ..\..\output\w5500_conf.o: ..\..\software\bsp\bsp_w5500\w5500_conf.c
 ..\..\output\w5500_conf.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
 ..\..\output\w5500_conf.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
-..\..\output\w5500_conf.o: ..\..\software\midwares\FreeModbus\modbus\include\porttcp.h
+..\..\output\w5500_conf.o: ..\..\software\midwares\FreeModbus\modbus\tcp\porttcp.h
 ..\..\output\w5500_conf.o: ..\..\software\midwares\FreeModbus\modbus\include\mb.h
 ..\..\output\w5500_conf.o: ..\..\software\midwares\FreeModbus\port\port.h
 ..\..\output\w5500_conf.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\assert.h

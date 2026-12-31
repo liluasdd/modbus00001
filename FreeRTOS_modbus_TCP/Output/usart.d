@@ -105,3 +105,5 @@
 ..\..\output\usart.o: ..\..\software\bsp\bsp_w5500\bsp_spi.h
 ..\..\output\usart.o: ..\..\software\app\app_storage\APP_FLASH.h
 ..\..\output\usart.o: ..\..\software\app\app_storage\ota_layout.h
+..\..\output\usart.o: ..\..\software\app\APPESP01S.h
+..\..\output\usart.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h

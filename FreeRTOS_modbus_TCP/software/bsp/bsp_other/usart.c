@@ -1,9 +1,15 @@
 #include "usart.h"
+#include "gpio.h"
 #include "main.h"
+#if esp8266_01s_ON
+#include "APPESP01S.h" /* esp_ring_push_isr 原型，ESP-01S 接收入队 */
+#endif
 
 UART_HandleTypeDef huart1;
 UART_HandleTypeDef huart2;
 UART_HandleTypeDef huart3; /* UART3句柄 */
+volatile uint32_t g_esp_uart2_err_count = 0;
+volatile uint32_t g_esp_uart2_rx_bytes = 0;
 
 /**
  * @brief  DEBUG_USART GPIO 配置,工作模式配置。115200 8-N-1
@@ -23,12 +29,8 @@ void MX_USART2_UART_Init(uint8_t ucPORT, uint32_t ulBaudRate, uint8_t eParity)
   huart2.Init.HwFlowCtl = UART_HWCONTROL_NONE;
   huart2.Init.OverSampling = UART_OVERSAMPLING_16;
   if (HAL_UART_Init(&huart2) != HAL_OK)
-  {
     while (1)
       ;
-  }
-  HAL_NVIC_SetPriority(USART2_IRQn, 6, 0); // 同样要 >= 6
-  HAL_NVIC_EnableIRQ(USART2_IRQn);
 }
 /**
  * @brief UART MSP 初始化
@@ -54,8 +56,8 @@ void HAL_UART_MspInit(UART_HandleTypeDef *uartHandle)
     GPIO_InitStruct.Mode = GPIO_MODE_AF_INPUT;
     HAL_GPIO_Init(USART1_RX_port, &GPIO_InitStruct); /* 串口RX脚 必须设置成输入模式 */
 
-    HAL_NVIC_EnableIRQ(USART1_IRQn);         /* 使能USART1中断通道 */
     HAL_NVIC_SetPriority(USART1_IRQn, 7, 0); /* 组2，最低优先级:抢占优先级6，子优先级3 */
+    HAL_NVIC_EnableIRQ(USART1_IRQn);         /* 使能USART1中断通道 */
 
     __HAL_UART_ENABLE_IT(uartHandle, UART_IT_RXNE); /* 使能UART1接收中断 */
     __HAL_UART_ENABLE_IT(uartHandle, UART_IT_IDLE); /* 使能UART1总线空闲中断 */
@@ -63,9 +65,8 @@ void HAL_UART_MspInit(UART_HandleTypeDef *uartHandle)
 
   if (uartHandle->Instance == USART2)
   {
+    __HAL_RCC_GPIOA_CLK_ENABLE(); /* 使能串口TX脚时钟 */
     __HAL_RCC_USART2_CLK_ENABLE();
-
-    __HAL_RCC_GPIOD_CLK_ENABLE();
     /**USART2 GPIO Configuration
     PA2     ------> USART2_TX
     PA3     ------> USART2_RX
@@ -79,14 +80,26 @@ void HAL_UART_MspInit(UART_HandleTypeDef *uartHandle)
 
     GPIO_InitStruct.Pin = DEBUG_USART_RX_PIN;
     GPIO_InitStruct.Mode = GPIO_MODE_AF_INPUT;
+#if esp8266_01s_ON
+    GPIO_InitStruct.Pull = GPIO_PULLUP;
+#else
+    GPIO_InitStruct.Pull = GPIO_NOPULL;
+#endif
     HAL_GPIO_Init(DEBUG_USART_RX_GPIO_PORT, &GPIO_InitStruct);
 
     /* USART2 interrupt Init */
-    HAL_NVIC_SetPriority(DEBUG_USART_IRQ, 6, 0); // 抢占优先级6，子优先级0
-    HAL_NVIC_EnableIRQ(DEBUG_USART_IRQ);         // 使能USART2中断通道
-
-    // __HAL_UART_ENABLE_IT(uartHandle, UART_IT_RXNE); /* 使能UART2接收中断 */
-    // __HAL_UART_ENABLE_IT(uartHandle, UART_IT_IDLE); /* 使能UART2总线空闲中断 */
+    HAL_NVIC_SetPriority(DEBUG_USART_IRQ, 6, 0);     // 抢占优先级6，子优先级0
+    HAL_NVIC_EnableIRQ(DEBUG_USART_IRQ);             // 使能USART2中断通道
+#if MB_RTU_ENABLED                                   // 开启RTU模式
+    __HAL_UART_DISABLE_IT(uartHandle, UART_IT_RXNE); /* 禁用UART2接收中断 */
+    __HAL_UART_DISABLE_IT(uartHandle, UART_IT_IDLE); /* 禁用UART2总线空闲中断 */
+#elif esp8266_01s_ON                                 // 未开启RTU模式
+    __HAL_UART_ENABLE_IT(uartHandle, UART_IT_RXNE);  /* 使能UART2接收中断 */
+    __HAL_UART_DISABLE_IT(uartHandle, UART_IT_IDLE); /* 禁用UART2总线空闲中断 */
+#else
+    __HAL_UART_ENABLE_IT(uartHandle, UART_IT_RXNE); /* 使能UART2接收中断 */
+    __HAL_UART_ENABLE_IT(uartHandle, UART_IT_IDLE); /* 使能UART2总线空闲中断 */
+#endif
   }
 
   if (uartHandle->Instance == USART3)
@@ -126,16 +139,11 @@ void HAL_UART_MspInit(UART_HandleTypeDef *uartHandle)
  */
 void HAL_UART_MspDeInit(UART_HandleTypeDef *uartHandle)
 {
-
   if (uartHandle->Instance == USART2)
   {
     /* Peripheral clock disable */
     __HAL_RCC_USARTx_CLK_DISABLE;
 
-    /**USART2 GPIO Configuration
-    PA2     ------> USART2_TX
-    PA3     ------> USART2_RX
-    */
     HAL_GPIO_DeInit(DEBUG_USART_TX_GPIO_PORT, DEBUG_USART_TX_PIN | DEBUG_USART_RX_PIN);
 
     /* USART2 interrupt Deinit */
@@ -143,40 +151,21 @@ void HAL_UART_MspDeInit(UART_HandleTypeDef *uartHandle)
   }
 }
 
-// // 串口2发送一个字符串
-// void usart_send_string(uint8_t *s)
-// {
-//   while (*s != NULL)
-//   {
-//     HAL_UART_Transmit(&huart2, s, 1, 0xffff);
-//     s++;
-//   }
-// }
-// // 485收发状态切换管脚
-// void modbus_master_control_init(void)
-// {
-//   GPIO_InitTypeDef GPIO_InitStruct = {0};
-//   GPIO_InitStruct.Pin = MODBUS_MASTER_GPIO_PIN;
-//   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-//   GPIO_InitStruct.Pull = GPIO_NOPULL;
-//   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
-//   HAL_GPIO_Init(MODBUS_MASTER_GPIO_PORT, &GPIO_InitStruct);
-// }
-
 /**
  * @brief This function handles USART2 global interrupt.
  */
 void USART2_IRQHandler(void)
 {
-#if freertos_modbus
+#if freertos_modbus_rtu
   /* USER CODE BEGIN USART2_IRQn 1 */
   // 1. 处理溢出错误（不处理的话串口会卡死）
   if (__HAL_UART_GET_FLAG(&huart2, UART_FLAG_ORE) != RESET)
   {
+    g_esp_uart2_err_count++;
     __HAL_UART_CLEAR_OREFLAG(&huart2); // 清除 ORE 标志（先读 SR 再读 DR）
 // 发生溢出说明丢数据了，直接丢弃当前帧，等待下一帧
 #if freertos_modbus_rtu_DE
-    if (!g_b_485_send_tick) /*发送计时标志位，0表示标志，不在发送*/
+    if (!g_b_485_send_tick)     /*发送计时标志位，0表示标志，不在发送*/
       Modbus_ResetRx_Request(); /* ← 改：原为 Modbus_ResetRx()；中断里不能调 taskENTER_CRITICAL，改为只置标志，由任务上下文执行复位 */
 #endif
   }
@@ -238,6 +227,39 @@ void USART2_IRQHandler(void)
 
 ///* 不能在这里调用 HAL_UART_IRQHandler(&huart2);  我已经在上面完全接管了硬件！*/
 /* USER CODE END USART2_IRQn 1 */
+#elif esp8266_01s_ON
+  /* USER CODE BEGIN USART2_IRQn 1 */
+  /* 1. 清 ORE：F1 上必须“先读 SR 再读 DR”，否则 ORE 一直挂着，经 RXNEIE 通道反复进中断 */
+  if (__HAL_UART_GET_FLAG(&huart2, UART_FLAG_ORE) != RESET)
+  {
+    g_esp_uart2_err_count++;
+    __HAL_UART_CLEAR_OREFLAG(&huart2); /* 宏内部就是读 SR + 读 DR，顺带清 RXNE */
+  }
+
+  /* 2. 接收：中断使能 + 标志位双条件，避免因其它中断源误进时读空 DR */
+  if (__HAL_UART_GET_IT_SOURCE(&huart2, UART_IT_RXNE) != RESET &&
+      __HAL_UART_GET_FLAG(&huart2, UART_FLAG_RXNE) != RESET)
+  {
+    /* ESP 会主动上报数据，只做单字节入队，帧解析（OK/+IPD/CLOSED）全部交给 esp_at_task */
+    uint32_t esp_sr = huart2.Instance->SR;
+    if ((esp_sr & (USART_SR_FE | USART_SR_NE | USART_SR_PE)) != 0u)
+    {
+      (void)huart2.Instance->DR;
+      g_esp_uart2_err_count++;
+    }
+    else
+    {
+      g_esp_uart2_rx_bytes++;
+      esp_ring_push_isr((uint8_t)(huart2.Instance->DR & 0xFF));
+    }
+  }
+
+  /* 3. 这里故意不调用 HAL_UART_IRQHandler(&huart2)：
+   *    它一旦遇到 ORE 就会执行 UART_EndRxTransfer()，把 RXNEIE 清 0，
+   *    而 RXNEIE 只在 HAL_UART_MspInit 里开一次，之后再没人开 → ESP 永久收不到数据 */
+
+  /* 4. 不开 TXE/TC 中断：ESP 的发送走 HAL_UART_Transmit 轮询，不需要发送中断 */
+  /* USER CODE END USART2_IRQn 1 */
 #else
   /* USER CODE BEGIN USART2_IRQn 1 */
   if (__HAL_UART_GET_IT_SOURCE(&huart2, UART_IT_RXNE) != RESET)

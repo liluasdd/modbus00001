@@ -105,11 +105,13 @@
 ..\..\output\freertos_test.o: ..\..\software\app\app_storage\APP_FLASH.h
 ..\..\output\freertos_test.o: ..\..\software\app\app_storage\ota_layout.h
 ..\..\output\freertos_test.o: ..\..\software\app\app_main\freertos_test.h
-..\..\output\freertos_test.o: ..\..\software\midwares\FreeModbus\modbus\include\porttcp.h
+..\..\output\freertos_test.o: ..\..\software\midwares\FreeModbus\modbus\tcp\porttcp.h
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_tft_lcd\touch.h
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_tft_lcd\CTP.h
 ..\..\output\freertos_test.o: ..\..\software\app\app_storage\APP_FLASH.h
 ..\..\output\freertos_test.o: ..\..\software\app\app_storage\app_w25q128.h
 ..\..\output\freertos_test.o: ..\..\software\bsp\bsp_storage\w25q128.h
 ..\..\output\freertos_test.o: ..\..\software\app\app_storage\APP_FLASH.h
+..\..\output\freertos_test.o: ..\..\software\app\APPESP01S.h
+..\..\output\freertos_test.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
 ..\..\output\freertos_test.o: ..\..\software\midwares\FreeModbus\modbus\include\modbus_diag.h

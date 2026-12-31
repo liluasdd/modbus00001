@@ -11,6 +11,8 @@ extern UART_HandleTypeDef huart3; /* UART3句柄 */
 /* 声明局部全局变量 */
 uint8_t uart1_rx_buf[256];
 uint16_t uart1_rx_len = 0;
+// uint32_t uart1_inited = 0;
+// uint32_t uart2_inited = 0;
 // uint16_t g_log_drop_cnt = 0;
 
 static uint8_t log_buf[UART1_RX_BUF_SIZE];
@@ -35,7 +37,7 @@ int fputc(int ch, FILE *f)
         if (next_head == current_tail)
         {
             taskEXIT_CRITICAL();
-            // if (g_log_drop_cnt < 65530) // 计数器溢出保护 
+            // if (g_log_drop_cnt < 65530) // 计数器溢出保护
             //     g_log_drop_cnt++;
             return ch; // 缓冲区满，丢弃
         }
@@ -86,12 +88,18 @@ int fputc(int ch, FILE *f)
 }
 
 /**
- * @brief       串口1初始化函数
+ * @brief       串口初始化函数
  * @param       baudrate: 波特率, 根据自己需要设置波特率值
  * @retval      无
  */
-void uart_init(uint32_t baudrate)
+void uart1_init(uint32_t baudrate)
 {
+    // if (uart1_inited == baudrate && baudrate != 0) // 已初始化，不重复初始化
+    // {
+    //     return;
+    // }
+    // uart1_inited = baudrate;
+
     /*UART1 初始化设置*/
     huart1.Instance = USART1;                    /* USART1 */
     huart1.Init.BaudRate = baudrate;             /* 波特率 */
@@ -100,38 +108,30 @@ void uart_init(uint32_t baudrate)
     huart1.Init.Parity = UART_PARITY_NONE;       /* 无奇偶校验位 */
     huart1.Init.HwFlowCtl = UART_HWCONTROL_NONE; /* 无硬件流控 */
     huart1.Init.Mode = UART_MODE_TX_RX;          /* 收发模式 */
-    HAL_Delay(1);                                // 1ms稳定延时，专门解决115200首字符乱码
-
-    HAL_UART_Init(&huart1); /* HAL_UART_Init()会使能UART1 */
-
-    if (HAL_UART_Init(&huart1) != HAL_OK) /* 初始化失败 */
-    {
+    delay_ms(1);                                 // 1ms稳定延时，专门解决偶然115200首字符乱码
+    HAL_UART_Init(&huart1);                      /* HAL_UART_Init()会使能UART1 */
+    if (HAL_UART_Init(&huart1) != HAL_OK)        /* 初始化失败 */
         while (1)
             ;
-    }
-    HAL_NVIC_SetPriority(USART1_IRQn, 7, 0); // 同样要 >= 6
-    HAL_NVIC_EnableIRQ(USART1_IRQn);
-
-    //     /*UART2 初始化设置*/
-    //     huart2.Instance = USART2;                    /* USART2 */
-    //     huart2.Init.BaudRate = baudrate;             /* 波特率 */
-    //     huart2.Init.WordLength = UART_WORDLENGTH_8B; /* 字长为8位数据格式 */
-    //     huart2.Init.StopBits = UART_STOPBITS_1;      /* 一个停止位 */
-    //     huart2.Init.Parity = UART_PARITY_NONE;       /* 无奇偶校验位 */
-    //     huart2.Init.HwFlowCtl = UART_HWCONTROL_NONE; /* 无硬件流控 */
-    //     huart2.Init.Mode = UART_MODE_TX_RX;          /* 收发模式 */
-    //     HAL_UART_Init(&huart2);                      /* HAL_UART_Init()会使能UART2 */
-
-    //     /*UART3 初始化设置*/
-    //     uart3_handle.Instance = USART3;                    /* USART3 */
-    //     uart3_handle.Init.BaudRate = baudrate;             /* 波特率 */
-    //     uart3_handle.Init.WordLength = UART_WORDLENGTH_8B; /* 字长为8位数据格式 */
-    //     uart3_handle.Init.StopBits = UART_STOPBITS_1;      /* 一个停止位 */
-    //     uart3_handle.Init.Parity = UART_PARITY_NONE;       /* 无奇偶校验位 */
-    //     uart3_handle.Init.HwFlowCtl = UART_HWCONTROL_NONE; /* 无硬件流控 */
-    //     uart3_handle.Init.Mode = UART_MODE_TX_RX;          /* 收发模式 */
-    //     HAL_UART_Init(&uart3_handle);                      /* HAL_UART_Init()会使能UART3 */
 }
+
+void uart2_init(uint32_t baudrate)
+{
+    /*UART2 初始化设置*/
+    huart2.Instance = USART2;                    /* USART2 */
+    huart2.Init.BaudRate = baudrate;             /* 波特率 */
+    huart2.Init.WordLength = UART_WORDLENGTH_8B; /* 字长为8位数据格式 */
+    huart2.Init.StopBits = UART_STOPBITS_1;      /* 一个停止位 */
+    huart2.Init.Parity = UART_PARITY_NONE;       /* 无奇偶校验位 */
+    huart2.Init.HwFlowCtl = UART_HWCONTROL_NONE; /* 无硬件流控 */
+    huart2.Init.Mode = UART_MODE_TX_RX;          /* 收发模式 */
+    delay_ms(1);
+    HAL_UART_Init(&huart2);               /* HAL_UART_Init()会使能UART2 */
+    if (HAL_UART_Init(&huart2) != HAL_OK) /* 初始化失败 */
+        while (1)
+            ;
+}
+
 #if g_uart_Mutex_on
 SemaphoreHandle_t xLogMutex = NULL;
 #endif

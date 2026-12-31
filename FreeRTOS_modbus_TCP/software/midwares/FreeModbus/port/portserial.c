@@ -27,8 +27,6 @@
 #include "mbport.h"
 
 /* ----------------------- static functions ---------------------------------*/
-// static void prvvUARTTxReadyISR( void );
-// static void prvvUARTRxISR( void );
 
 /* ----------------------- Start implementation -----------------------------*/
 // ´®¿Ú³õÊ¼»¯

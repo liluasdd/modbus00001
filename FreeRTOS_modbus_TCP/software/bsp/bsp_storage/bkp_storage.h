@@ -59,4 +59,8 @@ extern void BKP_Unlock_moren(void);
 
 
 
+void BKP_Crash_Set(uint16_t code, const char *name, uint32_t detail);
+void BKP_Crash_SetFault(uint16_t code, uint32_t cfsr, uint32_t hfsr, uint32_t pc);
+void BKP_Crash_Report(void);
+
 #endif /* __BKP_STORAGE_H */

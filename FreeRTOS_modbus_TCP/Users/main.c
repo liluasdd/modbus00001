@@ -47,9 +47,21 @@ int main(void)
 
 #if UART_ENABLE
     g_b_freertos_fputc_gonging = 0;
-    uart_init(230400); // 初始化串口1
-    printf("hello world 小路\r\n");  // 无线串口激活波特率使用。
+    uart1_init(230400);             // 初始化串口1
+    printf("hello world 小路\r\n"); // 无线串口激活波特率使用。
 #endif
+
+    {
+        uint32_t rst_csr = RCC->CSR;
+        printf("[RST] CSR=0x%08lX IWDG=%u SFTRST=%u POR=%u PIN=%u\r\n",
+               (unsigned long)rst_csr,
+               (unsigned)((rst_csr & RCC_CSR_IWDGRSTF) ? 1u : 0u),
+               (unsigned)((rst_csr & RCC_CSR_SFTRSTF) ? 1u : 0u),
+               (unsigned)((rst_csr & RCC_CSR_PORRSTF) ? 1u : 0u),
+               (unsigned)((rst_csr & RCC_CSR_PINRSTF) ? 1u : 0u));
+        BKP_Crash_Report();
+        __HAL_RCC_CLEAR_RESET_FLAGS();
+    }
 
 #if BKP_Unlock_ONOFF
     CRC_Reg_Init();
@@ -91,6 +103,8 @@ int main(void)
 #if MB_RTU_ENABLED
     eMBInit(MB_RTU, MB_SAMPLE_TEST_SLAVE_ADDR, MB_MASTER_USARTx, 115200, MB_PAR_NONE);
     eMBEnable(); /* 启用Modbus_RTU从站 */
+#elif esp8266_01s_ON
+    uart2_init(115200); // 初始化串口2
 #endif
 #if MB_TCP_ENABLED
     eMBTCPInit(g_save_params.tcp_port); /* 初始化Modbus_TCP从站（端口来自 Flash 参数） */
@@ -108,7 +122,7 @@ int main(void)
     feed_watchdog();  // 刷新看门狗
 
     stack_overflow_flag(); // 检查栈溢出标志位
-    
+
     HAL_Delay(200);
     freertos_test(); // 初始化FreeRTOS
     g_b_freertos_fputc_gonging = 1;
@@ -154,6 +168,8 @@ __weak void vAssertCalled(const char *pcFile, int line)
     // printf("FreeRTOS Assert Failed! File: %s, Line: %d\r\n", pcFile, line);
 
     // 2. 关闭中断
+    BKP_Crash_Set(3u, pcFile, (uint32_t)line);
+    NVIC_SystemReset();
     taskDISABLE_INTERRUPTS();
 
     // 3. 死循环，等待调试器接管或看门狗复位

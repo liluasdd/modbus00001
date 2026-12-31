@@ -4,6 +4,7 @@
 uint8_t s_watchdog_tim = 0;
 uint8_t s_watchdog_en = 0;
 static IWDG_HandleTypeDef hiwdg;
+volatile uint32_t g_wdt_last_feed_tick = 0;
 
 void bsp_iwdgconfig(void)
 {
@@ -26,6 +27,7 @@ void bsp_iwdgconfig(void)
 
 void feed_watchdog(void)
 {
+  g_wdt_last_feed_tick = HAL_GetTick();
   HAL_IWDG_Refresh(&hiwdg);
   // IWDG->KR = 0xAAAA; // 重装载计数器
 }

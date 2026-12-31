@@ -60,6 +60,8 @@ void NMI_Handler(void)
  */
 void HardFault_Handler(void)
 {
+  BKP_Crash_SetFault(4u, SCB->CFSR, SCB->HFSR, 0u);
+  NVIC_SystemReset();
   /* Go to infinite loop when Hard Fault exception occurs */
   while (1)
   {
@@ -73,6 +75,8 @@ void HardFault_Handler(void)
  */
 void MemManage_Handler(void)
 {
+  BKP_Crash_SetFault(5u, SCB->CFSR, SCB->HFSR, 0u);
+  NVIC_SystemReset();
   /* Go to infinite loop when Memory Manage exception occurs */
   while (1)
   {
@@ -86,6 +90,8 @@ void MemManage_Handler(void)
  */
 void BusFault_Handler(void)
 {
+  BKP_Crash_SetFault(6u, SCB->CFSR, SCB->HFSR, 0u);
+  NVIC_SystemReset();
   /* Go to infinite loop when Bus Fault exception occurs */
   while (1)
   {
@@ -99,6 +105,8 @@ void BusFault_Handler(void)
  */
 void UsageFault_Handler(void)
 {
+  BKP_Crash_SetFault(7u, SCB->CFSR, SCB->HFSR, 0u);
+  NVIC_SystemReset();
   /* Go to infinite loop when Usage Fault exception occurs */
   while (1)
   {

@@ -11,6 +11,7 @@
 "..\..\output\app_flash.o"
 "..\..\output\app_w25q128.o"
 "..\..\output\app_time.o"
+"..\..\output\appesp_01s.o"
 "..\..\output\delay.o"
 "..\..\output\sys.o"
 "..\..\output\bsp_spi.o"

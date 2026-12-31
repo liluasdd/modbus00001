@@ -1019,6 +1019,107 @@ void PS_Init(void)
                        g_save_params.tcp_port);
 }
 
+extern uint8_t Flash_have;
+extern uint8_t remote_mubiao_ip;
+void Flash_have_req(void)
+{
+    if (g_b_flash_have_req && !Flash_have)
+    {
+        Flash_have = 1;
+        g_b_flash_have_req = 0;
+        /*数据保存*/
+        g_save_params.tcp_ip[0] = 192u;
+        g_save_params.tcp_ip[1] = 168u;
+        g_save_params.tcp_ip[2] = 18u;
+        if (key_value1 == KEY_ADD && g_save_params.tcp_ip[3] > 10)
+        {
+            g_save_params.tcp_ip[3] -= 10u;
+        }
+        else if (key_value1 == KEY_SUB && g_save_params.tcp_ip[3] < 230)
+        {
+            g_save_params.tcp_ip[3] += 10u;
+        }
+        if (g_save_params.tcp_ip[3] == remote_mubiao_ip)
+        {
+            g_save_params.tcp_ip[3] = remote_mubiao_ip + 1;
+            if (remote_mubiao_ip > 250u)
+            {
+                g_save_params.tcp_ip[3] = remote_mubiao_ip - 1;
+            }
+        }
+        else if (g_save_params.tcp_ip[3] < 2u)
+        {
+            g_save_params.tcp_ip[3] = 253u;
+            if (remote_mubiao_ip > 250u)
+            {
+                g_save_params.tcp_ip[3] = remote_mubiao_ip - 1;
+            }
+        }
+        else if (g_save_params.tcp_ip[3] >= 253u)
+        {
+            g_save_params.tcp_ip[3] = 1u;
+            if (remote_mubiao_ip < 2u)
+            {
+                g_save_params.tcp_ip[3] = remote_mubiao_ip + 1;
+            }
+        }
+
+        BKP_Unlock_Save_CRC();
+        W25Q_Bus_Lock();                       /* 与日志、OTA 等 Flash 访问互斥 */
+        PS_Result r = PS_Save(&g_save_params); /* 整包追加写：主区 + 备份区 */
+        W25Q_Bus_Unlock();
+
+        /*打印更新后的数据：从 Flash 回读校验，确认已持久化*/
+        {
+            SaveParams_t rb;
+            PS_Result lr;
+            W25Q_Bus_Lock();
+            lr = PS_Load(&rb); /* 读回最新一条记录 */
+            W25Q_Bus_Unlock();
+
+            if (lr == PS_OK || lr == PS_MIGRATED)
+            {
+                /* 每次保存后打印一行最新地址，方便直接看出变化 */
+                Log_Send(LOG_INFO, ">>> LATEST ADDR: %u.%u.%u.%u <<<",
+                         (unsigned)rb.tcp_ip[0], (unsigned)rb.tcp_ip[1],
+                         (unsigned)rb.tcp_ip[2], (unsigned)rb.tcp_ip[3]);
+
+                Log_Send(LOG_INFO, "IP  : %u.%u.%u.%u",
+                         (unsigned)rb.tcp_ip[0], (unsigned)rb.tcp_ip[1],
+                         (unsigned)rb.tcp_ip[2], (unsigned)rb.tcp_ip[3]);
+                Log_Send(LOG_INFO, "MASK: %u.%u.%u.%u GW: %u.%u.%u.%u",
+                         (unsigned)rb.subnet_mask[0], (unsigned)rb.subnet_mask[1],
+                         (unsigned)rb.subnet_mask[2], (unsigned)rb.subnet_mask[3],
+                         (unsigned)rb.gateway[0], (unsigned)rb.gateway[1],
+                         (unsigned)rb.gateway[2], (unsigned)rb.gateway[3]);
+                Log_Send(LOG_INFO, "MAC : %02X:%02X:%02X:%02X:%02X:%02X PORT:%u",
+                         (unsigned)rb.mac_addr[0], (unsigned)rb.mac_addr[1],
+                         (unsigned)rb.mac_addr[2], (unsigned)rb.mac_addr[3],
+                         (unsigned)rb.mac_addr[4], (unsigned)rb.mac_addr[5],
+                         (unsigned)rb.tcp_port);
+            }
+            else
+            {
+                Log_Send(LOG_ERROR, "PS load back FAIL r=%d", (int)lr);
+            }
+            /*打印保存结果*/
+            if (r == PS_OK)
+            {
+                uint32_t addr = 0u, seq = 0u;
+                uint8_t zone = 0u;
+                PS_GetActiveInfo(&addr, &seq, &zone); // 获取当前活动记录的地址、序号和备份区
+                Log_Send(LOG_INFO, "PS save OK seq=%lu zone=%s addr=0x%06lX",
+                         (unsigned long)seq, zone ? "bak" : "main",
+                         (unsigned long)addr);
+            }
+            else
+            {
+                Log_Send(LOG_ERROR, "PS save FAIL r=%d", (int)r);
+            }
+        }
+    }
+}
+
 #endif
 
 #if 0 /* 旧版 STM32 片内 Flash 掉电保存实现，已停用，仅留作参考 */

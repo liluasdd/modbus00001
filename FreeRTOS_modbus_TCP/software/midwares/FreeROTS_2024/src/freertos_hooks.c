@@ -1,11 +1,23 @@
 #include "FreeRTOS.h"
 #include "task.h"
-#include <string.h>   // strncpy 
+#include "stm32f1xx.h"
+#include <string.h>   // strncpy
+#include <stdio.h>    // printf：malloc 失败钩子里打印剩余堆
+
+extern void BKP_Crash_Set(uint16_t code, const char *name, uint32_t detail);
 
 #if configUSE_MALLOC_FAILED_HOOK
 void vApplicationMallocFailedHook(void)
 {
-    /* pvPortMalloc 分配失败时进入这里 */
+    /* pvPortMalloc 分配失败时进入这里。
+     * 复位前先把剩余堆打出来，一条日志就能分清是哪一类问题：
+     *   free 接近 0  → 堆真的被吃光了（任务栈/队列开太多，要减小或加大 configTOTAL_HEAP_SIZE）
+     *   free 还有几 KB → 空闲块链表被越界写踩坏了（某个数组写飞/野指针，要查越界） */
+    printf("[MALLOC FAIL] free=%u B task=%s\r\n",
+           (unsigned)xPortGetFreeHeapSize(),
+           pcTaskGetName(NULL));
+    BKP_Crash_Set(2u, "malloc", (uint32_t)xPortGetFreeHeapSize());
+    NVIC_SystemReset();
     taskDISABLE_INTERRUPTS();
     // for (;;);
     while (1)
@@ -39,6 +51,8 @@ void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
 {
     // 1. 【极其重要】立即关闭全局中断！
     // 因为此时系统内存可能已经混乱，必须立刻停止一切运行，防止故障扩大
+    BKP_Crash_Set(1u, pcTaskName, 0u);
+    NVIC_SystemReset();
     __disable_irq();
 
     // 2. 记录是哪个任务溢出了（拷贝任务名）
